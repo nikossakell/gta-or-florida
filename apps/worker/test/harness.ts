@@ -25,7 +25,8 @@ export function migrationStatements(): string[] {
   const sql = readdirSync(dir)
     .filter((f) => f.endsWith('.sql'))
     .sort()
-    .map((f) => readFileSync(resolve(dir, f), 'utf8'))
+    // CRLF checkouts (Windows, core.autocrlf): `.` doesn't match `\r`, so comment lines would survive stripping.
+    .map((f) => readFileSync(resolve(dir, f), 'utf8').replace(/\r\n/g, '\n'))
     .join('\n');
   return sql
     .split('\n')
