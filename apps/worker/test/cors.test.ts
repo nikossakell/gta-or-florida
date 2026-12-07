@@ -7,20 +7,23 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Env } from '../src/env.ts';
 import { ADMIN_TOKEN, createHarness, wranglerVars, type Harness, type TestResponse } from './harness.ts';
 
-const STAGING_PAGES = 'https://gta-or-florida-staging.pages.dev';
+const STAGING_PAGES = 'https://wasted-or-florida-staging.pages.dev';
+/** Pre-rebrand staging frontend: allowed only until it redirects to STAGING_PAGES. */
+const OLD_STAGING_PAGES = 'https://gta-or-florida-staging.pages.dev';
 const now = new Date('2026-11-22T12:00:00Z');
 
 const BLOCKED = [
   'https://evil.com',
   'null',
-  'http://gta-or-florida-staging.pages.dev', // wrong scheme
-  'https://gta-or-florida-staging.pages.dev:8443', // wrong port
-  'https://gta-or-florida-staging.pages.dev/', // not a serialized origin
-  'https://gta-or-florida-staging.pages.dev.evil.com', // suffix attack
-  'https://a.b.gta-or-florida-staging.pages.dev', // a preview is exactly one label
-  'https://abc123.gta-or-florida.pages.dev', // previews of the production Pages project
-  'https://evilgta-or-florida-staging.pages.dev',
-  'https://GTA-OR-FLORIDA-STAGING.pages.dev', // non-canonical form of the allowed origin
+  'http://wasted-or-florida-staging.pages.dev', // wrong scheme
+  'https://wasted-or-florida-staging.pages.dev:8443', // wrong port
+  'https://wasted-or-florida-staging.pages.dev/', // not a serialized origin
+  'https://wasted-or-florida-staging.pages.dev.evil.com', // suffix attack
+  'https://a.b.wasted-or-florida-staging.pages.dev', // a preview is exactly one label
+  'https://abc123.wasted-or-florida.pages.dev', // previews of the production Pages project
+  'https://staging.wasted-or-florida.pages.dev', // branch alias of the production Pages project
+  'https://evilwasted-or-florida-staging.pages.dev',
+  'https://WASTED-OR-FLORIDA-STAGING.pages.dev', // non-canonical form of the allowed origin
 ];
 
 function expectCors(res: TestResponse, origin: string): void {
@@ -46,8 +49,17 @@ describe('CORS — staging environment', () => {
   });
   afterAll(() => h.dispose());
 
-  it('declares the staging Pages project as an exact extra origin', () => {
-    expect(wranglerVars('staging').EXTRA_ORIGINS?.split(',').map((o) => o.trim())).toContain(STAGING_PAGES);
+  it('declares the staging Pages project as the exact frontend origin', () => {
+    expect(wranglerVars('staging').FRONTEND_ORIGIN).toBe(STAGING_PAGES);
+  });
+
+  it('keeps the pre-rebrand staging Pages origin only as a transitional exact extra origin', async () => {
+    expect(wranglerVars('staging').EXTRA_ORIGINS?.split(',').map((o) => o.trim())).toEqual([OLD_STAGING_PAGES]);
+    const res = await fetchAs('/api/challenge/today', OLD_STAGING_PAGES);
+    expect(res.status).toBe(503);
+    expectCors(res, OLD_STAGING_PAGES);
+    // …but not its preview deployments.
+    expect((await preflight('https://abc123.gta-or-florida-staging.pages.dev')).status).toBe(403);
   });
 
   it('answers preflight from the staging Pages origin', async () => {
@@ -85,8 +97,8 @@ describe('CORS — staging environment', () => {
   });
 
   it('allows the staging Pages project\'s preview deployments (hash and branch alias)', async () => {
-    expect(wranglerVars('staging').PAGES_PREVIEW_PROJECT).toBe('gta-or-florida-staging');
-    for (const origin of ['https://staging.gta-or-florida.pages.dev', 'https://28e5941b.gta-or-florida-staging.pages.dev', 'https://integration-redesign-question-bank.gta-or-florida-staging.pages.dev']) {
+    expect(wranglerVars('staging').PAGES_PREVIEW_PROJECT).toBe('wasted-or-florida-staging');
+    for (const origin of ['https://28e5941b.wasted-or-florida-staging.pages.dev', 'https://integration-redesign-question-bank.wasted-or-florida-staging.pages.dev']) {
       const res = await fetchAs('/api/challenge/today', origin);
       expect(res.status).toBe(503);
       expectCors(res, origin);
@@ -140,7 +152,7 @@ describe('CORS — production environment is unchanged', () => {
   });
 
   it('still allows the production Pages origin, including on 503', async () => {
-    const origin = 'https://gta-or-florida.pages.dev';
+    const origin = 'https://wasted-or-florida.pages.dev';
     expect(wranglerVars('production').FRONTEND_ORIGIN).toBe(origin);
     const res = await h.fetch('/api/challenge/today', { headers: { origin }, now });
     expect(res.status).toBe(503);

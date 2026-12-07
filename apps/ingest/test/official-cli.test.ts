@@ -8,7 +8,7 @@ import { createWorkerClient } from '../src/import.ts';
 import { main } from '../src/ingest-official.ts';
 import { FLAGLER_RELEASE, FLAGLER_URL, FWC_BULLETIN, FWC_URL } from './official-fixtures.ts';
 
-const STAGING = 'https://gta-florida-api-staging.example.workers.dev';
+const STAGING = 'https://wasted-or-florida-api-staging.example.workers.dev';
 const TOKEN = 'test-service-token-0123456789abcdef01234567';
 const html = (body: string): ArticleResponse => ({ status: 200, contentType: 'text/html; charset=utf-8', body });
 
@@ -153,7 +153,7 @@ describe('ingest:official (supervised pilot)', () => {
 
   it('refuses to write anywhere but the named environment', async () => {
     const h = harness();
-    h.deps.env = { INGESTION_API_URL: 'https://gta-florida-api.example.workers.dev', INGESTION_IMPORT_TOKEN: TOKEN };
+    h.deps.env = { INGESTION_API_URL: 'https://wasted-or-florida-api.example.workers.dev', INGESTION_IMPORT_TOKEN: TOKEN };
     expect(await main(['--url', FWC_URL], h.deps)).toBe(2);
     expect(h.requested).toEqual([]);
   });

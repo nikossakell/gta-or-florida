@@ -36,7 +36,7 @@ export function DriveLanding() {
               {shortDay(today.data.date).toUpperCase()}
             </span>
           ) : (
-            <span className="chip">GTA OR FLORIDA?</span>
+            <span className="chip">WASTED OR FLORIDA?</span>
           )}
           {today.data?.sample && <span className="chip"> SAMPLE DATA</span>}
         </span>
@@ -50,7 +50,7 @@ export function DriveLanding() {
       <main className="hero">
         <div className="hero-copy">
           <h1 className="logo">
-            GTA <em>OR</em>
+            WASTED <em>OR</em>
             <span>FLORIDA</span>
           </h1>
           <p className="pitch">
@@ -59,7 +59,7 @@ export function DriveLanding() {
               ? `, ${seconds === 60 ? "sixty" : seconds} seconds`
               : ""}
             . Is each one <b>real Florida news</b> or a <b>GTA mission</b>?
-            Right calls keep you on the highway to Vice. Wrong ones take the
+            Right calls keep you on the highway to Miami. Wrong ones take the
             scenic route.
           </p>
         </div>
@@ -67,7 +67,7 @@ export function DriveLanding() {
           <DriveMap
             attract
             big
-            label="A pink convertible drives from the Welcome to Florida sign past Ocean Drive, the Seven Mile Bridge and the Everglades to the Vice skyline"
+            label="A pink convertible drives from the Welcome to Florida sign past Ocean Drive, the Seven Mile Bridge and the Everglades to the Miami skyline"
           />
         </div>
         <div className="meet">
@@ -89,7 +89,7 @@ export function DriveLanding() {
               </span>
             </li>
             <li>
-              <b>3</b>Reach Vice, then share your postcard.
+              <b>3</b>Reach Miami, then share your postcard.
             </li>
           </ol>
         </div>

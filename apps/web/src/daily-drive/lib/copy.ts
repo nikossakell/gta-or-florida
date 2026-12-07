@@ -24,6 +24,6 @@ export const COPY = copyJson as unknown as {
   spoilerNotice: string;
 };
 
-/** Zones are fixed by question position: Q1 Welcome … Q5 Vice. */
+/** Zones are fixed by question position: Q1 Welcome … Q5 Miami. */
 export const ZONE_COUNT = 5;
 export const zoneFor = (index: number) => COPY.zones[Math.min(Math.max(index, 0), ZONE_COUNT - 1)]!;

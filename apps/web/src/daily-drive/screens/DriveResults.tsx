@@ -9,6 +9,7 @@ import { ArcadeButton } from '../components/ArcadeButton.tsx';
 import { MusicToggle } from '../components/MusicToggle.tsx';
 import { Postcard } from '../components/Postcard.tsx';
 import { ScoreReveal, useScoreCount } from '../components/ScoreReveal.tsx';
+import { LegalFooter } from '../components/LegalFooter.tsx';
 import { CalendarIcon, HomeIcon, Shape } from '../components/Shape.tsx';
 import { zoneFor } from '../lib/copy.ts';
 import { endingOf } from '../lib/endings.ts';
@@ -166,6 +167,7 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
           </ol>
         </section>
       </main>
+      <LegalFooter />
       <p className="sr" aria-live="polite">
         {message}
       </p>

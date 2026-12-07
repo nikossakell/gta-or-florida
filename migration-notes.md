@@ -1,7 +1,7 @@
 # Migration notes: Node/SQLite → Cloudflare (Pages + Workers + D1 + Workers AI + GitHub Actions)
 
 Date: 2026-11-22. Scope: the full architecture refactor from the "Cloudflare Full Refactor" brief.
-Owner runbook (Greek): [README_DEPLOYMENT.md](README_DEPLOYMENT.md).
+Owner runbook: kept privately by the owner (not in this repository).
 
 ## 1. Audit of the starting point
 
@@ -98,7 +98,7 @@ Owner runbook (Greek): [README_DEPLOYMENT.md](README_DEPLOYMENT.md).
 
 ## 6. Not done / needs the owner
 
-- The Cloudflare account, D1 creation (real `database_id`s), secrets, the Pages project, GitHub environments and secrets, and the first deploys. Steps are in README_DEPLOYMENT.md §1–7.
+- The Cloudflare account, D1 creation (real `database_id`s), secrets, the Pages project, GitHub environments and secrets, and the first deploys. Steps are in the owner's private deployment runbook.
 - No live Workers AI call was made (no credentials).
   - The REST request and response shapes follow the model pages as of 2026-11-22: Granite uses `max_tokens` and returns `result.response`; Gemma uses `max_completion_tokens` and returns `choices`.
   - Neither model is listed for JSON Mode, so output is parsed and grounded by us.

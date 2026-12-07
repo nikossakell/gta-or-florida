@@ -9,7 +9,7 @@ export interface Env {
   /** Owner-set from a benchmark (e.g. "0.01"). Unset → trusted_sources approves nothing. */
   AUTO_PUBLISH_MAX_FALSE_APPROVAL_RATE?: string;
   HUMAN_SAMPLE_RATE?: string;
-  /** Exact production Pages origin, e.g. https://gta-or-florida.pages.dev */
+  /** Exact production Pages origin, e.g. https://wasted-or-florida.pages.dev */
   FRONTEND_ORIGIN?: string;
   /** Extra exact origins, comma-separated (e.g. http://localhost:5173). */
   EXTRA_ORIGINS?: string;

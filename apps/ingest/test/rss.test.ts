@@ -12,7 +12,7 @@ import { productToken, robotsAllows, robotsVerdictFor } from '../src/robots.ts';
 
 // All fixtures are synthetic (no publisher text).
 const cfg = loadSourcesConfig(resolve(REPO_ROOT, 'data'));
-const UA = 'gta-or-florida-ingest/0.4 (test)';
+const UA = 'wasted-or-florida-ingest/0.4 (test)';
 const quiet: Log = { info: () => {}, warn: () => {}, error: () => {} };
 
 const src = (id: string, host: string, o: Partial<SourcePolicy> = {}): SourcePolicy => ({
@@ -68,7 +68,7 @@ describe('parseFeed', () => {
 });
 
 describe('robots.txt (RFC 9309)', () => {
-  const txt = `User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /private/\nAllow: /private/feed$\nDisallow: /*?amp=1\n\nUser-agent: gta-or-florida\nDisallow: /feed/\nAllow: /feed/ok\n`;
+  const txt = `User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /private/\nAllow: /private/feed$\nDisallow: /*?amp=1\n\nUser-agent: wasted-or-florida\nDisallow: /feed/\nAllow: /feed/ok\n`;
   it('uses the most specific matching group, longest rule, allow on ties', () => {
     expect(robotsAllows(txt, 'gptbot', '/feed/')).toMatchObject({ allowed: false });
     expect(robotsAllows(txt, 'other-bot', '/feed/')).toMatchObject({ allowed: true });
@@ -76,10 +76,10 @@ describe('robots.txt (RFC 9309)', () => {
     expect(robotsAllows(txt, 'other-bot', '/private/feed')).toMatchObject({ allowed: true });
     expect(robotsAllows(txt, 'other-bot', '/private/feed/x')).toMatchObject({ allowed: false }); // $ anchor
     expect(robotsAllows(txt, 'other-bot', '/news?amp=1')).toMatchObject({ allowed: false }); // * wildcard
-    expect(robotsAllows(txt, 'gta-or-florida-ingest', '/feed/')).toMatchObject({ allowed: false }); // prefix group
-    expect(robotsAllows(txt, 'gta-or-florida-ingest', '/feed/ok')).toMatchObject({ allowed: true });
+    expect(robotsAllows(txt, 'wasted-or-florida-ingest', '/feed/')).toMatchObject({ allowed: false }); // prefix group
+    expect(robotsAllows(txt, 'wasted-or-florida-ingest', '/feed/ok')).toMatchObject({ allowed: true });
     expect(robotsAllows('User-agent: *\nDisallow:\n', 'x', '/anything')).toMatchObject({ allowed: true });
-    expect(productToken(UA)).toBe('gta-or-florida-ingest');
+    expect(productToken(UA)).toBe('wasted-or-florida-ingest');
   });
   it('maps fetch outcomes: 4xx = no restrictions, 5xx / network = fail closed', () => {
     expect(robotsVerdictFor({ status: 404 }, 'x', '/feed/').allowed).toBe(true);
@@ -170,7 +170,7 @@ describe('fetchFeedConditional', () => {
   });
 
   it('checks robots.txt for our product token', async () => {
-    const w = web({ 'https://news-a.example/robots.txt': { status: 200, body: 'User-agent: gta-or-florida-ingest\nDisallow: /feed/\n' } });
+    const w = web({ 'https://news-a.example/robots.txt': { status: 200, body: 'User-agent: wasted-or-florida-ingest\nDisallow: /feed/\n' } });
     expect(await checkRobots('https://news-a.example/feed/', ['news-a.example'], { fetchImpl: w.fetchImpl, userAgent: UA })).toMatchObject({ allowed: false });
   });
 });

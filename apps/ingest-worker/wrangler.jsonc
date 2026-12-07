@@ -1,4 +1,4 @@
-// Ingestion Worker for GTA or Florida? (Cron Trigger → Workflow → API Worker via Service Binding).
+// Ingestion Worker for Wasted or Florida? (Cron Trigger → Workflow → API Worker via Service Binding).
 // Bindings are NOT inherited between environments, so each env declares its own.
 // Isolation: each env binds ONLY its own API Worker (which owns that env's D1); there is no D1 binding here.
 // Workflow names are account-global, so every env has a distinct one.
@@ -6,7 +6,7 @@
 // Cron budget: Workers Free allows 5 Cron Triggers per ACCOUNT. API staging + production use 1 each, this Worker 1 each → 4.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "gta-florida-ingest",
+  "name": "wasted-or-florida-ingest",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   // node:crypto (sha256 incident keys, idempotency keys) — no other Node APIs are used at runtime.
@@ -24,8 +24,8 @@
         "AI_PROVIDER": "mock",
         "GDELT_ENABLED": "false"
       },
-      "services": [{ "binding": "API", "service": "gta-florida-api-local" }],
-      "workflows": [{ "name": "gta-florida-ingest-local", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }]
+      "services": [{ "binding": "API", "service": "wasted-or-florida-api-local" }],
+      "workflows": [{ "name": "wasted-or-florida-ingest-local", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }]
     },
     "staging": {
       "vars": {
@@ -71,9 +71,9 @@
         "FM_DATASET_ENABLED": "true",
         "FM_DATASET_DAYS_PER_RUN": "2"
       },
-      "services": [{ "binding": "API", "service": "gta-florida-api-staging" }],
+      "services": [{ "binding": "API", "service": "wasted-or-florida-api-staging" }],
       "ai": { "binding": "AI" },
-      "workflows": [{ "name": "gta-florida-ingest-staging", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }],
+      "workflows": [{ "name": "wasted-or-florida-ingest-staging", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }],
       // 05:17 and 17:17 UTC (one Cron Trigger).
       "triggers": { "crons": ["17 5,17 * * *"] }
     },
@@ -102,9 +102,9 @@
         // Never "true" in production (npm run validate fails).
         "FM_DATASET_ENABLED": "false"
       },
-      "services": [{ "binding": "API", "service": "gta-florida-api-production" }],
+      "services": [{ "binding": "API", "service": "wasted-or-florida-api-production" }],
       "ai": { "binding": "AI" },
-      "workflows": [{ "name": "gta-florida-ingest-production", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }],
+      "workflows": [{ "name": "wasted-or-florida-ingest-production", "binding": "INGEST_WORKFLOW", "class_name": "IngestWorkflow" }],
       "triggers": { "crons": ["17 5,17 * * *"] }
     }
   }

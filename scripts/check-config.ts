@@ -46,7 +46,7 @@ for (const [env, cfg] of Object.entries(ingest.env)) {
   const vars = cfg.vars ?? {};
   if (vars.APP_ENV !== env) problems.push(`ingest wrangler env ${env}: APP_ENV must be "${env}"`);
   const api = cfg.services?.find((s) => s.binding === 'API')?.service;
-  if (api !== `gta-florida-api-${env}`) problems.push(`ingest wrangler env ${env}: API service binding must be gta-florida-api-${env} (got ${api ?? 'none'})`);
+  if (api !== `wasted-or-florida-api-${env}`) problems.push(`ingest wrangler env ${env}: API service binding must be wasted-or-florida-api-${env} (got ${api ?? 'none'})`);
   if (cfg.d1_databases?.length) problems.push(`ingest wrangler env ${env}: must not bind D1 directly (the API Worker is the only writer)`);
   for (const w of cfg.workflows ?? []) {
     if (!w.name.endsWith(`-${env}`)) problems.push(`ingest wrangler env ${env}: workflow name ${w.name} must end with -${env}`);

@@ -18,8 +18,8 @@
       "s": "Glades"
     },
     {
-      "n": "Vice Skyline",
-      "s": "Vice"
+      "n": "Miami Skyline",
+      "s": "Miami"
     }
   ],
   "detourSigns": [
@@ -55,7 +55,7 @@
       "Uh… the clock is melting."
     ],
     "perfect": [
-      "Vice Legend. Obviously."
+      "Neon Legend. Obviously."
     ],
     "low": [
       "The swamp is lovely this time of year."
@@ -71,9 +71,9 @@
     "low": "Gus slumped with a little rain cloud"
   },
   "endings": {
-    "vice": {
-      "title": "VICE LEGEND",
-      "dest": "VICE SKYLINE",
+    "skyline": {
+      "title": "NEON LEGEND",
+      "dest": "MIAMI SKYLINE",
       "mood": "perfect",
       "art": "A neon penthouse tower over the night skyline with fireworks; the pink convertible is parked below.",
       "msg": "Top floor, neon view, valet parked the car. You read Florida like a local.",
@@ -125,6 +125,6 @@
       "paused": "PAUSED"
     }
   },
-  "disclaimer": "Unofficial fan-made parody game. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.",
+  "disclaimer": "Unofficial fan-made trivia game. Not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc.",
   "spoilerNotice": "Some questions may contain minor spoilers from the GTA series."
 }

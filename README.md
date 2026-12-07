@@ -1,152 +1,149 @@
-# GTA or Florida? 🐊
+# Wasted or Florida? 🐊
 
-Ένα γρήγορο, mobile-first daily trivia game: διαβάζεις έναν παράλογο τίτλο και αποφασίζεις αν είναι **πραγματικό, επαληθευμένο περιστατικό από τη Florida** ή **τεκμηριωμένο γεγονός μέσα σε παιχνίδι GTA** (εφημερίδες του παιχνιδιού, αποστολές, random events). Πέντε τίτλοι, 60 δευτερόλεπτα, spoiler-free share.
+A fast, mobile-first daily trivia game: read an absurd headline and decide whether it is a **real, verified incident from Florida** or a **documented event inside a GTA game** (in-game newspapers, missions, random events). Five headlines, 60 seconds, spoiler-free sharing.
 
-> Unofficial, fan-made parody. Δεν σχετίζεται με τη Rockstar Games ή την Take-Two Interactive. Δεν χρησιμοποιείται κανένα artwork, logo, font ή asset από παιχνίδια GTA· το mascot (αλιγάτορας με γυαλιά ηλίου) είναι πρωτότυπο SVG.
+> Unofficial, fan-made trivia game. Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc. and are used only descriptively. Not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. No artwork, logos, fonts or other assets from the GTA games are used; the mascot (a gator in sunglasses) is original pixel art.
 >
-> Το **«GTA»** σημαίνει γεγονός που τεκμηριώνεται σε πραγματικό GTA game (π.χ. άρθρο της εφημερίδας *Liberty Tree* του GTA III), με link στην πηγή μετά την απάντηση. Ποτέ AI-generated ή επινοημένα «GTA events». Τα παλιά fictional σενάρια του prototype είναι μόνο development fixtures.
+> **"GTA"** means an event documented in an actual GTA game (for example an article in GTA III's *Liberty Tree* newspaper), linked to its source after you answer. Never AI-generated or invented "GTA events". The prototype's old fictional scenarios are development fixtures only.
 
-**Αρχιτεκτονική (Cloudflare, χωρίς always-on server):**
+**Architecture (Cloudflare, no always-on server):**
 
 ```text
-Παίκτες → Cloudflare Pages (React/Vite/TanStack, static)
+Players → Cloudflare Pages (React/Vite/TanStack, static)
             │ HTTPS → VITE_API_BASE_URL
             ▼
-          Cloudflare Worker (apps/worker) ── D1 (η μόνη production βάση)
+          Cloudflare Worker (apps/worker) ── D1 (the only production database)
             ▲  protected /api/v1/admin/* (bearer tokens)
-Cloudflare Cron → Workflow (apps/ingest-worker): Florida RSS με owner-approved feedAccess (+ GDELT fallback με cooldown) + Grand Theft Wiki
-  → dedupe → φίλτρα → SSRF-safe link check → Workers AI (Granite → Gemma, binding, budget)
-  → authenticated, idempotent import → scheduling 30 ημέρες μπροστά
+Cloudflare Cron → Workflow (apps/ingest-worker): Florida RSS with owner-approved feedAccess (+ GDELT fallback with cooldown) + Grand Theft Wiki
+  → dedupe → filters → SSRF-safe link check → Workers AI (Granite → Gemma, binding, budget)
+  → authenticated, idempotent import → scheduling 30 days ahead
 ```
 
-- **Deployment / λογαριασμοί / κόστος:** **[README_DEPLOYMENT.md](README_DEPLOYMENT.md)** (runbook για τον owner).
-- **Τι άλλαξε από το Node/SQLite backend:** [migration-notes.md](migration-notes.md).
-- **Δεν έχει γίνει ακόμα deploy στο Cloudflare.** Το live site μέχρι το cutover είναι το static demo (Netlify / GitHub Pages).
+- **CI/CD:** [docs/cloudflare-ci-cd.md](docs/cloudflare-ci-cd.md). The owner's deployment runbook (accounts, secrets, costs) is kept privately and is not part of this repository.
+- **What changed from the Node/SQLite backend:** [migration-notes.md](migration-notes.md).
 
 ---
 
-## Γρήγορη εκκίνηση (local, χωρίς λογαριασμούς)
+## Quick start (local, no accounts)
 
-Απαιτείται **Node.js ≥ 22.12** (βλ. `.nvmrc`).
+Requires **Node.js ≥ 22.12** (see `.nvmrc`).
 
 ```bash
 npm install
-npm run dev             # apps/worker/.dev.vars (τοπικά random tokens) + D1 migrations + wrangler dev :8787 + Vite :5173
-npm run dev:seed        # σε 2ο terminal: εισάγει τα 50 placeholder items (μόνο local) και προγραμματίζει 7 ημέρες
+npm run dev             # apps/worker/.dev.vars (random local tokens) + D1 migrations + wrangler dev :8787 + Vite :5173
+npm run dev:seed        # in a 2nd terminal: imports the 50 placeholder items (local only) and schedules 7 days
 ```
 
-Το local D1 ζει στο `apps/worker/.wrangler/` (git-ignored). Τα fixtures σερβίρονται **μόνο** με `APP_ENV=local`· σε staging/production ο Worker αρνείται και να τα εισάγει και να τα σερβίρει.
+The local D1 lives in `apps/worker/.wrangler/` (git-ignored). Fixtures are served **only** with `APP_ENV=local`; in staging/production the Worker refuses to import or serve them.
 
-Έλεγχοι:
+Checks:
 
 ```bash
-npm test             # Vitest: core, config, worker (πραγματικό local D1 μέσω workerd), ingest (mocked HTTP/AI), web, scripts
-npm run typecheck    # tsc --noEmit σε κάθε workspace (και στα Worker tests)
-npm run validate     # fixtures + source policy registry + wrangler env isolation + workflow YAML + .env.example
-npm run ci           # όλα τα παραπάνω
-npm run smoke -- http://127.0.0.1:8787     # synthetic έλεγχος ενός Worker (local ή deployed)
+npm test             # Vitest: core, config, worker (real local D1 via workerd), ingest (mocked HTTP/AI), web, scripts
+npm run typecheck    # tsc --noEmit in every workspace (including the Worker tests)
+npm run validate     # fixtures + source policy registry + wrangler env isolation + workflow config + .env.example
+npm run ci           # all of the above
+npm run smoke -- http://127.0.0.1:8787     # synthetic check of a Worker (local or deployed)
 ```
 
-Ingestion & review (local ή απέναντι σε staging):
+Ingestion & review (local or against staging):
 
 ```bash
-npm run ingest:batch -- --dry-run --source gta --ai mock     # discovery + φίλτρα + AI, χωρίς import
-npm run ingest:batch -- --source all                         # import στο INGESTION_API_URL (service token)
-npm run ingest:url -- --env staging --dry-run "<https-article-url>"   # ένα άρθρο Florida χειροκίνητα, χωρίς import
-npm run ingest:url -- --env staging "<https-article-url>"             # import ως candidate για review (ποτέ auto-approve)
+npm run ingest:batch -- --dry-run --source gta --ai mock     # discovery + filters + AI, no import
+npm run ingest:batch -- --source all                         # import into INGESTION_API_URL (service token)
+npm run ingest:url -- --env staging --dry-run "<https-article-url>"   # one Florida article by hand, no import
+npm run ingest:url -- --env staging "<https-article-url>"             # import as a candidate for review (never auto-approved)
 npm run admin -- candidates:list --kind GTA_CANON
 npm run admin -- questions:approve --id <q> --play-title "…" --explanation "…" --game GTA_III
 npm run admin -- withdraw --day 2026-11-22 --reason "…"
 npm run admin -- schedule --days 30
-npm run legacy:export && npm run legacy:import -- --to <worker-url>   # μεταφορά της παλιάς SQLite
+npm run legacy:export && npm run legacy:import -- --to <worker-url>   # migrate the old SQLite database
 ```
 
-Editorial review στο browser (τοπικά, χωρίς staging/production): `npm run review` και άνοιγμα του `http://127.0.0.1:4317/`.
-Το dashboard τρέχει τον ίδιο Worker in-process πάνω σε τοπική D1 και κάθε Approve περνάει από το υπάρχον `questions:approve`
-(factual summary, attestations, `review_log`). Οδηγίες: [`apps/review/README.md`](apps/review/README.md).
+Editorial review in the browser (local, no staging/production): `npm run review`, then open `http://127.0.0.1:4317/`.
+The dashboard runs the same Worker in-process on a local D1, and every Approve goes through the existing `questions:approve`
+(factual summary, attestations, `review_log`). Instructions: [`apps/review/README.md`](apps/review/README.md).
 
-Μόνο μεταβλητές `VITE_*` φτάνουν στο browser bundle — ποτέ secrets εκεί. Όλες οι ρυθμίσεις: `.env.example`.
+Only `VITE_*` variables reach the browser bundle — never put secrets there. All settings: `.env.example`.
 
 ---
 
-## Δομή (TypeScript monorepo, npm workspaces)
+## Structure (TypeScript monorepo, npm workspaces)
 
 ```text
-packages/core/        Καθαρή domain λογική (χωρίς I/O): types, dedupe, game projections, round planner (3/2 ↔ 2/3),
+packages/core/        Pure domain logic (no I/O): types, dedupe, game projections, round planner (3/2 ↔ 2/3),
                       editorial rules (giveaways), source policy + auto-publish gate, AI output schema/grounding,
                       admin/import contract, lean runtime validator
-packages/config/      sources.policy.json (owner-reviewed δικαιώματα ανά πηγή) + σταθερές (models, budgets, ημέρες)
+packages/config/      sources.policy.json (owner-reviewed rights per source) + constants (models, budgets, days)
 apps/worker/          Cloudflare Worker (Wrangler) + D1
   migrations/           0001_init.sql
   src/routes/           public.ts (/api/health, /api/challenge/*, /api/archive), admin.ts (/api/v1/admin/*)
   src/services/         challenge, scheduling, importer (gate), review/withdraw/merge/stats, sources (registry → D1)
   src/security/         auth (constant-time bearer), CORS allowlist, idempotency, URL safety
 apps/ingest-worker/   Cloudflare ingestion Worker: Cron Trigger → Workflow (bounded steps) → API Worker (Service Binding)
-apps/ingest/          Κοινή λογική ingestion (runtime-neutral) + τοπικά CLI: adapters (gdelt, grandtheftwiki, rss, http), filters, deduplicate,
+apps/ingest/          Shared ingestion logic (runtime-neutral) + local CLIs: adapters (gdelt, grandtheftwiki, rss, http), filters, deduplicate,
                       verify (SSRF-safe link check), classify (Workers AI REST), import (Worker client), run, admin CLI, legacy
-apps/review/          Τοπικό editorial review dashboard (127.0.0.1): Worker in-process + τοπική D1, approve/investigate/reject
-apps/web/             React 19 + Vite + TanStack Query + TanStack Router, UI «Daily Drive» (pixel art, δικό του CSS) (Cloudflare Pages)
+apps/review/          Local editorial review dashboard (127.0.0.1): Worker in-process + local D1, approve/investigate/reject
+apps/web/             React 19 + Vite + TanStack Query + TanStack Router, "Daily Drive" UI (pixel art, own CSS) (Cloudflare Pages)
 scripts/              static demo (validate/build-pages/schedule), check-config, seed-local, smoke
 data/                 sources.json (discovery config), questions.approved.json (dev fixtures), daily-schedule.json (static demo)
 ```
 
 ---
 
-## API (δικό μας)
+## API (our own)
 
-Public (CORS allowlist, χωρίς auth):
+Public (CORS allowlist, no auth):
 
-| Method | Path | Περιγραφή |
+| Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/api/health` | status, version, runtime, `db`, `todayReady` — χωρίς secrets/internals. |
-| `GET` | `/api/challenge/today` | 5 public questions (`h1`…`h5`, μόνο `headline`) — **χωρίς** answer, kind, source, game, original title. `503 DAILY_NOT_READY` αν δεν υπάρχει γύρος, `410 ROUND_WITHDRAWN` αν αποσύρθηκε. |
-| `GET` | `/api/challenge/:date` | Παρελθόν γύρος (archive 7 ημερών). Μελλοντικός → `404 FUTURE_CHALLENGE`. |
-| `POST` | `/api/challenge/:date/answer` | `{ questionId, choice: "FLORIDA"\|"GTA" }` → σωστό/λάθος, explanation, πηγή με CTA (`Read full article` / `View GTA source`), ακριβής τίτλος μόνο αν το επιτρέπει η πολιτική της πηγής. |
-| `POST` | `/api/challenge/:date/finish` | Server-side score + όλα τα reveals. |
-| `GET` | `/api/archive` | Πρόσφατοι γύροι ≤ σήμερα. |
+| `GET` | `/api/health` | status, version, runtime, `db`, `todayReady` — no secrets or internals. |
+| `GET` | `/api/challenge/today` | 5 public questions (`h1`…`h5`, `headline` only) — **without** answer, kind, source, game or original title. `503 DAILY_NOT_READY` if there is no round, `410 ROUND_WITHDRAWN` if it was withdrawn. |
+| `GET` | `/api/challenge/:date` | A past round (7-day archive). A future date → `404 FUTURE_CHALLENGE`. |
+| `POST` | `/api/challenge/:date/answer` | `{ questionId, choice: "FLORIDA"\|"GTA" }` → right/wrong, explanation, source with a CTA (`Read full article` / `View GTA source`); the exact original title only if the source's policy allows it. |
+| `POST` | `/api/challenge/:date/finish` | Server-side score + all reveals. |
+| `GET` | `/api/archive` | Recent rounds up to today. |
 
-Protected (`Authorization: Bearer …`, χωρίς CORS): `import`, `known`, `titles`, `checkpoints`, `schedule` (service ή admin token)· `review`, `withdraw`, `merge`, `stats`, `candidates`, `sources/sync`, `benchmark`, `ensure-schedule` (μόνο admin token). Λεπτομέρειες στο [README_DEPLOYMENT.md](README_DEPLOYMENT.md).
+Protected (`Authorization: Bearer …`, no CORS): `import`, `known`, `titles`, `checkpoints`, `schedule` (service or admin token); `review`, `withdraw`, `merge`, `stats`, `candidates`, `sources/sync`, `benchmark`, `ensure-schedule` (admin token only).
 
-Το παιχνίδι είναι **casual, όχι cheat-proof**: χωρίς λογαριασμούς, κάποιος μπορεί να καλέσει απευθείας το answer endpoint. Δεν υποσχόμαστε δίκαιο leaderboard.
+The game is **casual, not cheat-proof**: without accounts, anyone can call the answer endpoint directly. We do not promise a fair leaderboard.
 
 ---
 
 ## Gameplay & client
 
-- 5 τίτλοι/ημέρα, ίδιο set και σειρά για όλους, ανά **UTC date** (η σειρά κληρώνεται μία φορά, όταν δημιουργείται η ημέρα στο D1).
-- 60" clock (`TIME_LIMIT_SECONDS`, `0` = χωρίς χρόνο) που **παγώνει όσο φαίνεται το reveal**. Όταν λήξει: «Time's up!», οι αναπάντητοι μετράνε ως λάθη.
-- Reveal: σωστό/λάθος με διαφορετικό εικονίδιο (όχι μόνο χρώμα), explanation, «Read full article» (Florida) / «View GTA source» (GTA, με το όνομα του game), και τον ακριβή αρχικό τίτλο **μόνο** αν το rights review το επιτρέπει. Πριν την απάντηση φαίνεται μόνο ο ουδέτερος `play_title`.
-- Results: score card, spoiler-free emoji grid, **Share** (native share sheet → fallback σε clipboard → fallback σε επιλέξιμο κείμενο), **Copy**, stats (Played / Day streak / Best), countdown για τον επόμενο γύρο, review όλων των απαντήσεων.
+- 5 headlines per day, the same set and order for everyone, per **UTC date** (the order is drawn once, when the day is created in D1).
+- 60-second clock (`TIME_LIMIT_SECONDS`, `0` = untimed) that **pauses while the reveal is shown**. When it runs out: "Time's up!", and unanswered headlines count as misses.
+- Reveal: right/wrong with distinct icons (not colour alone), explanation, "Read full article" (Florida) / "View GTA source" (GTA, with the game's name), and the exact original title **only** if the rights review allows it. Before answering, only the neutral `play_title` is shown.
+- Results: score card, spoiler-free emoji grid, **Share** (native share sheet → clipboard fallback → selectable-text fallback), **Copy**, stats (Played / Day streak / Best), countdown to the next round, review of every answer.
 - Share format:
 
   ```text
-  GTA or Florida? 🐊 #2026-11-19
+  Wasted or Florida? 🐊 #2026-11-19
   🟩🟩🟥🟩🟩
   4/5 in 41s — Can you beat me?
   https://example.com
   ```
 
-- **localStorage μόνο** (`gof:v1:*`): ολοκληρωμένα αποτελέσματα, in-progress γύρος (reload = resume, όχι restart), streak. Είναι casual anti-repeat, **όχι tamper-proof** — αναφέρεται και στη σελίδα About, που έχει και κουμπί «Clear my local data».
-- Archive: τελευταίες 7 ημέρες, φίλτρα All/Played/Not played. Τα archive plays δεν αλλάζουν το streak· τα replays δεν αποθηκεύονται.
-- Fallbacks: loading skeletons, «No headlines today» (`DAILY_NOT_READY`, ποτέ σιωπηλό recycle ή invented content), «Round withdrawn» (`ROUND_WITHDRAWN`, ίδιο μήνυμα για όλους), «Stuck in traffic» error με error code και retry, offline detection.
-- Accessibility: πραγματικά `<button>`/`<a>`, ≥ 44px targets, ορατό focus, focus management σε κάθε νέο τίτλο/reveal, `aria-live` για timer thresholds και αποτελέσματα, keyboard shortcuts (G / F / Enter), `prefers-reduced-motion`, AA contrast, skip link, max-width ~760px στο gameplay.
-- Fonts (Press Start 2P, Silkscreen, Rubik) είναι self-hosted μέσω `@fontsource` — κανένα request σε Google.
+- **localStorage only** (`gof:v1:*`): completed results, the in-progress round (reload = resume, not restart), streak. It is a casual anti-repeat measure, **not tamper-proof** — the About page says so too and has a "Clear my local data" button.
+- Archive: the last 7 days, with All/Played/Not played filters. Archive plays do not change the streak; replays are not saved.
+- Fallbacks: loading skeletons, "No headlines today" (`DAILY_NOT_READY`, never a silent recycle or invented content), "Round withdrawn" (`ROUND_WITHDRAWN`, the same message for everyone), a "Stuck in traffic" error with an error code and retry, offline detection.
+- Accessibility: real `<button>`/`<a>` elements, ≥ 44px targets, visible focus, focus management on every new headline/reveal, `aria-live` for timer thresholds and results, keyboard shortcuts (G / F / Enter), `prefers-reduced-motion`, AA contrast, skip link, max width ~760px during gameplay.
+- Fonts (Press Start 2P, Silkscreen, Rubik) are self-hosted via `@fontsource` — no requests to Google.
 
 ---
 
----
+## Content & rights
 
-## Περιεχόμενο & δικαιώματα
-
-- **Δικαιώματα ανά πηγή, από τον owner:** `packages/config/sources.policy.json`. Όλες οι πηγές ξεκινούν `unreviewed` → τίποτα δεν δημοσιεύεται μέχρι να διαβάσετε τους όρους κάθε πηγής. Κανένα AI και κανένα API δεν «δίνει» δικαιώματα. Το Grand Theft Wiki είναι τεκμήριο για in-game γεγονότα, όχι άδεια αναδημοσίευσης κειμένων της Rockstar.
-- **Κάθε ερώτηση** έχει ουδέτερο `play_title` χωρίς giveaways (Florida/πόλεις/GTA/τοποθεσίες παιχνιδιών)· ο αρχικός τίτλος μένει εσωτερικός και εμφανίζεται μετά την απάντηση μόνο αν η πολιτική της πηγής το επιτρέπει.
-- **Αυτόματη δημοσίευση:** default `AUTO_PUBLISH_MODE=shadow` (οι αποφάσεις του gate καταγράφονται, δημοσιεύεται μόνο ό,τι εγκρίνει άνθρωπος). Το `trusted_sources` απαιτεί εγκεκριμένη πηγή με `autoPublishAllowed`, όλα τα deterministic gates, benchmark για την τρέχουσα policy version και όριο λάθους που ορίζει ο owner· 10% τυχαίο δείγμα πάει πάντα σε άνθρωπο. Βλ. README_DEPLOYMENT.md.
-- **Scheduling:** 30 ημέρες μπροστά, μόνο από εγκεκριμένο απόθεμα· 3/2 ↔ 2/3 εναλλάξ· καμία ερώτηση δεν ξαναχρησιμοποιείται (`UNIQUE(question_id)`)· έλλειψη → `DAILY_NOT_READY`, ποτέ fake ερωτήσεις. Χρειάζονται ~75 Florida + ~75 GTA εγκεκριμένες για 30 ημέρες.
+- **Rights per source, decided by the owner:** `packages/config/sources.policy.json`. Every source starts `unreviewed` → nothing is published under a licence until you have read that source's terms. No AI and no API "grants" rights. Grand Theft Wiki is evidence for in-game events, not a licence to republish Rockstar's text.
+- **Every question** has a neutral `play_title` without giveaways (Florida, cities, GTA, game locations); the original title stays internal and is shown after answering only if the source's policy allows it.
+- **Automatic publishing:** default `AUTO_PUBLISH_MODE=shadow` (the gate's decisions are logged; only what a human approves is published). `trusted_sources` requires an approved source with `autoPublishAllowed`, every deterministic gate, a benchmark for the current policy version and an error threshold set by the owner; a 10% random sample always goes to a human.
+- **Scheduling:** 30 days ahead, only from approved stock; 3/2 ↔ 2/3 alternating; no question is ever reused (`UNIQUE(question_id)`); a shortage → `DAILY_NOT_READY`, never fake questions. About 75 approved Florida + 75 approved GTA questions are needed for 30 days.
 
 ## Legacy static demo
 
-Το `npm run build:pages` (GitHub Pages / Netlify, pre-generated JSON από `data/*.json`) παραμένει μόνο για να σερβίρει το τρέχον live demo μέχρι το cutover· μετά διαγράφεται το `netlify.toml` (τα GitHub Actions workflows έχουν ήδη αφαιρεθεί: CI/CD μέσω Cloudflare Workers Builds + Pages, βλ. `docs/cloudflare-ci-cd.md`). Τα Florida items του demo είναι placeholders και τα GTA-style items πρωτότυπη fiction — ποτέ στο production bank.
+`npm run build:pages` (GitHub Pages / Netlify, pre-generated JSON from `data/*.json`) remains only to serve the current live demo until the cutover; after that `netlify.toml` is deleted (the GitHub Actions workflows have already been removed: CI/CD runs through Cloudflare Workers Builds + Pages, see `docs/cloudflare-ci-cd.md`). The demo's Florida items are placeholders and its GTA-style items are original fiction — never part of the production bank.
 
 ## Privacy
 
-Κανένας λογαριασμός, κανένα tracking cookie, κανένα analytics. Η πρόοδος μένει στο localStorage του browser. Ο Worker ελέγχει τις απαντήσεις αλλά δεν τις αποθηκεύει, και δεν κρατά IP ή user IDs. Το «ένα scored attempt ανά ημέρα» επιβάλλεται μόνο τοπικά (localStorage) — δεν υπάρχει server-side anti-cheat χωρίς λογαριασμούς.
+No accounts, no tracking cookies, no analytics. Progress stays in the browser's localStorage. The Worker grades answers but does not store them, and stores no IP addresses or user IDs (Cloudflare processes IP addresses to deliver the site, for rate limiting and in its logs). "One scored attempt per day" is enforced only locally (localStorage) — there is no server-side anti-cheat without accounts.

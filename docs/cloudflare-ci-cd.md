@@ -31,9 +31,9 @@ Settings follow the Cloudflare docs as read on 2026-11-28 (Workers Builds: confi
 
 ## Cloudflare settings
 
-### API Worker: staging (existing Worker `gta-florida-api-staging`)
+### API Worker: staging (existing Worker `wasted-or-florida-api-staging`)
 
-Go to Workers & Pages → `gta-florida-api-staging` → Settings → Build → **Connect** (GitHub `nikossakell/gta-or-florida`, through the Cloudflare GitHub App).
+Go to Workers & Pages → `wasted-or-florida-api-staging` → Settings → Build → **Connect** (GitHub `nikossakell/gta-or-florida`, through the Cloudflare GitHub App).
 
 | Setting | Value |
 |---|---|
@@ -43,13 +43,13 @@ Go to Workers & Pages → `gta-florida-api-staging` → Settings → Build → *
 | Build command | *(empty)* |
 | Deploy command | `npm run ci:worker && npm run deploy:ci:staging -w @gof/worker && npm run smoke:ci` |
 | Root directory | `/` *(repo root; npm workspaces install from there)* |
-| Build variables | `SMOKE_URL` = `https://gta-florida-api-staging.<subdomain>.workers.dev` *(optional)*. No Node pin needed: `.nvmrc` = 22. |
+| Build variables | `SMOKE_URL` = `https://wasted-or-florida-api-staging.<subdomain>.workers.dev` *(optional)*. No Node pin needed: `.nvmrc` = 22. |
 | Build watch paths | include `*`; exclude `docs/*`, `*.md`, `redesign/*` |
 | API token | the default token Cloudflare creates (Workers Scripts edit). If a deploy fails on a missing permission, add only what the error names. |
 
 The checks run inside the deploy command on purpose. The docs do not state that a failed build command skips the deploy, but `a && b` guarantees it.
 
-### API Worker: production (`gta-florida-api-production`)
+### API Worker: production (`wasted-or-florida-api-production`)
 
 If the Worker does not exist yet, create it once during the production rollout (step P4 below). Then connect it the same way.
 
@@ -59,14 +59,14 @@ If the Worker does not exist yet, create it once during the production rollout (
 | Enable non-production branch builds | **Off** (branch checks come from the staging Worker; no preview versions on production) |
 | Deploy command | `npm run ci:worker && npm run deploy:ci:production -w @gof/worker && npm run smoke:ci` |
 | Build command / root directory / watch paths / token | as for staging |
-| Build variables | `SMOKE_URL` = `https://gta-florida-api-production.<subdomain>.workers.dev` |
+| Build variables | `SMOKE_URL` = `https://wasted-or-florida-api-production.<subdomain>.workers.dev` |
 
 Runtime configuration is not a build setting:
 - **Vars:** `APP_ENV`, `FRONTEND_ORIGIN`, the D1 binding and the cron trigger come from `apps/worker/wrangler.jsonc` for the env being deployed.
 - **Secrets:** `ADMIN_TOKEN` and `INGESTION_IMPORT_TOKEN` are set once per env with `wrangler secret put … --env <env>` and stay in place across deploys.
 - **Isolation:** staging and production use different Worker names, different D1 IDs (checked by `validate`) and different secret values.
 
-### Frontend: Pages project `gta-or-florida`
+### Frontend: Pages project `wasted-or-florida`
 
 Go to Workers & Pages → Create → Pages → **Connect to Git** (or, if the project exists: Settings → Builds & deployments).
 
@@ -78,16 +78,16 @@ Go to Workers & Pages → Create → Pages → **Connect to Git** (or, if the pr
 | Build output directory | `apps/web/dist` |
 | Root directory | *(empty = repo root)* |
 | Build watch paths | include `apps/web/*`, `packages/*`, `scripts/*`, `data/*`, `package.json`, `package-lock.json`, `.nvmrc` |
-| Env vars: **Production** | `VITE_API_BASE_URL` = `https://gta-florida-api-production.<subdomain>.workers.dev`; `VITE_PUBLIC_URL` = `https://gta-or-florida.pages.dev` (or your domain) |
-| Env vars: **Preview** | `VITE_API_BASE_URL` = `https://gta-florida-api-staging.<subdomain>.workers.dev` |
+| Env vars: **Production** | `VITE_API_BASE_URL` = `https://wasted-or-florida-api-production.<subdomain>.workers.dev`; `VITE_PUBLIC_URL` = `https://wasted-or-florida.pages.dev` (or your domain) |
+| Env vars: **Preview** | `VITE_API_BASE_URL` = `https://wasted-or-florida-api-staging.<subdomain>.workers.dev` |
 
-Preview branch alias: the docs say branch names are lowercased and non-alphanumerics become `-`, so this branch is served at `integration-redesign-question-bank.gta-or-florida.pages.dev`. The staging Worker's CORS accepts `<label>.gta-or-florida.pages.dev` (`PAGES_PREVIEW_PROJECT`), plus its `FRONTEND_ORIGIN` and `EXTRA_ORIGINS`. The production Worker accepts only `https://gta-or-florida.pages.dev`, so previews can never reach production data.
+Preview branch alias: the docs say branch names are lowercased and non-alphanumerics become `-`, so this branch is served at `integration-redesign-question-bank.wasted-or-florida.pages.dev`. The staging Worker's CORS accepts `<label>.wasted-or-florida.pages.dev` (`PAGES_PREVIEW_PROJECT`), plus its `FRONTEND_ORIGIN` and `EXTRA_ORIGINS`. The production Worker accepts only `https://wasted-or-florida.pages.dev`, so previews can never reach production data.
 
 ### Ingest Worker (later, when ingestion is switched on)
 
 `apps/ingest-worker` is not deployed yet (`INGEST_ENABLED` is `"false"` in both envs). Deploying it creates new Workers and Workflows. When you decide to:
 1. Deploy it once by hand (`npm run deploy:ingest:staging`).
-2. Connect `gta-florida-ingest-staging` (and later `-production`) like the API Worker:
+2. Connect `wasted-or-florida-ingest-staging` (and later `-production`) like the API Worker:
    - deploy command `npm run ci:worker && npm run deploy:ci:staging -w @gof/ingest-worker`;
    - watch paths `apps/ingest-worker/*`, `apps/ingest/*`, `packages/*`, `package.json`, `package-lock.json`, `.nvmrc`.
 
@@ -121,13 +121,13 @@ Preview branch alias: the docs say branch names are lowercased and non-alphanume
   - Then revoke, in Cloudflare → My Profile → API Tokens, any token that existed only for GitHub Actions. `ADMIN_TOKEN` / `INGESTION_IMPORT_TOKEN` stay valid in the Workers. Rotate them if you consider their copy in GitHub exposed.
 - **G3.** Settings → Branches (or Rules) → the `main` rule:
   - remove the old required check from the CI workflow (job `check`);
-  - after the first Cloudflare runs, add the Workers Builds check of `gta-florida-api-staging` and the Pages check.
+  - after the first Cloudflare runs, add the Workers Builds check of `wasted-or-florida-api-staging` and the Pages check.
 - **G4.** Optional: Settings → Pages → unpublish the GitHub Pages site (it still serves an old static demo).
 - **G5.** Leave Settings → GitHub Apps → **Cloudflare Workers and Pages** installed with access to this repository.
 
 **Cloudflare**
 
-- **C1.** Connect `gta-florida-api-staging` (table above).
+- **C1.** Connect `wasted-or-florida-api-staging` (table above).
 - **C2.** Create or connect the Pages project (table above).
 - **C3.** Production Worker build, during the production rollout only.
 
@@ -144,7 +144,7 @@ Preview branch alias: the docs say branch names are lowercased and non-alphanume
   The backup goes to `backups/`, which is git-ignored. Migration 0004 rebuilds `daily_rounds` / `daily_round_items` and copies every existing round unchanged.
 - **S3.** Push `integration/redesign-question-bank` (needs your go).
 - **S4.** C1. The first build deploys integration to staging. Check that the status is green, `smoke:ci` passes, and `/api/health` reports `"version":"<sha>"`.
-- **S5.** C2, then check the preview `integration-redesign-question-bank.gta-or-florida.pages.dev` against the staging API.
+- **S5.** C2, then check the preview `integration-redesign-question-bank.wasted-or-florida.pages.dev` against the staging API.
 - **S6.** Content, by hand and outside CI: `bank:import` → `bank:approve` → `admin -- schedule` with the export kept outside Git (README_DEPLOYMENT §9b).
 
 **Production** (a separate, explicit decision)

@@ -18,7 +18,7 @@ import { makeQuestion } from './fixtures.ts';
 describe('share text', () => {
   it('matches the documented spoiler-free format', () => {
     const text = buildShareText({ date: '2026-11-19', cells: [true, true, false, true, true], url: 'https://example.com' });
-    expect(text).toBe('GTA or Florida? 🐊 #2026-11-19\n🟩🟩🟥🟩🟩\n4/5 — Can you beat me?\nhttps://example.com');
+    expect(text).toBe('Wasted or Florida? 🐊 #2026-11-19\n🟩🟩🟥🟩🟩\n4/5 — Can you beat me?\nhttps://example.com');
   });
 
   it('marks unanswered questions and optional time', () => {

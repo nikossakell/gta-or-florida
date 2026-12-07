@@ -93,7 +93,7 @@ describe('review flow over HTTP', () => {
     expect((await post('/api/questions/test-fl-wheelbarrow-parade/reject', {})).json()).toMatchObject({ status: 'rejected' });
     expect((await call('GET', '/api/summary')).json()).toMatchObject({ approved: 1, investigate: 1, rejected: 1, unreviewed: 1 });
     const ex = await call('GET', '/api/export/approved');
-    expect(ex.headers['content-disposition']).toMatch(/attachment; filename="gta-or-florida-review-approved-/);
+    expect(ex.headers['content-disposition']).toMatch(/attachment; filename="wasted-or-florida-review-approved-/);
     expect(ex.json().questions.map((q: { eventId: string }) => q.eventId)).toEqual(['test-fl-heron-pier']);
   });
 

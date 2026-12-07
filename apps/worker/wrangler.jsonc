@@ -1,4 +1,5 @@
-// Cloudflare Worker API for GTA or Florida?
+// Cloudflare Worker API for Wasted or Florida?
+// D1 database names keep the original "gta-or-florida-*" names: D1 cannot rename a database and they are never public.
 // Bindings are NOT inherited between environments, so each env declares its own.
 // D1 databases already exist in the Cloudflare account — do NOT run `wrangler d1 create` again:
 //   staging    → gta-or-florida-staging     (beb1f5d9-b4bf-4f46-ab25-28833fc531a1)
@@ -9,7 +10,7 @@
 //                               wrangler secret put ADMIN_TOKEN --env <env>
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "gta-florida-api",
+  "name": "wasted-or-florida-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
@@ -37,9 +38,9 @@
         "APP_ENV": "staging",
         "AUTO_PUBLISH_MODE": "shadow",
         // Pages preview deployments: https://<hash-or-branch>.<project>.pages.dev
-        "PAGES_PREVIEW_PROJECT": "gta-or-florida-staging",
-        "FRONTEND_ORIGIN": "https://staging.gta-or-florida.pages.dev",
-        // Production-branch URL of the staging Pages project (its preview deployments: PAGES_PREVIEW_PROJECT).
+        "PAGES_PREVIEW_PROJECT": "wasted-or-florida-staging",
+        "FRONTEND_ORIGIN": "https://wasted-or-florida-staging.pages.dev",
+        // TRANSITIONAL: the pre-rebrand staging Pages project, until it redirects to the new one (README_DEPLOYMENT.md, rebrand cutover). Then remove.
         "EXTRA_ORIGINS": "https://gta-or-florida-staging.pages.dev"
       },
       "d1_databases": [
@@ -59,7 +60,7 @@
         "APP_ENV": "production",
         // off | shadow | trusted_sources — stays shadow until the owner has a benchmark (README_DEPLOYMENT.md).
         "AUTO_PUBLISH_MODE": "shadow",
-        "FRONTEND_ORIGIN": "https://gta-or-florida.pages.dev"
+        "FRONTEND_ORIGIN": "https://wasted-or-florida.pages.dev"
       },
       "d1_databases": [
         {

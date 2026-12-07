@@ -84,8 +84,10 @@ export function About() {
 
         <Section title="Disclaimer">
           <p>
-            GTA or Florida? is an unofficial, fan-made parody game. It is not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two
-            Interactive. GTA and related marks are trademarks of their respective owners. No game artwork, logos, fonts or other assets are used.
+            Wasted or Florida? is an unofficial, fan-made trivia game about the Grand Theft Auto (GTA) series and real Florida news. It is not affiliated
+            with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive. Grand Theft Auto, GTA and related marks are trademarks of Take-Two
+            Interactive Software, Inc.; they are used here only to describe which games the questions refer to. No game artwork, logos, fonts, music or
+            other assets are used.
           </p>
           <p>
             {COPY.spoilerNotice} GTA headlines describe mission events in general terms and avoid major story twists, endings and the deaths of important

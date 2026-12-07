@@ -1,5 +1,5 @@
 /**
- * gta-florida-ingest — scheduled content ingestion on Cloudflare (replaces the GitHub Actions job).
+ * wasted-or-florida-ingest — scheduled content ingestion on Cloudflare (replaces the GitHub Actions job).
  *
  *   Cron Trigger (twice daily, UTC) → IngestWorkflow instance (durable, retried, bounded steps)
  *     → API Worker over a Service Binding (the only D1 writer + policy enforcement point)
@@ -22,7 +22,7 @@ import { SubrequestMeter } from './subrequests.ts';
 export type { Env };
 
 
-const USER_AGENT = 'gta-or-florida-ingest/0.4 (unofficial fan trivia project; metadata only)';
+const USER_AGENT = 'wasted-or-florida-ingest/0.4 (unofficial fan trivia project; metadata only)';
 const cfg = parseSourcesConfig(sourcesJson);
 
 function event(name: string, data: Record<string, unknown>) {

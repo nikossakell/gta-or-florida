@@ -63,7 +63,7 @@ function harness(batch: unknown, candidates: Record<string, Cand | null>, opts: 
     checked,
     deps: {
       log: { info: (m: string) => lines.push(m), warn: (m: string) => lines.push(`WARN ${m}`), error: (m: string) => lines.push(`ERROR ${m}`) },
-      env: { ADMIN_API_URL: 'https://gta-florida-api-staging.example.workers.dev', ADMIN_TOKEN: 'test-admin-token-0123456789abcdef0123', REVIEWER: 'owner' },
+      env: { ADMIN_API_URL: 'https://wasted-or-florida-api-staging.example.workers.dev', ADMIN_TOKEN: 'test-admin-token-0123456789abcdef0123', REVIEWER: 'owner' },
       cfg,
       readFile: () => JSON.stringify(batch),
       createClient: () => client,

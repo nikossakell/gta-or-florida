@@ -4,7 +4,7 @@
  * from code, so every asset is reproducible and resolution-independent.
  * Requires a browser (canvas). Import once; sprites are built on first import.
  */
-export const ZONES=[{n:'Welcome to Florida',s:'Welcome'},{n:'Ocean Drive',s:'Ocean'},{n:'Seven Mile Bridge',s:'Bridge'},{n:'Everglades',s:'Glades'},{n:'Vice Skyline',s:'Vice'}];
+export const ZONES=[{n:'Welcome to Florida',s:'Welcome'},{n:'Ocean Drive',s:'Ocean'},{n:'Seven Mile Bridge',s:'Bridge'},{n:'Everglades',s:'Glades'},{n:'Miami Skyline',s:'Miami'}];
 export const DETOUR=['DETOUR: wrong exit, classic','DETOUR: rollerblade parade','DETOUR: the old bridge. Bold.','DETOUR: gator has right of way','DETOUR: valet took the long way'];
 export const ICON={ok:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5l2.5 2.5 4.5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>',bad:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>'};
 let _rm=()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,7 +100,7 @@ function drawNear(c,used){
  F(c,'#5E7F35',480,40,160,4);for(let i=0;i<70;i++)F(c,'#7FA346',480+Math.floor(rnd()*160),37+Math.floor(rnd()*3),1,3);
  mangrove(c,488,28,20,10);mangrove(c,546,25,26,12);mangrove(c,606,29,20,9);
  F(c,'#2F5D50',480,52,160,12);for(let i=0;i<10;i++)F(c,'#6FAF5A',480+Math.floor(rnd()*150),54+Math.floor(rnd()*9),3,1);gatorEyes(c,505,61);gatorEyes(c,590,60);
- /* zone 5: vice skyline */
+ /* zone 5: miami skyline */
  F(c,'#1B0F33',640,40,200,4);F(c,'#120A26',640,52,200,12);for(const y of [55,59,63])F(c,'#5A1F5C',640,y,200,1);for(let x=640;x<840;x+=12)F(c,'#5A1F5C',x,52,1,12);
  for(let x=640;x<838;){const w=8+Math.floor(rnd()*11),h=12+Math.floor(rnd()*22),top=40-h,col=rnd()<.5?'#2A1650':'#33195E';F(c,col,x,top,w,h);if(rnd()<.45)F(c,rnd()<.5?'#FF5FA2':'#2DE2C8',x,top,w,1);for(let y=top+3;y<38;y+=3)for(let i=x+1;i<x+w-1;i+=3)if(rnd()<.35)F(c,['#FF5FA2','#2DE2C8','#FFD25A'][Math.floor(rnd()*3)],i,y,1,1);x+=w+1;}
  for(let x=652;x<790;x+=34){F(c,'#6E6488',x,30,1,14);F(c,'#FFD25A',x-1,30,3,1);F(c,'rgba(255,210,90,.22)',x-3,31,7,5);}
@@ -164,7 +164,7 @@ function tiny(c,str,x,y,sc,col){[...str].forEach((ch,i)=>TINY[ch].forEach((row,j
 function fireworks(c,cx,cy,col){for(let a=0;a<8;a++){const dx=Math.round(Math.cos(a*Math.PI/4)*6),dy=Math.round(Math.sin(a*Math.PI/4)*6);F(c,col,cx+dx,cy+dy,1,1);F(c,col,cx+Math.round(dx/2),cy+Math.round(dy/2),1,1);}F(c,'#FFF1D6',cx,cy,1,1);}
 function roadStrip(c,y,h){F(c,'#2B2240',0,y,192,h);F(c,'#3D3160',0,y,192,1);for(let x=4;x<192;x+=12)F(c,'#FFF1D6',x,y+(h>>1),6,1);}
 function drawArt(cv,key){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,192,108);seed=11;
- if(key==='vice'){skyBands(c,192,70,true);fireworks(c,34,18,'#FF5FA2');fireworks(c,162,14,'#2DE2C8');fireworks(c,138,32,'#FFD25A');
+ if(key==='skyline'){skyBands(c,192,70,true);fireworks(c,34,18,'#FF5FA2');fireworks(c,162,14,'#2DE2C8');fireworks(c,138,32,'#FFD25A');
   for(let x=0;x<192;){const w=10+Math.floor(rnd()*14),h=20+Math.floor(rnd()*30);F(c,'#2A1650',x,72-h,w,h);for(let y=74-h;y<70;y+=3)for(let i=x+1;i<x+w-1;i+=3)if(rnd()<.35)F(c,['#FF5FA2','#2DE2C8','#FFD25A'][Math.floor(rnd()*3)],i,y,1,1);x+=w+1;}
   F(c,'#3A1F70',78,14,36,58);F(c,'#FF5FA2',78,14,1,58);F(c,'#2DE2C8',113,14,1,58);F(c,'#2DE2C8',82,11,28,3);F(c,'#FFF1D6',82,10,28,1);palm(c,86,10,6,'#8A5A33','#3FBF6A');for(let y=18;y<70;y+=4)for(let x=82;x<110;x+=4)F(c,rnd()<.6?'#FFD25A':'#24124A',x,y,2,2);
   F(c,'#120A26',0,72,192,36);roadStrip(c,80,10);for(const y of [94,100,106])F(c,'#5A1F5C',0,y,192,1);c.drawImage(CARC[0],126,73);}
@@ -192,6 +192,6 @@ export function gridToSVG(g,{scale=1,title=''}={}){const W=g[0].length,H=g.lengt
 /** Transparent 840x64 canvas holding only zone z's "used" detour route (overlay for the near layer). */
 export function detourOverlay(z){const c=document.createElement('canvas');c.width=WW;c.height=64;detour(c.getContext('2d'),z,true);return c;}
 /** Postcard scene keys in score order: 5,4,3,2,0-1. */
-export const ENDING_KEYS=['vice','veteran','tourist','glades','fman'];
-export const endingFor=sc=>sc>=5?'vice':sc===4?'veteran':sc===3?'tourist':sc===2?'glades':'fman';
+export const ENDING_KEYS=['skyline','veteran','tourist','glades','fman'];
+export const endingFor=sc=>sc>=5?'skyline':sc===4?'veteran':sc===3?'tourist':sc===2?'glades':'fman';
 export {PAL,grid,R,P,FX,outline,toCanvas,gator,car,STATES,GC,SPR,CARC,CARU,WW,FARW,sun,skyBands,palm,drawFar,drawNear,detour,drawArt,DriveMap,stopX};

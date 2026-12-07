@@ -11,7 +11,7 @@ import { safeLookup } from '../src/verify.ts';
 
 const cfg = loadSourcesConfig(resolve(REPO_ROOT, 'data'));
 const UA = 'test-agent';
-const STAGING = 'https://gta-florida-api-staging.example.workers.dev';
+const STAGING = 'https://wasted-or-florida-api-staging.example.workers.dev';
 const TOKEN = 'x'.repeat(40);
 const ARTICLE = 'https://www.sunshine-gazette.example/news/lawnmower-123';
 
@@ -120,12 +120,12 @@ describe('extractArticleMeta', () => {
 describe('targetProblem (environment guard)', () => {
   it('only writes to the environment that was named', () => {
     expect(targetProblem('staging', STAGING, false)).toBeNull();
-    expect(targetProblem('staging', 'https://gta-florida-api-production.example.workers.dev', false)).toMatch(/staging/);
+    expect(targetProblem('staging', 'https://wasted-or-florida-api-production.example.workers.dev', false)).toMatch(/staging/);
     expect(targetProblem('local', 'http://127.0.0.1:8787', false)).toBeNull();
     expect(targetProblem('local', STAGING, false)).toMatch(/localhost/);
-    expect(targetProblem('production', 'https://gta-florida-api-production.example.workers.dev', false)).toMatch(/--allow-production/);
+    expect(targetProblem('production', 'https://wasted-or-florida-api-production.example.workers.dev', false)).toMatch(/--allow-production/);
     expect(targetProblem('production', STAGING, true)).toMatch(/must not target/);
-    expect(targetProblem('production', 'https://gta-florida-api-production.example.workers.dev', true)).toBeNull();
+    expect(targetProblem('production', 'https://wasted-or-florida-api-production.example.workers.dev', true)).toBeNull();
   });
 });
 
@@ -221,7 +221,7 @@ describe('ingest:url command', () => {
     expect(await blocked.run('https://192.168.1.10/story')).toBe(2);
     expect(blocked.worker.paths).toEqual([]);
 
-    const prod = harness({ env: { INGESTION_API_URL: 'https://gta-florida-api-production.example.workers.dev', INGESTION_IMPORT_TOKEN: TOKEN } });
+    const prod = harness({ env: { INGESTION_API_URL: 'https://wasted-or-florida-api-production.example.workers.dev', INGESTION_IMPORT_TOKEN: TOKEN } });
     expect(await prod.run(ARTICLE)).toBe(2);
     expect(await prod.run('--env', 'production', ARTICLE)).toBe(2);
     expect(prod.worker.paths).toEqual([]);

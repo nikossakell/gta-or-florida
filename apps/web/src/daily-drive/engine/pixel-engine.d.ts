@@ -1,6 +1,6 @@
 /** Types for the parts of redesign/js/pixel-engine.js that the app uses. */
 export type MascotState = 'idle' | 'correct' | 'wrong' | 'streak' | 'nervous' | 'perfect' | 'low';
-export type EndingKey = 'vice' | 'veteran' | 'tourist' | 'glades' | 'fman';
+export type EndingKey = 'skyline' | 'veteran' | 'tourist' | 'glades' | 'fman';
 export type Mark = 'ok' | 'bad' | '';
 
 export declare class DriveMap {

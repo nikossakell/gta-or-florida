@@ -9,6 +9,7 @@ import { CheckpointRoute, checkpointStates } from '../components/CheckpointRoute
 import { DriveMap, type MapMark } from '../components/DriveMap.tsx';
 import { Gus, useMascotLine } from '../components/Gus.tsx';
 import { HudTimer } from '../components/HudTimer.tsx';
+import { LegalFooter } from '../components/LegalFooter.tsx';
 import { MusicToggle } from '../components/MusicToggle.tsx';
 import { RevealPanel } from '../components/RevealPanel.tsx';
 import { QuitIcon } from '../components/Shape.tsx';
@@ -216,6 +217,7 @@ export function DriveSession({ label, number, questions, state, remainingMs, lim
             </div>
           )}
         </main>
+        <LegalFooter />
       </div>
       <p className="sr" aria-live="polite">
         {message}

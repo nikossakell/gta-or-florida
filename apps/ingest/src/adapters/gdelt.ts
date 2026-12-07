@@ -194,7 +194,7 @@ export async function fetchGdeltArticles(url: URL, options: FetchArticlesOptions
   const maxRetries = options.maxRetries ?? 3;
   const base = Math.max(options.baseBackoffMs ?? GDELT_MIN_DELAY_MS, 0);
   const sleep = options.sleep ?? defaultSleep;
-  const settings = { fetchImpl, timeoutMs: options.timeoutMs ?? 30_000, userAgent: options.userAgent ?? 'gta-or-florida-ingest/0.2' };
+  const settings = { fetchImpl, timeoutMs: options.timeoutMs ?? 30_000, userAgent: options.userAgent ?? 'wasted-or-florida-ingest/0.2' };
 
   for (let attempt = 0; ; attempt++) {
     try {

@@ -1,5 +1,5 @@
 /*
- * GTA or Florida? — Daily Drive styles (the app's only design), derived from redesign/css/{tokens,animations,components}.css.
+ * Wasted or Florida? — Daily Drive styles (the app's only design), derived from redesign/css/{tokens,animations,components}.css.
  * Order: reset → keyframes → tokens and page → kit components → app additions → reduced motion.
  */
 
@@ -171,6 +171,8 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .stats{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:22px;font-family:var(--lab);font-size:13px;color:var(--muted)}
 .stats strong{color:var(--yellow);font-weight:700}
 .foot{margin-top:28px;font-size:13px;color:var(--dim)}
+.legal-foot{margin-top:20px;font-size:12px;line-height:1.5}
+.legal-foot p{margin:0}
 @media(max-width:600px){.steps{grid-template-columns:1fr}.steps li{display:flex;gap:10px;align-items:center}.steps b{margin:0}}
 
 /* ---------- play ---------- */

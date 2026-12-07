@@ -111,7 +111,7 @@ describe('npm run bank:import', () => {
       sent,
       deps: {
         log: { info: (m: string) => lines.push(m), warn: (m: string) => lines.push(`WARN ${m}`), error: (m: string) => lines.push(`ERROR ${m}`) },
-        env: { INGESTION_API_URL: 'https://gta-florida-api-staging.example.workers.dev', INGESTION_IMPORT_TOKEN: 'test-token-0123456789abcdef0123456789ab' },
+        env: { INGESTION_API_URL: 'https://wasted-or-florida-api-staging.example.workers.dev', INGESTION_IMPORT_TOKEN: 'test-token-0123456789abcdef0123456789ab' },
         now: () => now,
         cfg,
         readFile: () => JSON.stringify(batch),

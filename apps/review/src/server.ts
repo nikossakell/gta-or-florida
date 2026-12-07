@@ -103,7 +103,7 @@ export async function startServer(service: ReviewService, opts: { port: number; 
         if (ex) {
           const kind = ex[1] as 'approved' | 'investigate' | 'rejected' | 'history';
           const body = await service.exportFile(kind);
-          const name = `gta-or-florida-review-${kind}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.json`;
+          const name = `wasted-or-florida-review-${kind}-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.json`;
           return sendJson(res, 200, body, { 'content-disposition': `attachment; filename="${name}"` });
         }
         return sendJson(res, 404, { error: 'Unknown API route.' });

@@ -1,5 +1,5 @@
 /**
- * Domain model for GTA or Florida?
+ * Domain model for Wasted or Florida?
  *
  * "florida" = a real, verified incident in Florida backed by a publisher article.
  * "gta"     = a documented in-universe event from an actual GTA game (`gta_lore`,

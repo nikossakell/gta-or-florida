@@ -123,8 +123,8 @@ function mockApi() {
 
 describe('Daily Drive: score → ending', () => {
   it('maps every score to the README bands', () => {
-    expect([5, 4, 3, 2, 1, 0].map(endingFor)).toEqual(['vice', 'veteran', 'tourist', 'glades', 'fman', 'fman']);
-    expect(endingOf(5).title).toBe('VICE LEGEND');
+    expect([5, 4, 3, 2, 1, 0].map(endingFor)).toEqual(['skyline', 'veteran', 'tourist', 'glades', 'fman', 'fman']);
+    expect(endingOf(5).title).toBe('NEON LEGEND');
     expect(endingOf(4).title).toBe('FLORIDA VETERAN');
     expect(endingOf(3).title).toBe('TOURIST WITH POTENTIAL');
     expect(endingOf(2).title).toBe('LOST IN THE EVERGLADES');
@@ -430,7 +430,7 @@ describe('spoiler notice', () => {
     mockApi();
     withProviders(<DriveLanding />);
     const notice = await screen.findByText((_text, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(COPY.spoilerNotice));
-    expect(notice.textContent).toMatch(/Not affiliated with or endorsed by Rockstar Games/);
+    expect(notice.textContent).toMatch(/Not affiliated with, endorsed by or sponsored by Rockstar Games/);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
@@ -438,5 +438,28 @@ describe('spoiler notice', () => {
   it('is repeated in the About page disclaimer', async () => {
     withProviders(<About />);
     expect(await screen.findByText((text) => text.startsWith(COPY.spoilerNotice))).toBeTruthy();
+  });
+});
+
+describe('brand: Wasted or Florida?', () => {
+  it('uses the new name as the brand and mentions GTA only descriptively', async () => {
+    mockApi();
+    withProviders(<DriveLanding />);
+    const logo = await screen.findByRole('heading', { level: 1 });
+    // The logo is "WASTED <em>OR</em><span>FLORIDA</span>" (FLORIDA is a block on its own line).
+    expect(logo.textContent?.replace(/\s+/g, '')).toBe('WASTEDORFLORIDA');
+    expect(document.body.textContent).not.toMatch(/GTA OR FLORIDA|GTA or Florida/);
+    expect(document.body.textContent).not.toMatch(/\bVice\b(?! City)/);
+  });
+
+  it('names Take-Two as the trademark owner in the shared disclaimer', () => {
+    expect(COPY.disclaimer).toContain('Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc.');
+    expect(COPY.disclaimer).not.toMatch(/parody/i);
+  });
+
+  it('shows the disclaimer footer on framed pages (About, archive, error states)', async () => {
+    withProviders(<About />);
+    const footers = await screen.findAllByText((_t, el) => el?.tagName === 'P' && el.closest('.legal-foot') !== null);
+    expect(footers[0]!.textContent).toContain('Not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive.');
   });
 });

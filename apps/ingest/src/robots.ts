@@ -49,7 +49,7 @@ function toRegExp(pattern: string): RegExp {
   return new RegExp(`^${body}${anchored ? '$' : ''}`);
 }
 
-/** Is `pathAndQuery` (e.g. "/feed/?x=1") allowed for `userAgent` (product token, e.g. "gta-or-florida-ingest")? */
+/** Is `pathAndQuery` (e.g. "/feed/?x=1") allowed for `userAgent` (product token, e.g. "wasted-or-florida-ingest")? */
 export function robotsAllows(robotsTxt: string, userAgent: string, pathAndQuery: string): RobotsVerdict {
   const ua = userAgent.toLowerCase();
   const groups = parseGroups(robotsTxt);
@@ -77,5 +77,5 @@ export function robotsVerdictFor(fetchResult: { status: number; body?: string } 
   return { allowed: false, reason: `robots.txt HTTP ${status}: fail closed` };
 }
 
-/** Product token of a User-Agent string ("gta-or-florida-ingest/0.4 (…)" → "gta-or-florida-ingest"). */
+/** Product token of a User-Agent string ("wasted-or-florida-ingest/0.4 (…)" → "wasted-or-florida-ingest"). */
 export const productToken = (userAgent: string) => userAgent.trim().split(/[\s/]/)[0]!.toLowerCase();

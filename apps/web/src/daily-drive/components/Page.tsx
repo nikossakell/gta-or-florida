@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/client.ts';
 import { ArcadeButton } from './ArcadeButton.tsx';
 import { Gus } from './Gus.tsx';
+import { LegalFooter } from './LegalFooter.tsx';
 import { MusicToggle } from './MusicToggle.tsx';
 import { CalendarIcon, HomeIcon } from './Shape.tsx';
 
@@ -16,7 +17,7 @@ export function Page({ label, children }: { label: string; children: ReactNode }
         </Link>
         <div className="hud-mid">
           <div className="t1">{label}</div>
-          <div className="t2">GTA or Florida?</div>
+          <div className="t2">Wasted or Florida?</div>
         </div>
         <MusicToggle />
         <Link to="/archive" className="iconbtn" aria-label="Past rounds" title="Past rounds">
@@ -24,6 +25,7 @@ export function Page({ label, children }: { label: string; children: ReactNode }
         </Link>
       </header>
       {children}
+      <LegalFooter />
     </div>
   );
 }

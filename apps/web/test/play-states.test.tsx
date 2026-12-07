@@ -95,8 +95,8 @@ describe("apiBase", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(apiBase("")).toBe("");
     expect(
-      apiBase("https://gta-florida-api-production.example.workers.dev/"),
-    ).toBe("https://gta-florida-api-production.example.workers.dev");
+      apiBase("https://wasted-or-florida-api-production.example.workers.dev/"),
+    ).toBe("https://wasted-or-florida-api-production.example.workers.dev");
     expect(apiBase("http://127.0.0.1:8787")).toBe("http://127.0.0.1:8787");
     expect(apiBase("http://api.example.org")).toBe("");
     expect(apiBase("javascript:alert(1)")).toBe("");

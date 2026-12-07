@@ -122,7 +122,7 @@ function setup(vars: Record<string, string>, o: { checkpoints?: Record<string, R
     client: a.client,
     ai: createMockAiProvider(),
     fetchImpl: world.fetchImpl,
-    userAgent: 'gta-or-florida-ingest/0.4 (test)',
+    userAgent: 'wasted-or-florida-ingest/0.4 (test)',
     wikiApi: 'https://www.grandtheftwiki.com/api.php',
     event: () => {},
     sleep: async () => {},

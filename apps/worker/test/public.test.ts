@@ -8,7 +8,7 @@ const TODAY = '2026-11-22';
 const now = new Date(`${TODAY}T12:00:00Z`);
 
 beforeAll(async () => {
-  h = await createHarness({ APP_ENV: 'production', FRONTEND_ORIGIN: 'https://gta-or-florida.pages.dev', PAGES_PREVIEW_PROJECT: 'gta-or-florida' });
+  h = await createHarness({ APP_ENV: 'production', FRONTEND_ORIGIN: 'https://wasted-or-florida.pages.dev', PAGES_PREVIEW_PROJECT: 'wasted-or-florida' });
 });
 afterAll(() => h.dispose());
 beforeEach(() => h.reset());
@@ -178,15 +178,15 @@ describe('approval modes (same rules as the scheduler)', () => {
 describe('CORS', () => {
   it('allows the production origin and parsed Pages previews only', async () => {
     const pre = (origin: string) => h.fetch('/api/challenge/today', { method: 'OPTIONS', headers: { origin }, now });
-    expect((await pre('https://gta-or-florida.pages.dev')).status).toBe(204);
-    expect((await pre('https://abc123.gta-or-florida.pages.dev')).headers.get('access-control-allow-origin')).toBe('https://abc123.gta-or-florida.pages.dev');
+    expect((await pre('https://wasted-or-florida.pages.dev')).status).toBe(204);
+    expect((await pre('https://abc123.wasted-or-florida.pages.dev')).headers.get('access-control-allow-origin')).toBe('https://abc123.wasted-or-florida.pages.dev');
     expect((await pre('https://evil.com')).status).toBe(403);
-    expect((await pre('https://gta-or-florida.pages.dev.evil.com')).status).toBe(403);
-    expect((await pre('https://a.b.gta-or-florida.pages.dev')).status).toBe(403);
-    expect((await pre('https://evilgta-or-florida.pages.dev')).status).toBe(403);
-    const res = await h.fetch('/api/health', { headers: { origin: 'https://gta-or-florida.pages.dev' }, now });
-    expect(res.headers.get('access-control-allow-origin')).toBe('https://gta-or-florida.pages.dev');
-    const admin = await h.fetch('/api/v1/admin/stats', { headers: { origin: 'https://gta-or-florida.pages.dev', authorization: `Bearer ${ADMIN_TOKEN}` }, now });
+    expect((await pre('https://wasted-or-florida.pages.dev.evil.com')).status).toBe(403);
+    expect((await pre('https://a.b.wasted-or-florida.pages.dev')).status).toBe(403);
+    expect((await pre('https://evilwasted-or-florida.pages.dev')).status).toBe(403);
+    const res = await h.fetch('/api/health', { headers: { origin: 'https://wasted-or-florida.pages.dev' }, now });
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://wasted-or-florida.pages.dev');
+    const admin = await h.fetch('/api/v1/admin/stats', { headers: { origin: 'https://wasted-or-florida.pages.dev', authorization: `Bearer ${ADMIN_TOKEN}` }, now });
     expect(admin.headers.get('access-control-allow-origin')).toBeNull();
   });
 });

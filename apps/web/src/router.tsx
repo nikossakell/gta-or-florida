@@ -58,7 +58,7 @@ const routeTree = rootRoute.addChildren([indexRoute, playTodayRoute, playDateRou
 export function createAppRouter() {
   return createRouter({
     routeTree,
-    // Serve from a sub-path such as https://user.github.io/gta-or-florida/
+    // Serve from a sub-path such as https://user.github.io/wasted-or-florida/
     basepath: import.meta.env.BASE_URL.replace(/\/+$/, '') || '/',
     defaultPreload: 'intent',
     scrollRestoration: true,

@@ -10,7 +10,7 @@ import { REPO_ROOT } from '../src/paths.ts';
 import { processDiscovered } from '../src/pipeline.ts';
 
 const cfg = loadSourcesConfig(resolve(REPO_ROOT, 'data'));
-const UA = 'gta-or-florida-ingest/0.4 (test)';
+const UA = 'wasted-or-florida-ingest/0.4 (test)';
 const quiet: Log = { info: () => {}, warn: () => {}, error: () => {} };
 const ts = (d: string) => String(Date.parse(`${d}T12:00:00Z`) / 1000);
 

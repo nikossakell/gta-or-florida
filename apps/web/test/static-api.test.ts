@@ -22,7 +22,7 @@ const reveals: Record<string, RevealedQuestion> = {
 function serve(files: Record<string, unknown>) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const path = String(input);
-    const hit = Object.entries(files).find(([k]) => path === `/gta-or-florida/data/${k}`);
+    const hit = Object.entries(files).find(([k]) => path === `/wasted-or-florida/data/${k}`);
     return hit ? new Response(JSON.stringify(hit[1]), { status: 200 }) : new Response('<html>404</html>', { status: 404 });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -48,13 +48,13 @@ const files = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('static data source (GitHub Pages)', () => {
-  const at = (iso: string) => createStaticApi('/gta-or-florida/', () => new Date(iso));
+  const at = (iso: string) => createStaticApi('/wasted-or-florida/', () => new Date(iso));
 
   it('loads today’s challenge by the client’s UTC date, under the base path', async () => {
     const fetchMock = serve(files);
     const c = await at('2026-11-19T08:00:00Z').challenge('today');
     expect(c).toMatchObject({ date: '2026-11-19', today: '2026-11-19', number: 8 });
-    expect(fetchMock).toHaveBeenCalledWith('/gta-or-florida/data/challenge/2026-11-19.json', expect.anything());
+    expect(fetchMock).toHaveBeenCalledWith('/wasted-or-florida/data/challenge/2026-11-19.json', expect.anything());
   });
 
   it('reports DAILY_NOT_READY when today’s file is not deployed yet', async () => {
@@ -73,7 +73,7 @@ describe('static data source (GitHub Pages)', () => {
     const res = await at('2026-11-19T08:00:00Z').answer('2026-11-19', { questionId: 'h2', choice: 'florida' });
     expect(res).toMatchObject({ correct: false, question: { answer: 'gta' } });
     const revealCalls = fetchMock.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('/reveal/'));
-    expect(revealCalls).toEqual(['/gta-or-florida/data/reveal/2026-11-19/h2.json']);
+    expect(revealCalls).toEqual(['/wasted-or-florida/data/reveal/2026-11-19/h2.json']);
   });
 
   it('rejects unknown question ids', async () => {

@@ -29,7 +29,7 @@ const log: Log = {
   error: (m) => console.error(process.env.GITHUB_ACTIONS ? `::error::${m}` : `ERROR ${m}`),
 };
 
-export const USER_AGENT = process.env.HTTP_USER_AGENT || 'gta-or-florida-ingest/0.3 (unofficial fan trivia project; metadata only)';
+export const USER_AGENT = process.env.HTTP_USER_AGENT || 'wasted-or-florida-ingest/0.3 (unofficial fan trivia project; metadata only)';
 
 export function aiProvider(choice: string): AiProvider | null {
   if (choice === 'off') return null;

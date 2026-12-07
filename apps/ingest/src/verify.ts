@@ -117,7 +117,7 @@ function nodeRequest(url: URL, method: 'HEAD' | 'GET', timeoutMs: number, userAg
 
 export async function checkLink(raw: string, opts: LinkCheckOptions = {}): Promise<LinkCheckResult> {
   const timeoutMs = opts.timeoutMs ?? 12_000;
-  const userAgent = opts.userAgent ?? 'gta-or-florida-linkcheck/0.2';
+  const userAgent = opts.userAgent ?? 'wasted-or-florida-linkcheck/0.2';
   const send = opts.requestImpl ?? ((u: URL, m: 'HEAD' | 'GET') => nodeRequest(u, m, timeoutMs, userAgent));
   return checkLinkWith(raw, send, { maxRedirects: opts.maxRedirects, isBlockedIp: isBlockedAddress });
 }

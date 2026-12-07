@@ -1,9 +1,9 @@
 {
-  "name": "gta-or-florida",
+  "name": "wasted-or-florida",
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "GTA or Florida? — a daily trivia game: real Florida news or a documented GTA in-game event? (Cloudflare Pages + Workers + D1)",
+  "description": "Wasted or Florida? — a daily trivia game: real Florida news or a documented Grand Theft Auto (GTA) in-game event? (Cloudflare Pages + Workers + D1)",
   "engines": {
     "node": ">=22.12"
   },

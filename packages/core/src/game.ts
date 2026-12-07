@@ -75,7 +75,7 @@ export type ShareInput = {
  * Spoiler-free share text. Squares show whether the *player* was right,
  * never which answer was correct.
  *
- *   GTA or Florida? 🐊 #2026-11-19
+ *   Wasted or Florida? 🐊 #2026-11-19
  *   🟩🟩🟥🟩🟩
  *   4/5 — Can you beat me?
  *   https://example.com
@@ -84,7 +84,7 @@ export function buildShareText({ date, cells, seconds, url }: ShareInput): strin
   const grid = cells.map((c) => (c === true ? '🟩' : c === false ? '🟥' : '⬜')).join('');
   const score = scoreCells(cells);
   const time = typeof seconds === 'number' ? ` in ${Math.max(0, Math.round(seconds))}s` : '';
-  return [`GTA or Florida? 🐊 #${date}`, grid, `${score}/${cells.length}${time} — Can you beat me?`, url].join('\n');
+  return [`Wasted or Florida? 🐊 #${date}`, grid, `${score}/${cells.length}${time} — Can you beat me?`, url].join('\n');
 }
 
 export type ScoreTitle = { title: string; minRatio: number };
