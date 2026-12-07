@@ -70,7 +70,8 @@ export default defineConfig(({ mode }) => {
       outDir: pages ? 'dist-pages' : 'dist',
       emptyOutDir: true,
       target: 'es2022',
-      sourcemap: !pages,
+      // No public source maps: they would publish the full original source (comments, pipeline, admin contract).
+      sourcemap: false,
       // Keep fonts as files: the CSP (public/_headers) allows them from 'self'.
       assetsInlineLimit: 0,
     },

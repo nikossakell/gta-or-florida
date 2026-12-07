@@ -81,7 +81,7 @@ Go to Workers & Pages → Create → Pages → **Connect to Git** (or, if the pr
 | Env vars: **Production** | `VITE_API_BASE_URL` = `https://wasted-or-florida-api-production.<subdomain>.workers.dev`; `VITE_PUBLIC_URL` = `https://wasted-or-florida.pages.dev` (or your domain) |
 | Env vars: **Preview** | `VITE_API_BASE_URL` = `https://wasted-or-florida-api-staging.<subdomain>.workers.dev` |
 
-Preview branch alias: the docs say branch names are lowercased and non-alphanumerics become `-`, so this branch is served at `integration-redesign-question-bank.wasted-or-florida.pages.dev`. The staging Worker's CORS accepts `<label>.wasted-or-florida.pages.dev` (`PAGES_PREVIEW_PROJECT`), plus its `FRONTEND_ORIGIN` and `EXTRA_ORIGINS`. The production Worker accepts only `https://wasted-or-florida.pages.dev`, so previews can never reach production data.
+Preview branch alias: the docs say branch names are lowercased and non-alphanumerics become `-`, so this branch is served at `integration-redesign-question-bank.wasted-or-florida.pages.dev`. **The staging Worker does not accept that origin:** its CORS allows only the separate staging Pages project — `FRONTEND_ORIGIN` `https://wasted-or-florida-staging.pages.dev`, its one-label previews `<label>.wasted-or-florida-staging.pages.dev` (`PAGES_PREVIEW_PROJECT`) and the transitional `EXTRA_ORIGINS` — and `apps/worker/test/cors.test.ts` deliberately rejects `<label>.wasted-or-florida.pages.dev`. Test staging through the `wasted-or-florida-staging` project; do not widen CORS to make previews of this project work. The production Worker accepts only `https://wasted-or-florida.pages.dev`, so previews can never reach production data.
 
 ### Ingest Worker (later, when ingestion is switched on)
 
