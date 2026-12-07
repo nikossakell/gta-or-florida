@@ -18,7 +18,7 @@ export const PUBLISHABLE_LINKS: readonly LinkStatus[] = ['ok', 'manual_ok'];
 
 /** Verified GTA titles a GTA_CANON question may be labelled with. */
 export const GTA_GAMES = {
-  GTA_1: 'Grand Theft Auto',
+  GTA_1: 'GTA (1997)',
   GTA_LONDON: 'GTA: London',
   GTA_2: 'GTA 2',
   GTA_III: 'GTA III',

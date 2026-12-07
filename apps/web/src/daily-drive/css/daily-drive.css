@@ -5,7 +5,8 @@
 
 /* ---------- reset (what the kit assumes: no default margins, borders or list bullets) ---------- */
 *,::before,::after{box-sizing:border-box;border:0 solid;margin:0;padding:0;min-width:0}
-html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4}
+/* scrollbar-gutter: pages that grow past the viewport (archive filters, reveals, results) don't shift sideways when the scrollbar appears. */
+html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;scrollbar-gutter:stable}
 h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
 a{color:inherit;text-decoration:inherit}
 b,strong{font-weight:bolder}
@@ -104,8 +105,8 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 
 /* ---------- road map ---------- */
 .map{position:relative;height:96px;overflow:hidden;background:var(--night);border:3px solid var(--line);margin-top:10px}
-.map.big{height:150px;margin-top:0}
-@media(min-width:700px){.map{height:128px}.map.big{height:192px}}
+.map.big{height:170px;margin-top:0}
+@media(min-width:700px){.map{height:128px}.map.big{height:224px}}
 .map .layer{position:absolute;left:0;top:0;will-change:transform}
 .map canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .carwrap{position:absolute;left:0;top:0;will-change:transform;z-index:3}
@@ -146,14 +147,23 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 /* ---------- landing ---------- */
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
 .topbar a{font-family:var(--lab);font-size:13px;color:var(--teal);padding:12px 0}
-.hero{display:grid;gap:18px 40px;grid-template-areas:"copy" "pic" "cta";margin-top:8px}
-@media(min-width:880px){.hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-areas:"copy pic" "cta pic";align-items:start}}
-.hero-copy{grid-area:copy}.hero-pic{grid-area:pic}.hero-cta{grid-area:cta;display:grid;gap:16px}
+.hero{display:grid;gap:18px 40px;grid-template-areas:"copy" "pic" "meet" "cta";margin-top:8px}
+.hero-copy{grid-area:copy}.hero-pic{grid-area:pic;min-width:0}.hero-cta{grid-area:cta;display:grid;gap:16px}.hero .meet{grid-area:meet}
 .logo{font-family:var(--px);font-weight:400;font-size:clamp(34px,8.5vw,60px);line-height:1.12;color:var(--pink);margin:8px 0 14px;text-shadow:4px 4px 0 var(--tealD),8px 8px 0 #0A0718}
+.logo em{font-style:normal;color:var(--cream)}
 .logo span{display:block;color:var(--teal);text-shadow:4px 4px 0 var(--pinkD),8px 8px 0 #0A0718}
+/* Desktop: title (~25% of the row) + pitch above a full-width road map; start drive and Gus below it. */
+@media(min-width:880px){
+  .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"copy copy" "pic pic" "cta meet";align-items:start;gap:24px 40px}
+  .hero-copy{display:flex;align-items:flex-end;gap:12px 48px}
+  .hero-copy .logo{flex:none;font-size:clamp(28px,3.4vw,40px);margin:8px 0 0}
+  .hero-copy .pitch{padding-bottom:6px}
+  .map.big{height:clamp(240px,23vw,288px)}
+  .hero .meet{align-self:end}
+}
 .pitch{font-size:17px;color:var(--muted);max-width:46ch;margin:0}
 .pitch b{color:var(--cream);font-weight:600}
-.meet{display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+.meet{display:flex;align-items:flex-end;gap:12px}
 .meet .bubble{margin-bottom:24px;max-width:340px}
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .steps li{background:var(--plum);border-bottom:3px solid var(--line);padding:10px;font-size:14px;color:var(--muted);line-height:1.35}
@@ -171,6 +181,8 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .hud-mid{flex:1;line-height:1.3}
 .hud-mid .t1{font-family:var(--px);font-size:11px;color:var(--yellow)}
 .hud-mid .t2{font-family:var(--lab);font-size:12px;color:var(--muted)}
+/* At most 2 lines each (≤ ~60px together), so on small phones the HUD stays the timer's height as the zone name changes. */
+.hud-mid .t1,.hud-mid .t2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .timer{min-width:96px;padding:5px 9px 6px;background:var(--plum);border:3px solid var(--teal);text-align:center;color:var(--teal)}
 .timer b{display:block;font-family:var(--px);font-size:24px;line-height:1.15;font-weight:400}
 .tbar{display:flex;gap:2px;margin-top:4px}
@@ -192,7 +204,17 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .qlabel{font-family:var(--lab);font-size:12px;color:var(--dim);padding-top:4px;white-space:nowrap}
 .qlabel b{color:var(--yellow);font-weight:700}
 .buddy{display:flex;align-items:flex-end;gap:6px;margin:-6px -6px 0 0}
-.buddy .bubble{margin-bottom:22px}
+/* Gus's line changes with his mood (1–2 lines, 54–170px wide): a fixed-size bubble keeps the headline below from jumping. */
+.buddy .bubble{margin-bottom:22px;width:170px;min-height:calc(2 * 1.35em + 14px)}
+/* Phones: too narrow for label + bubble + Gus in one row (the bubble would wrap to 3–4 lines). The bubble goes under the
+   label at full width (every line fits in 2 lines there) and Gus sits beside both. */
+@media(max-width:479px){
+  .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+  .buddy{display:contents}
+  .qlabel{grid-area:1/1}
+  .buddy .bubble{grid-area:2/1;width:auto;max-width:none;margin:0}
+  .buddy > :last-child{grid-area:1/2/3/3;align-self:end;margin:-6px -6px 0 0}
+}
 .headline{font:600 clamp(20px,4.8vw,27px)/1.3 var(--read);margin:6px 0 0;text-wrap:pretty}
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:10px}
 .hint{grid-column:1/-1;text-align:center;font-family:var(--lab);font-size:11px;color:var(--dim);margin:0}
@@ -236,6 +258,10 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .stamp{background:#BFF5EA;padding:6px;outline:3px dotted var(--night);outline-offset:-1px;box-shadow:0 0 0 5px var(--cream),0 0 0 7px var(--night)}
 .stamp img{width:72px;height:72px;display:block}
+/* The stamp's frame (7px box-shadow) used to cover the top of the ending title. Stacked layout: lift the stamp onto the
+   bottom of the art (layout unchanged, so the title keeps its place). Side-by-side: nothing above it, so space the title instead. */
+.stamp{position:relative;top:-22px}
+@media(min-width:720px){.stamp{top:0}.pc-top{margin-bottom:22px}}
 .postmark{width:84px;height:84px;border:3px solid var(--pinkD);border-radius:50%;display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.3;color:var(--pinkD);transform:rotate(12deg)}
 .pc-title{font-family:var(--px);font-weight:400;font-size:clamp(14px,3.6vw,18px);line-height:1.35;margin:4px 0 0;color:var(--pinkD)}
 .pc-stats{display:flex;gap:22px;margin:0}
@@ -275,6 +301,18 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
   /* Long labels ("NEXT HEADLINE ▶") wrap the Enter hint below instead of clipping it on phones. */
   .arcade.next{flex-wrap:wrap;row-gap:4px;column-gap:14px;text-align:center}
   .hud .iconbtn + .hud-mid{margin-left:2px}
+  /* Background music toggle: icon in the HUD, text in the landing top bar. */
+  button.iconbtn{color:var(--cream)}
+  .music-icon[aria-pressed=false]{color:var(--dim)}
+  .music-text{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:12px 0;font-family:var(--lab);font-size:13px;color:var(--teal)}
+  .music-text svg{width:14px;height:14px}
+  .music-text[aria-pressed=false]{color:var(--dim)}
+  /* Text that switches between values (ON / OFF): every value occupies the same cell, so the box is always as wide as the widest. */
+  .swap{display:inline-grid}
+  .swap > *{grid-area:1/1}
+  .swap > [data-shown=false]{visibility:hidden}
+  /* Phones: the links take their own row, so the top bar doesn't change height when the date chip loads. */
+  @media(max-width:519px){.topbar > .row2{flex-basis:100%;justify-content:flex-start;gap:16px}}
   .gus-slot{display:inline-block}
   .stats .note{color:var(--dim)}
   .foot a{color:var(--muted)}
@@ -319,6 +357,8 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .round .st b{color:var(--teal);font-weight:400}
 .round .btn2{flex:none}
 .arcade.mini{min-height:48px;width:auto;flex:none;padding:0 18px}
+/* Replay and PLAY ▶ share one column width, so every row's date/status column lines up. */
+.round > .btn2,.round > .arcade.mini{min-width:114px}
 .arcade.mini .big{font-size:12px}
 .state{display:grid;justify-items:center;text-align:center;gap:12px;padding:24px 18px 22px;margin-top:18px}
 .state h1,.state h2{font-family:var(--px);font-weight:400;font-size:clamp(15px,4.4vw,19px);line-height:1.35;color:var(--yellow);text-transform:uppercase}

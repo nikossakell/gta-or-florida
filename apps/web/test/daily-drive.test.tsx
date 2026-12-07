@@ -423,7 +423,7 @@ describe('Daily Drive: results', () => {
 
 describe('spoiler notice', () => {
   it('uses the agreed wording', () => {
-    expect(COPY.spoilerNotice).toBe('Some questions may contain minor spoilers from the Grand Theft Auto series.');
+    expect(COPY.spoilerNotice).toBe('Some questions may contain minor spoilers from the GTA series.');
   });
 
   it('shows it discreetly in the landing footer, without a modal or consent step', async () => {

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/client.ts';
 import { ArcadeButton } from './ArcadeButton.tsx';
 import { Gus } from './Gus.tsx';
+import { MusicToggle } from './MusicToggle.tsx';
 import { CalendarIcon, HomeIcon } from './Shape.tsx';
 
 /** Frame for the screens around the game (archive, about, loading / error / empty): HUD header + column. */
@@ -17,6 +18,7 @@ export function Page({ label, children }: { label: string; children: ReactNode }
           <div className="t1">{label}</div>
           <div className="t2">GTA or Florida?</div>
         </div>
+        <MusicToggle />
         <Link to="/archive" className="iconbtn" aria-label="Past rounds" title="Past rounds">
           <CalendarIcon />
         </Link>

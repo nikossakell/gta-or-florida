@@ -8,7 +8,7 @@ Status: MVP specification, not an assertion that APIs or third-party content hav
 
 GTA or Florida? is a fast, mobile-first browser trivia game. Players read an absurd headline/event and decide whether it is a verified real Florida incident or a fictional GTA-style scenario. The goal is a funny, trustworthy, highly shareable 60–90 second experience, with fresh daily questions and a large question bank.
 
-Important semantic rule: The button GTA means fictional, GTA-style, not necessarily an event from an actual Grand Theft Auto game. The reveal screen must explicitly say Fictional GTA-style scenario. Do not claim a fictional scenario is GTA VI canon. An optional future GTA Lore category may contain independently verified actual GTA events, clearly labeled as such.
+Important semantic rule: The button GTA means fictional, GTA-style, not necessarily an event from an actual GTA game. The reveal screen must explicitly say Fictional GTA-style scenario. Do not claim a fictional scenario is GTA VI canon. An optional future GTA Lore category may contain independently verified actual GTA events, clearly labeled as such.
 
 Audience: English-speaking GTA fans, Florida Man meme fans, casual daily-game players. Unofficial fan-made product; no Rockstar endorsement.
 

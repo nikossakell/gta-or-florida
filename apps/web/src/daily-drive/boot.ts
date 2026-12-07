@@ -13,9 +13,11 @@ import './css/daily-drive.css';
 import * as engine from './engine/pixel-engine.js';
 import { provideEngine } from './engine.ts';
 import { prefersReducedMotion } from './lib/motion.ts';
+import { startMusic } from './lib/music.ts';
 
 engine.setReducedMotion(prefersReducedMotion);
 provideEngine(engine);
+startMusic();
 
 if (import.meta.env.DEV) {
   // Preview tools: development builds only (this branch is removed from production bundles).

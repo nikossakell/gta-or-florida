@@ -6,6 +6,7 @@ import { computeStats, getResults, type StoredResult } from '../../lib/storage.t
 import { useCountdown } from '../../lib/useCountdown.ts';
 import { AnswerInfo, answerWord } from '../components/AnswerInfo.tsx';
 import { ArcadeButton } from '../components/ArcadeButton.tsx';
+import { MusicToggle } from '../components/MusicToggle.tsx';
 import { Postcard } from '../components/Postcard.tsx';
 import { ScoreReveal, useScoreCount } from '../components/ScoreReveal.tsx';
 import { CalendarIcon, HomeIcon, Shape } from '../components/Shape.tsx';
@@ -63,6 +64,7 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
           </div>
           <div className="t2">Trip complete</div>
         </div>
+        <MusicToggle />
         <Link to="/archive" className="iconbtn" aria-label="Past rounds" title="Past rounds">
           <CalendarIcon />
         </Link>

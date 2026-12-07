@@ -10,6 +10,7 @@ import { useUtcDay } from '../../lib/useUtcDay.ts';
 import { ArcadeButton, arcadeClass } from '../components/ArcadeButton.tsx';
 import { DriveMap } from '../components/DriveMap.tsx';
 import { Gus } from '../components/Gus.tsx';
+import { MusicToggle } from '../components/MusicToggle.tsx';
 import { COPY } from '../lib/copy.ts';
 
 /** Landing page: pitch, attract-mode road map, Gus, today’s drive and local stats. */
@@ -36,13 +37,15 @@ export function DriveLanding() {
         <span className="row2">
           <Link to="/archive">PAST ROUNDS</Link>
           <Link to="/about">ABOUT</Link>
+          <MusicToggle variant="text" />
         </span>
       </div>
 
       <main className="hero">
         <div className="hero-copy">
           <h1 className="logo">
-            <span className="sr">GTA or Florida? </span>DAILY<span>DRIVE</span>
+            GTA <em>OR</em>
+            <span>FLORIDA</span>
           </h1>
           <p className="pitch">
             {numberWord(count)} headlines{seconds > 0 ? `, ${seconds === 60 ? 'sixty' : seconds} seconds` : ''}. Is each one <b>real Florida news</b> or a{' '}
@@ -55,10 +58,10 @@ export function DriveLanding() {
             big
             label="A pink convertible drives from the Welcome to Florida sign past Ocean Drive, the Seven Mile Bridge and the Everglades to the Vice skyline"
           />
-          <div className="meet">
-            <Gus state="idle" size="lg" />
-            <div className="bubble">Name’s Gus. I drive, you guess. Mind the gators. And the clock.</div>
-          </div>
+        </div>
+        <div className="meet">
+          <Gus state="idle" size="lg" />
+          <div className="bubble">Name’s Gus. I drive, you guess. Mind the gators. And the clock.</div>
         </div>
         <div className="hero-cta">
           <TodayDrive />
@@ -95,7 +98,7 @@ export function DriveLanding() {
         <span className="note">Stats live only in this browser.</span>
       </div>
       <p className="foot">
-        “GTA” answers are documented events from actual Grand Theft Auto games (in-game newspapers, missions, random events), each linked to its source.
+        “GTA” answers are documented events from actual GTA games (in-game newspapers, missions, random events), each linked to its source.
       </p>
       <p className="foot">
         {COPY.disclaimer} All art on this page is original. <Link to="/about">About &amp; privacy</Link>
@@ -127,10 +130,16 @@ function TodayDrive() {
   }, []);
 
   if (today.isPending) {
+    // Same footprint as the loaded state (88px start button + the archive link), so the steps below don't jump on load.
     return (
-      <div role="status" className="panel" style={{ minHeight: 76 }}>
-        <span className="sr">Loading today’s round…</span>
-      </div>
+      <>
+        <div role="status" className="panel" style={{ minHeight: 88 }}>
+          <span className="sr">Loading today’s round…</span>
+        </div>
+        <Link to="/archive" className="btn2">
+          Browse past rounds
+        </Link>
+      </>
     );
   }
 

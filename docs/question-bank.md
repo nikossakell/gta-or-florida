@@ -143,7 +143,7 @@ The simulation below plans 90 days under a 30-day cooldown, 20 seeds per bank, w
 
 ## GTA spoiler policy
 
-*Revised November 2026.* Players see a short footer notice: “Some questions may contain minor spoilers from the Grand Theft Auto series.” There is no modal, consent step or extra gameplay step.
+*Revised November 2026.* Players see a short footer notice: “Some questions may contain minor spoilers from the GTA series.” There is no modal, consent step or extra gameplay step.
 
 **Allowed in daily rounds:**
 

@@ -33,7 +33,7 @@ export function About() {
 
         <Section title="What “GTA” means here">
           <p>
-            “GTA” answers are <strong>events documented in actual Grand Theft Auto games</strong> — in-game newspaper stories, missions and random events
+            “GTA” answers are <strong>events documented in actual GTA games</strong> — in-game newspaper stories, missions and random events
             — so they are fiction inside the game world, not real news. Each one names the game after you answer and links to a reference (for example{' '}
             <a href="https://www.grandtheftwiki.com/" target="_blank" rel="noopener noreferrer">
               Grand Theft Wiki
@@ -85,7 +85,7 @@ export function About() {
         <Section title="Disclaimer">
           <p>
             GTA or Florida? is an unofficial, fan-made parody game. It is not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two
-            Interactive. Grand Theft Auto and GTA are trademarks of their respective owners. No game artwork, logos, fonts or other assets are used.
+            Interactive. GTA and related marks are trademarks of their respective owners. No game artwork, logos, fonts or other assets are used.
           </p>
           <p>
             {COPY.spoilerNotice} GTA headlines describe mission events in general terms and avoid major story twists, endings and the deaths of important
