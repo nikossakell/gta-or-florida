@@ -1,7 +1,9 @@
 import { isIsoDate } from '@gof/core';
-import { createRootRoute, createRoute, createRouter, Outlet, useParams, useSearch } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, Outlet, useParams, useSearch, type RouterHistory } from '@tanstack/react-router';
 import { About, NotFound } from './routes/About.tsx';
+import { Account } from './routes/Account.tsx';
 import { Archive } from './routes/Archive.tsx';
+import { Privacy, Terms } from './routes/Legal.tsx';
 import { DriveLanding } from './daily-drive/screens/DriveLanding.tsx';
 import { PlayScreen } from './routes/Play.tsx';
 import { ResultsScreen } from './routes/Results.tsx';
@@ -53,11 +55,33 @@ const resultsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/resu
 const archiveRoute = createRoute({ getParentRoute: () => rootRoute, path: '/archive', component: Archive });
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: About });
 
-const routeTree = rootRoute.addChildren([indexRoute, playTodayRoute, playDateRoute, resultsRoute, archiveRoute, aboutRoute]);
+const accountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/account',
+  // ?error=… is set by the Worker when Google sign-in fails (Better Auth errorCallbackURL).
+  validateSearch: (search: Record<string, unknown>): { error?: string } => (typeof search.error === 'string' ? { error: search.error.slice(0, 40) } : {}),
+  component: Account,
+});
+const privacyRoute = createRoute({ getParentRoute: () => rootRoute, path: '/privacy', component: Privacy });
+const termsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/terms', component: Terms });
 
-export function createAppRouter() {
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  playTodayRoute,
+  playDateRoute,
+  resultsRoute,
+  archiveRoute,
+  aboutRoute,
+  accountRoute,
+  privacyRoute,
+  termsRoute,
+]);
+
+/** `history` is for tests (memory history); the app uses the browser's. */
+export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,
+    ...(history ? { history } : {}),
     // Serve from a sub-path such as https://user.github.io/wasted-or-florida/
     basepath: import.meta.env.BASE_URL.replace(/\/+$/, '') || '/',
     defaultPreload: 'intent',

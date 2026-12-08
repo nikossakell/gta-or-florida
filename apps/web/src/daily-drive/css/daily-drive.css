@@ -380,3 +380,24 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .doc a{text-decoration:underline;text-underline-offset:3px}
 .doc .btn2{width:100%;margin:4px 0 8px}
 .doc .ok{font-family:var(--lab);font-size:12px;color:var(--teal);min-height:18px}
+
+/* --- Footer links, account & Premium, ads ------------------------------------------------ */
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.foot-links a{color:var(--muted)}
+.account{display:grid;gap:12px}
+.account h2{font-family:var(--px);font-weight:400;font-size:15px;line-height:1.4;color:var(--yellow);text-transform:uppercase}
+.account .acts{display:flex;flex-wrap:wrap;gap:10px}
+.perks{display:grid;gap:6px;margin:0;padding-left:20px;color:var(--cream)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.plan{display:grid;gap:8px;align-content:start;padding:14px;border:3px solid var(--line)}
+.plan h3{font-family:var(--lab);font-size:15px;color:var(--teal)}
+.plan p{color:var(--muted);font-size:14px;margin:0}
+.btn2.google{justify-self:start}
+.btn2.danger{border-color:var(--orange);color:var(--orange)}
+.btn2:disabled{opacity:.6;cursor:progress}
+.fine{font-size:13px;color:var(--dim);margin:0}
+.err-text{color:var(--orange);font-weight:600;margin:0}
+.err-text:empty,.account .ok:empty{display:none}
+.round .btn2.locked{border-color:var(--yellow);color:var(--yellow);white-space:nowrap}
+.ad-slot{margin-top:24px;min-height:120px}
+.ad-label{font-family:var(--lab);font-size:11px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}

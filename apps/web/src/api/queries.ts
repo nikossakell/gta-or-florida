@@ -34,3 +34,21 @@ export const archiveQuery = () =>
     queryKey: ['archive'],
     queryFn: ({ signal }) => api.archive(signal),
   });
+
+/** Who is signed in + premium status. Refetched after sign-in/out and checkout. */
+export const meQuery = () =>
+  queryOptions({
+    queryKey: ['me'],
+    queryFn: ({ signal }) => api.me(signal),
+    staleTime: 60_000,
+    // A failing /api/me must never break the game: callers treat errors as "signed out, free".
+    retry: false,
+  });
+
+export const billingConfigQuery = () =>
+  queryOptions({
+    queryKey: ['billing-config'],
+    queryFn: ({ signal }) => api.billingConfig(signal),
+    staleTime: 10 * 60_000,
+    retry: false,
+  });

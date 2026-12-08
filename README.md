@@ -21,6 +21,7 @@ Cloudflare Cron → Workflow (apps/ingest-worker): Florida RSS with owner-approv
 
 - **CI/CD:** [docs/cloudflare-ci-cd.md](docs/cloudflare-ci-cd.md). The owner's deployment runbook (accounts, secrets, costs) is kept privately and is not part of this repository.
 - **What changed from the Node/SQLite backend:** [migration-notes.md](migration-notes.md).
+- **Accounts (Google), Premium (Paddle), ads (AdSense) and SEO:** [docs/premium-accounts.md](docs/premium-accounts.md). All off by default.
 
 ---
 
@@ -80,6 +81,8 @@ apps/worker/          Cloudflare Worker (Wrangler) + D1
   src/routes/           public.ts (/api/health, /api/challenge/*, /api/archive), admin.ts (/api/v1/admin/*)
   src/services/         challenge, scheduling, importer (gate), review/withdraw/merge/stats, sources (registry → D1)
   src/security/         auth (constant-time bearer), CORS allowlist, idempotency, URL safety
+  src/auth/             Better Auth (Google sign-in) on D1, no tokens/IPs stored
+  src/premium/          entitlement (subscriptions table), Paddle webhook/checkout/portal
 apps/ingest-worker/   Cloudflare ingestion Worker: Cron Trigger → Workflow (bounded steps) → API Worker (Service Binding)
 apps/ingest/          Shared ingestion logic (runtime-neutral) + local CLIs: adapters (gdelt, grandtheftwiki, rss, http), filters, deduplicate,
                       verify (SSRF-safe link check), classify (Workers AI REST), import (Worker client), run, admin CLI, legacy
@@ -102,7 +105,20 @@ Public (CORS allowlist, no auth):
 | `GET` | `/api/challenge/:date` | A past round (7-day archive). A future date → `404 FUTURE_CHALLENGE`. |
 | `POST` | `/api/challenge/:date/answer` | `{ questionId, choice: "FLORIDA"\|"GTA" }` → right/wrong, explanation, source with a CTA (`Read full article` / `View GTA source`); the exact original title only if the source's policy allows it. |
 | `POST` | `/api/challenge/:date/finish` | Server-side score + all reveals. |
-| `GET` | `/api/archive` | Recent rounds up to today. |
+| `GET` | `/api/archive` | Recent rounds up to today. Premium mode: the last 90 days, past rounds marked `locked` unless the viewer subscribes. |
+
+Premium mode (`PREMIUM_MODE=on`): any **past** date on `/api/challenge/:date` (and its `answer`/`finish`) returns `402 PREMIUM_REQUIRED` unless the session cookie belongs to an active subscriber. Today's round is always free.
+
+Accounts and billing (credentialed CORS, exact origins only):
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `*` | `/api/auth/*` | Better Auth: `sign-in/social` (Google), `callback/google`, `get-session`, `sign-out`, `delete-user`. |
+| `GET` | `/api/me` | Signed-in user (name, email, picture) and premium status. Never tokens or payment details. |
+| `GET` | `/api/billing/config` | Public Paddle.js settings (client token, price ids). |
+| `POST` | `/api/billing/checkout` | `{ plan: "monthly"|"yearly" }` → a Paddle transaction bound to the signed-in user. |
+| `POST` | `/api/billing/portal` | → Paddle customer-portal link (cancel, card, receipts). |
+| `POST` | `/api/paddle/webhook` | Paddle notifications: signature-verified, idempotent, no CORS. |
 
 Protected (`Authorization: Bearer …`, no CORS): `import`, `known`, `titles`, `checkpoints`, `schedule` (service or admin token); `review`, `withdraw`, `merge`, `stats`, `candidates`, `sources/sync`, `benchmark`, `ensure-schedule` (admin token only).
 
@@ -146,4 +162,4 @@ The game is **casual, not cheat-proof**: without accounts, anyone can call the a
 
 ## Privacy
 
-No accounts, no tracking cookies, no analytics. Progress stays in the browser's localStorage. The Worker grades answers but does not store them, and stores no IP addresses or user IDs (Cloudflare processes IP addresses to deliver the site, for rate limiting and in its logs). "One scored attempt per day" is enforced only locally (localStorage) — there is no server-side anti-cheat without accounts.
+Playing needs no account and there is no analytics. Progress stays in the browser's localStorage. Optional accounts (Sign in with Google) keep only name, email, picture and Google ID, plus one strictly necessary session cookie; no Google tokens, IP addresses or user agents are stored. Payments go through Paddle (merchant of record); free players may see AdSense ads after Google's consent prompt, Premium players load no ad scripts. Details: the in-app Privacy page. The Worker grades answers but does not store them, and stores no IP addresses or user IDs (Cloudflare processes IP addresses to deliver the site, for rate limiting and in its logs). "One scored attempt per day" is enforced only locally (localStorage) — there is no server-side anti-cheat without accounts.

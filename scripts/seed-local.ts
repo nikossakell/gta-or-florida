@@ -7,7 +7,7 @@
  * and never serves fixtures elsewhere. Fixture URLs use the reserved .invalid TLD.
  */
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import type { ImportItem, QuestionBankFile } from '@gof/core';
@@ -22,6 +22,10 @@ export function ensureDevVars(): Record<string, string> {
     const t = () => randomBytes(32).toString('hex');
     writeFileSync(DEV_VARS, `# Local-only secrets for \`wrangler dev\` (git-ignored). Never reuse in staging/production.\nINGESTION_IMPORT_TOKEN=${t()}\nADMIN_TOKEN=${t()}\n`, { mode: 0o600 });
     console.log(`Created ${DEV_VARS} (local-only tokens).`);
+  }
+  // Accounts (Better Auth) need a signing secret; older .dev.vars files predate it.
+  if (!/^BETTER_AUTH_SECRET=/m.test(readFileSync(DEV_VARS, 'utf8'))) {
+    appendFileSync(DEV_VARS, `BETTER_AUTH_SECRET=${randomBytes(32).toString('hex')}\n# Optional, for Google sign-in locally: GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=…\n`);
   }
   return Object.fromEntries(
     readFileSync(DEV_VARS, 'utf8')

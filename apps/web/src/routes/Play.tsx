@@ -1,9 +1,10 @@
 import { utcDate } from '@gof/core';
 import { useQuery } from '@tanstack/react-query';
-import { Navigate, useNavigate } from '@tanstack/react-router';
+import { Link, Navigate, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ApiError } from '../api/client.ts';
 import { challengeQuery } from '../api/queries.ts';
+import { arcadeClass } from '../daily-drive/components/ArcadeButton.tsx';
 import { EmptyState, ErrorState, LoadingState, Page, PastRoundsLink } from '../daily-drive/components/Page.tsx';
 import { ZONE_COUNT } from '../daily-drive/lib/copy.ts';
 import { DriveResults } from '../daily-drive/screens/DriveResults.tsx';
@@ -38,6 +39,23 @@ export function PlayScreen({ id, practice = false }: { id: 'today' | string; pra
         </Page>
       );
     }
+    if (code === 'PREMIUM_REQUIRED') {
+      // The Worker never sent this round's headlines: past rounds are Premium-only.
+      return (
+        <Page label="DAILY DRIVE">
+          <EmptyState
+            title="A Premium round"
+            action={
+              <Link to="/account" className={arcadeClass('primary')}>
+                <span className="big">UNLOCK PAST ROUNDS ▶</span>
+              </Link>
+            }
+          >
+            Past rounds are part of Premium — every round back to day one, and no ads. Today’s round is always free.
+          </EmptyState>
+        </Page>
+      );
+    }
     if (code === 'DAILY_NOT_READY' || code === 'NOT_FOUND' || code === 'FUTURE_CHALLENGE') {
       return (
         <Page label="DAILY DRIVE">
@@ -49,7 +67,7 @@ export function PlayScreen({ id, practice = false }: { id: 'today' | string; pra
               ? 'Today’s round hasn’t been published yet. We don’t recycle or invent questions to fill gaps — check back soon.'
               : code === 'FUTURE_CHALLENGE'
                 ? 'That round isn’t out yet. Come back on the day.'
-                : 'That round isn’t available. Only the last week of rounds can be played.'}
+                : 'That round isn’t available.'}
           </EmptyState>
         </Page>
       );

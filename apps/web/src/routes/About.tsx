@@ -4,6 +4,7 @@ import { arcadeClass } from '../daily-drive/components/ArcadeButton.tsx';
 import { Gus } from '../daily-drive/components/Gus.tsx';
 import { Page } from '../daily-drive/components/Page.tsx';
 import { COPY } from '../daily-drive/lib/copy.ts';
+import { usePageMeta } from '../lib/seo.ts';
 import { clearAllLocalData } from '../lib/storage.ts';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -16,6 +17,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function About() {
+  usePageMeta({ title: 'About', description: 'How Wasted or Florida? works, where the headlines come from, and the fan-game disclaimer.' });
   const [cleared, setCleared] = useState(false);
   return (
     <Page label="ABOUT">
@@ -58,14 +60,16 @@ export function About() {
         <Section title="Rules & fair play">
           <p>
             One scored attempt per day per browser. Completion is stored on your device only, so this is a casual anti-repeat measure, not a tamper-proof
-            one. There are no accounts and no leaderboard.
+            one. There is no leaderboard. Today’s round is always free; an optional <Link to="/account">Premium</Link> subscription unlocks past rounds and
+            removes ads.
           </p>
         </Section>
 
         <Section title="Privacy">
           <p>
-            No accounts, no tracking cookies, no analytics. Your results, streak and in-progress round are saved in this browser’s local storage and never
-            sent anywhere. Your answers are never stored anywhere but this browser.
+            Playing needs no account, and we run no analytics. Your results, streak and in-progress round are saved in this browser’s local storage, and
+            your answers are never stored anywhere but this browser. Accounts (Sign in with Google), Premium payments (via Paddle) and ads for free
+            players are explained in the <Link to="/privacy">Privacy policy</Link>.
           </p>
           <button
             type="button"

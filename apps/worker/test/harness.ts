@@ -47,7 +47,7 @@ export function wranglerVars(environment: 'local' | 'staging' | 'production'): P
   return vars;
 }
 
-const TABLES = ['daily_round_items', 'daily_rounds', 'review_log', 'questions', 'source_references', 'incidents', 'sources', 'ingestion_runs', 'ingestion_checkpoints', 'idempotency_keys', 'app_meta'];
+const TABLES = ['paddle_events', 'subscriptions', 'session', 'account', 'verification', '"user"', 'daily_round_items', 'daily_rounds', 'review_log', 'questions', 'source_references', 'incidents', 'sources', 'ingestion_runs', 'ingestion_checkpoints', 'idempotency_keys', 'app_meta'];
 
 /** Test responses: json() is loosely typed for assertions. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

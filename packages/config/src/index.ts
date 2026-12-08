@@ -193,6 +193,8 @@ export const MAX_SCHEDULE_DAYS = 90;
 export const EVENT_COOLDOWN_DAYS = 30;
 export const LOW_INVENTORY_DAYS = 14;
 export const ARCHIVE_DAYS = 7;
+/** Premium mode: how many past days /api/archive lists (subscribers can open any past round). */
+export const PREMIUM_ARCHIVE_LIST_DAYS = 90;
 export const TIME_LIMIT_SECONDS = 60;
 
 /** Defaults for the auto-publish gate. maxFalseApprovalRate stays null until the owner sets it from a benchmark. */

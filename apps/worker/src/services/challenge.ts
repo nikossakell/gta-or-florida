@@ -94,15 +94,19 @@ function toQuestion(r: RoundRow): Question {
 
 export type ResolvedRound = { day: string; number: number; contentVersion: number; questions: Question[]; today: string };
 
+/** How far back this viewer may open rounds (premium subscribers: unlimited). */
+export type RoundAccess = { archiveDays: number };
+const FREE_ACCESS: RoundAccess = { archiveDays: ARCHIVE_DAYS };
+
 export function createChallengeService(env: Env, now: () => Date = () => new Date()) {
   const allowFixtures = isLocal(env);
 
-  async function resolveDay(day: string): Promise<ResolvedRound> {
+  async function resolveDay(day: string, access: RoundAccess = FREE_ACCESS): Promise<ResolvedRound> {
     if (!isIsoDate(day)) throw new HttpError(400, 'BAD_REQUEST', 'Challenge id must be a date (YYYY-MM-DD).');
     const today = utcDate(now());
     const age = daysBetween(day, today);
     if (age < 0) throw new HttpError(404, 'FUTURE_CHALLENGE', 'That challenge is not available yet.');
-    if (age > ARCHIVE_DAYS) throw new HttpError(404, 'NOT_FOUND', 'That challenge is outside the archive window.');
+    if (age > access.archiveDays) throw new HttpError(404, 'NOT_FOUND', 'That challenge is outside the archive window.');
 
     const { results } = await env.DB.prepare(ROUND_SQL).bind(day).all<RoundRow>();
     const notReady = () =>
@@ -120,9 +124,9 @@ export function createChallengeService(env: Env, now: () => Date = () => new Dat
     return { day, number: head.number, contentVersion: head.content_version, questions: results.map(toQuestion), today };
   }
 
-  async function getChallenge(id: 'today' | string): Promise<{ body: ChallengeResponse; etag: string }> {
+  async function getChallenge(id: 'today' | string, access: RoundAccess = FREE_ACCESS): Promise<{ body: ChallengeResponse; etag: string }> {
     const day = id === 'today' ? utcDate(now()) : id;
-    const r = await resolveDay(day);
+    const r = await resolveDay(day, access);
     const body: ChallengeResponse = {
       challengeId: r.day,
       date: r.day,
@@ -145,13 +149,13 @@ export function createChallengeService(env: Env, now: () => Date = () => new Dat
     return typeof v === 'object' && v !== null && !Array.isArray(v);
   }
 
-  async function answer(day: string, body: unknown): Promise<AnswerResponse> {
+  async function answer(day: string, body: unknown, access: RoundAccess = FREE_ACCESS): Promise<AnswerResponse> {
     if (!isObject(body)) throw new HttpError(400, 'BAD_REQUEST', 'Expected a JSON object.');
     const { questionId } = body;
     if (typeof questionId !== 'string' || questionId.length > 8) throw new HttpError(400, 'BAD_REQUEST', 'questionId is required.');
     const choice = parseChoice(body.choice);
     if (!choice) throw new HttpError(400, 'BAD_REQUEST', 'choice must be "FLORIDA" or "GTA".');
-    const r = await resolveDay(day);
+    const r = await resolveDay(day, access);
     const index = publicQuestionIndex(questionId, r.questions.length);
     const q = r.questions[index];
     if (!q) throw new HttpError(404, 'QUESTION_NOT_FOUND', 'That question is not part of this challenge.');
@@ -159,9 +163,9 @@ export function createChallengeService(env: Env, now: () => Date = () => new Dat
     return { questionId, choice, correct: q.answer === choice, question: toRevealedQuestion(q, index) };
   }
 
-  async function finish(day: string, body: unknown): Promise<FinishResponse> {
+  async function finish(day: string, body: unknown, access: RoundAccess = FREE_ACCESS): Promise<FinishResponse> {
     if (!isObject(body) || !Array.isArray(body.answers)) throw new HttpError(400, 'BAD_REQUEST', 'Expected { answers: [...] }.');
-    const r = await resolveDay(day);
+    const r = await resolveDay(day, access);
     if (body.answers.length !== r.questions.length) throw new HttpError(400, 'BAD_REQUEST', `Expected exactly ${r.questions.length} answers.`);
     const choices = new Map<number, PlayerChoice>();
     for (const entry of body.answers) {
@@ -188,9 +192,10 @@ export function createChallengeService(env: Env, now: () => Date = () => new Dat
     };
   }
 
-  async function archive(): Promise<ArchiveResponse> {
+  /** Premium mode: list further back and mark past rounds locked unless the viewer is premium. */
+  async function archive(opts: { listDays?: number; premium?: boolean } = {}): Promise<ArchiveResponse> {
     const today = utcDate(now());
-    const from = addDays(today, -ARCHIVE_DAYS);
+    const from = addDays(today, -(opts.listDays ?? ARCHIVE_DAYS));
     const { results } = await env.DB.prepare(
       `SELECT r.day, r.number, MAX(q.is_fixture) AS has_fixture, COUNT(i.position) AS items
          FROM daily_rounds r
@@ -203,8 +208,14 @@ export function createChallengeService(env: Env, now: () => Date = () => new Dat
       .all<{ day: string; number: number; has_fixture: number; items: number }>();
     const days = results
       .filter((r) => r.items === 5 && (allowFixtures || r.has_fixture === 0))
-      .map((r) => ({ date: r.day, number: r.number, challengeId: r.day, isToday: r.day === today }));
-    return { today, days };
+      .map((r) => ({
+        date: r.day,
+        number: r.number,
+        challengeId: r.day,
+        isToday: r.day === today,
+        ...(opts.premium === undefined ? {} : { locked: r.day !== today && !opts.premium }),
+      }));
+    return opts.premium === undefined ? { today, days } : { today, days, premium: opts.premium };
   }
 
   async function todayReady(): Promise<boolean> {

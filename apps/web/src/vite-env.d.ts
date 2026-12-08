@@ -9,6 +9,11 @@ interface ImportMetaEnv {
    * Empty: same-origin /api (Vite dev proxy → `wrangler dev`).
    */
   readonly VITE_API_BASE_URL?: string;
+  /** AdSense publisher id (ca-pub-…). Unset: no ads, no ad scripts, no ads.txt. Public. */
+  readonly VITE_ADSENSE_CLIENT?: string;
+  /** AdSense ad unit ids for the two slots (free players only). */
+  readonly VITE_ADSENSE_SLOT_RESULTS?: string;
+  readonly VITE_ADSENSE_SLOT_ARCHIVE?: string;
 }
 
 interface ImportMeta {

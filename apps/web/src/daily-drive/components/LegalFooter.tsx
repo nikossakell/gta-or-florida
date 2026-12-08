@@ -8,9 +8,13 @@ import { COPY } from '../lib/copy.ts';
 export function LegalFooter() {
   return (
     <footer className="foot legal-foot">
-      <p>
-        {COPY.disclaimer} <Link to="/about">About &amp; privacy</Link>
-      </p>
+      <p>{COPY.disclaimer}</p>
+      <nav className="foot-links" aria-label="Site">
+        <Link to="/account">Account &amp; Premium</Link>
+        <Link to="/about">About</Link>
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
+      </nav>
     </footer>
   );
 }

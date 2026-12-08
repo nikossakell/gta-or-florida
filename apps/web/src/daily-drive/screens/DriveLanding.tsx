@@ -43,6 +43,7 @@ export function DriveLanding() {
         <span className="row2">
           <Link to="/archive">PAST ROUNDS</Link>
           <Link to="/about">ABOUT</Link>
+          <Link to="/account">PREMIUM</Link>
           <MusicToggle variant="text" />
         </span>
       </div>
@@ -119,7 +120,7 @@ export function DriveLanding() {
       </p>
       <p className="foot">
         {COPY.disclaimer} All art on this page is original.{" "}
-        <Link to="/about">About &amp; privacy</Link>
+        <Link to="/about">About</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
         <br />
         {COPY.spoilerNotice}
       </p>

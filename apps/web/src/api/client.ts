@@ -3,7 +3,12 @@ import type {
   AnswerResponse,
   ApiErrorBody,
   ArchiveResponse,
+  BillingConfigResponse,
+  BillingPlanId,
   ChallengeResponse,
+  CheckoutResponse,
+  MeResponse,
+  PortalResponse,
   FinishRequest,
   FinishResponse,
 } from '@gof/core';
@@ -55,15 +60,21 @@ export function withTimeout(signal?: AbortSignal | null): AbortSignal {
   return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+/**
+ * Only account, billing and dated-round calls send the session cookie (the Worker answers those with
+ * Access-Control-Allow-Credentials for the exact site origin). Everything else stays credential-free.
+ */
+type RequestOptions = RequestInit & { withSession?: boolean };
+
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  const { withSession = false, ...rest } = init;
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      // Public API: no cookies or credentials, ever.
-      credentials: 'omit',
-      headers: { accept: 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}), ...init.headers },
-      signal: withTimeout(init.signal),
+      ...rest,
+      credentials: withSession ? 'include' : 'omit',
+      headers: { accept: 'application/json', ...(rest.body ? { 'content-type': 'application/json' } : {}), ...rest.headers },
+      signal: withTimeout(rest.signal),
     });
   } catch (error) {
     const name = (error as Error).name;
@@ -85,13 +96,27 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
+const post = (body: unknown = {}): RequestOptions => ({ method: 'POST', body: JSON.stringify(body), withSession: true });
+
 /** Talks to the Cloudflare Worker API (apps/worker). */
 export const httpApi = {
   challenge: (id: 'today' | string, signal?: AbortSignal) =>
-    request<ChallengeResponse>(`/api/challenge/${encodeURIComponent(id)}`, signal ? { signal } : {}),
-  archive: (signal?: AbortSignal) => request<ArchiveResponse>('/api/archive', signal ? { signal } : {}),
+    // "today" is free and publicly cached; a dated round may be a premium (past) round.
+    request<ChallengeResponse>(`/api/challenge/${encodeURIComponent(id)}`, { withSession: id !== 'today', ...(signal ? { signal } : {}) }),
+  archive: (signal?: AbortSignal) => request<ArchiveResponse>('/api/archive', { withSession: true, ...(signal ? { signal } : {}) }),
   answer: (challengeId: string, body: AnswerRequest) =>
-    request<AnswerResponse>(`/api/challenge/${encodeURIComponent(challengeId)}/answer`, { method: 'POST', body: JSON.stringify(body) }),
+    request<AnswerResponse>(`/api/challenge/${encodeURIComponent(challengeId)}/answer`, post(body)),
   finish: (challengeId: string, body: FinishRequest) =>
-    request<FinishResponse>(`/api/challenge/${encodeURIComponent(challengeId)}/finish`, { method: 'POST', body: JSON.stringify(body) }),
+    request<FinishResponse>(`/api/challenge/${encodeURIComponent(challengeId)}/finish`, post(body)),
+
+  // --- accounts (Better Auth on the Worker) + billing (Paddle) ---------------------------
+  me: (signal?: AbortSignal) => request<MeResponse>('/api/me', { withSession: true, ...(signal ? { signal } : {}) }),
+  billingConfig: (signal?: AbortSignal) => request<BillingConfigResponse>('/api/billing/config', signal ? { signal } : {}),
+  /** Starts Google sign-in; the browser then navigates to the returned Google URL. */
+  signInWithGoogle: (callbackURL: string, errorCallbackURL: string) =>
+    request<{ url?: string; redirect?: boolean }>('/api/auth/sign-in/social', post({ provider: 'google', callbackURL, errorCallbackURL })),
+  signOut: () => request<{ success: boolean }>('/api/auth/sign-out', post()),
+  deleteAccount: () => request<{ success: boolean }>('/api/auth/delete-user', post()),
+  checkout: (plan: BillingPlanId) => request<CheckoutResponse>('/api/billing/checkout', post({ plan })),
+  portal: () => request<PortalResponse>('/api/billing/portal', post()),
 };

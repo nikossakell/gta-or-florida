@@ -22,7 +22,12 @@
         "APP_ENV": "local",
         "AUTO_PUBLISH_MODE": "shadow",
         "FRONTEND_ORIGIN": "http://localhost:5173",
-        "EXTRA_ORIGINS": "http://127.0.0.1:5173,http://localhost:4173"
+        "EXTRA_ORIGINS": "http://127.0.0.1:5173,http://localhost:4173",
+        // Vite proxies /api to this Worker, so the OAuth callback is reached through the dev server.
+        // Secrets (BETTER_AUTH_SECRET, GOOGLE_CLIENT_*, PADDLE_*) go in apps/worker/.dev.vars.
+        "BETTER_AUTH_URL": "http://localhost:5173",
+        "PREMIUM_MODE": "off",
+        "PADDLE_ENV": "sandbox"
       },
       "d1_databases": [
         {
@@ -41,7 +46,15 @@
         "PAGES_PREVIEW_PROJECT": "wasted-or-florida-staging",
         "FRONTEND_ORIGIN": "https://wasted-or-florida-staging.pages.dev",
         // TRANSITIONAL: the pre-rebrand staging Pages project, until it redirects to the new one (README_DEPLOYMENT.md, rebrand cutover). Then remove.
-        "EXTRA_ORIGINS": "https://gta-or-florida-staging.pages.dev"
+        "EXTRA_ORIGINS": "https://gta-or-florida-staging.pages.dev",
+        // Accounts + premium (docs/premium-accounts.md). Off until Google OAuth and the Paddle sandbox are configured.
+        // Secrets: wrangler secret put BETTER_AUTH_SECRET | GOOGLE_CLIENT_SECRET | PADDLE_API_KEY | PADDLE_WEBHOOK_SECRET --env staging
+        // Set BETTER_AUTH_URL (this Worker's public origin), GOOGLE_CLIENT_ID, PADDLE_CLIENT_TOKEN and PADDLE_PRICE_* here once known.
+        "PREMIUM_MODE": "off",
+        "PADDLE_ENV": "sandbox",
+        // pages.dev ↔ workers.dev is cross-site, so the session cookie must be SameSite=None (browsers that block
+        // third-party cookies, e.g. Safari, won't keep staging sessions; production uses one site and "lax").
+        "AUTH_COOKIE_SAMESITE": "none"
       },
       "d1_databases": [
         {
@@ -60,7 +73,11 @@
         "APP_ENV": "production",
         // off | shadow | trusted_sources — stays shadow until the owner has a benchmark (README_DEPLOYMENT.md).
         "AUTO_PUBLISH_MODE": "shadow",
-        "FRONTEND_ORIGIN": "https://wasted-or-florida.pages.dev"
+        "FRONTEND_ORIGIN": "https://wasted-or-florida.pages.dev",
+        // Accounts + premium (docs/premium-accounts.md): needs the custom domain first (site + api.<domain> on one site,
+        // so the session cookie stays first-party). Off until then.
+        "PREMIUM_MODE": "off",
+        "PADDLE_ENV": "production"
       },
       "d1_databases": [
         {

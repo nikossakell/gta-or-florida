@@ -17,6 +17,8 @@ import {
   type AnswerRequest,
   type AnswerResponse,
   type ArchiveResponse,
+  type BillingConfigResponse,
+  type MeResponse,
   type ChallengeResponse,
   type FinishRequest,
   type FinishResponse,
@@ -102,5 +104,24 @@ export function createStaticApi(baseUrl: string, now: () => Date = () => new Dat
     return { challengeId: c.challengeId, date: c.date, number: c.number, score: scoreCells(cells), total: cells.length, cells, questions };
   }
 
-  return { challenge, archive, answer, finish };
+  // The legacy static demo has no server: no accounts, no billing, no premium gating.
+  const unavailable = async (): Promise<never> => {
+    throw new ApiError('NOT_FOUND', 'Accounts are not available on this site.', 404);
+  };
+  const me = async (): Promise<MeResponse> => ({ accounts: false, premiumMode: false, user: null, premium: false, subscription: null });
+  const billingConfig = async (): Promise<BillingConfigResponse> => ({ enabled: false, environment: 'sandbox', clientToken: null, plans: [] });
+
+  return {
+    challenge,
+    archive,
+    answer,
+    finish,
+    me,
+    billingConfig,
+    signInWithGoogle: unavailable,
+    signOut: unavailable,
+    deleteAccount: unavailable,
+    checkout: unavailable,
+    portal: unavailable,
+  };
 }

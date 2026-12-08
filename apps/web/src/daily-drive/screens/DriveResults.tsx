@@ -9,6 +9,7 @@ import { ArcadeButton } from '../components/ArcadeButton.tsx';
 import { MusicToggle } from '../components/MusicToggle.tsx';
 import { Postcard } from '../components/Postcard.tsx';
 import { ScoreReveal, useScoreCount } from '../components/ScoreReveal.tsx';
+import { AdSlot } from '../components/AdSlot.tsx';
 import { LegalFooter } from '../components/LegalFooter.tsx';
 import { CalendarIcon, HomeIcon, Shape } from '../components/Shape.tsx';
 import { zoneFor } from '../lib/copy.ts';
@@ -166,6 +167,8 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
             })}
           </ol>
         </section>
+        {/* Free players only, after the round (never during play). */}
+        <AdSlot slot={import.meta.env.VITE_ADSENSE_SLOT_RESULTS} />
       </main>
       <LegalFooter />
       <p className="sr" aria-live="polite">

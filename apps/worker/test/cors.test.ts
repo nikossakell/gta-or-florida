@@ -26,10 +26,11 @@ const BLOCKED = [
   'https://WASTED-OR-FLORIDA-STAGING.pages.dev', // non-canonical form of the allowed origin
 ];
 
-function expectCors(res: TestResponse, origin: string): void {
+function expectCors(res: TestResponse, origin: string, credentials = false): void {
   expect(res.headers.get('access-control-allow-origin')).toBe(origin);
   expect(res.headers.get('vary')).toMatch(/Origin/);
-  expect(res.headers.get('access-control-allow-credentials')).toBeNull();
+  // Only account/billing/dated-round routes carry the session cookie (premium); never "today" or health.
+  expect(res.headers.get('access-control-allow-credentials')).toBe(credentials ? 'true' : null);
 }
 
 function expectNoCors(res: TestResponse): void {
@@ -70,7 +71,21 @@ describe('CORS — staging environment', () => {
     expect(res.headers.get('access-control-allow-headers')?.toLowerCase()).toContain('content-type');
     const post = await preflight(STAGING_PAGES, '/api/challenge/2026-11-22/answer', 'POST');
     expect(post.status).toBe(204);
-    expectCors(post, STAGING_PAGES);
+    expectCors(post, STAGING_PAGES, true);
+  });
+
+  it('allows credentials only on account, billing and dated-round routes', async () => {
+    for (const path of ['/api/me', '/api/billing/config', '/api/archive', '/api/auth/get-session', '/api/challenge/2026-11-21']) {
+      expectCors(await preflight(STAGING_PAGES, path), STAGING_PAGES, true);
+    }
+    for (const path of ['/api/challenge/today', '/api/health', '/api/challenge/today/answer']) {
+      expectCors(await preflight(STAGING_PAGES, path), STAGING_PAGES, false);
+    }
+    // Never for a rejected origin, and never on the server-to-server Paddle webhook.
+    const evil = await preflight('https://evil.com', '/api/me');
+    expect(evil.headers.get('access-control-allow-credentials')).toBeNull();
+    const hook = await preflight(STAGING_PAGES, '/api/paddle/webhook', 'POST');
+    expect(hook.headers.get('access-control-allow-origin')).toBeNull();
   });
 
   it('adds CORS headers to 503 DAILY_NOT_READY for the staging Pages origin', async () => {

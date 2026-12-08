@@ -33,6 +33,17 @@ for (const { env, db, vars } of dbs) {
   if (env !== 'local' && vars.AUTO_PUBLISH_MODE && vars.AUTO_PUBLISH_MODE !== 'shadow') warnings.push(`wrangler env ${env}: AUTO_PUBLISH_MODE=${vars.AUTO_PUBLISH_MODE} (default should stay shadow until a benchmark exists)`);
   if (db?.database_id.startsWith('REPLACE_WITH')) warnings.push(`wrangler env ${env}: database_id is still a placeholder (run \`wrangler d1 create ${db.database_name}\`)`);
 }
+// 1b. accounts + premium: secrets never as plain vars; enums are known values.
+const SECRET_VARS = ['BETTER_AUTH_SECRET', 'GOOGLE_CLIENT_SECRET', 'PADDLE_API_KEY', 'PADDLE_WEBHOOK_SECRET', 'ADMIN_TOKEN', 'INGESTION_IMPORT_TOKEN'];
+for (const { env, vars } of dbs) {
+  for (const k of SECRET_VARS) if (k in vars) problems.push(`wrangler env ${env}: ${k} is a secret — use \`wrangler secret put ${k} --env ${env}\`, never "vars"`);
+  if (vars.PREMIUM_MODE && !['off', 'on'].includes(vars.PREMIUM_MODE)) problems.push(`wrangler env ${env}: PREMIUM_MODE must be "off" or "on"`);
+  if (vars.PADDLE_ENV && !['sandbox', 'production'].includes(vars.PADDLE_ENV)) problems.push(`wrangler env ${env}: PADDLE_ENV must be "sandbox" or "production"`);
+  if (vars.AUTH_COOKIE_SAMESITE && !['lax', 'none'].includes(vars.AUTH_COOKIE_SAMESITE)) problems.push(`wrangler env ${env}: AUTH_COOKIE_SAMESITE must be "lax" or "none"`);
+  if (vars.PREMIUM_MODE === 'on' && !vars.BETTER_AUTH_URL) problems.push(`wrangler env ${env}: PREMIUM_MODE=on needs BETTER_AUTH_URL (accounts)`);
+  if (env === 'production' && vars.PREMIUM_MODE === 'on' && vars.PADDLE_ENV !== 'production') problems.push('wrangler env production: PREMIUM_MODE=on needs PADDLE_ENV=production');
+  if (env === 'production' && vars.AUTH_COOKIE_SAMESITE === 'none') warnings.push('wrangler env production: AUTH_COOKIE_SAMESITE=none (serve the site and API on one site and keep lax)');
+}
 const names = dbs.map((d) => d.db?.database_name);
 const ids = dbs.map((d) => d.db?.database_id).filter((id) => id && !id.startsWith('REPLACE_WITH'));
 if (new Set(names).size !== names.length) problems.push('wrangler envs share a D1 database_name');
