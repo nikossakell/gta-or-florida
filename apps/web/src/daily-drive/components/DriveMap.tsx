@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { DriveMap as DriveMapEngine } from '../engine/pixel-engine.js';
 import { useEngine } from '../engine.ts';
+import { useProfile } from '../../arcade/progression/store.ts';
+import { useSprites } from '../../arcade/sprites/render.ts';
 
 export type MapMark = 'ok' | 'bad';
 
@@ -52,6 +54,15 @@ export function DriveMap({ marks = [], turbo = false, attract = false, big = fal
   useEffect(() => {
     map.current?.setTurbo(turbo);
   }, [engine, turbo]);
+
+  // The player's equipped paint (and Gus's skin behind the wheel).
+  const sprites = useSprites();
+  const { paint, skin } = useProfile().equipped;
+  useEffect(() => {
+    const f0 = sprites?.carUrl(0, paint, skin);
+    const f1 = sprites?.carUrl(1, paint, skin);
+    if (f0 && f1) map.current?.setCarFrames?.([f0, f1]);
+  }, [engine, attract, sprites, paint, skin]);
 
   return <div ref={el} className={big ? 'map big' : 'map'} role="img" aria-label={label} />;
 }

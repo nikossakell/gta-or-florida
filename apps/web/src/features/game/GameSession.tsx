@@ -5,6 +5,7 @@ import { api, ApiError } from '../../api/index.ts';
 import { clearProgress, getProgress, saveProgress, saveResult, type PlayMode, type StoredResult } from '../../lib/storage.ts';
 import { initialSession, sessionReducer, toProgress } from './session.ts';
 import { DriveSession } from '../../daily-drive/screens/DriveSession.tsx';
+import { grantDailyDriveReward } from '../../arcade/progression/actions.ts';
 
 function friendly(error: unknown, fallback: string): string {
   if (error instanceof ApiError && (error.code === 'NETWORK' || error.code === 'FEED_TIMEOUT')) {
@@ -83,6 +84,10 @@ export function GameSession({
         return;
       }
       const stored = saveResult(result);
+      // W Credits only for the first saved completion of today's canonical round (timeouts included).
+      // An existing result means this date was already completed (possibly before the arcade update):
+      // no retroactive reward. The ledger dedupes by date as well, so this can never pay twice.
+      if (stored === result && result.mode === 'daily') grantDailyDriveReward(stored, challenge.challengeId);
       clearProgress(challenge.date);
       onComplete(stored, true);
     },

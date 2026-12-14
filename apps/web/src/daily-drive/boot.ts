@@ -10,6 +10,8 @@ import '@fontsource/rubik/latin-500.css';
 import '@fontsource/rubik/latin-600.css';
 import '@fontsource/rubik/latin-700.css';
 import './css/daily-drive.css';
+import '../arcade/css/arcade.css';
+import { createCanvasRenderer, provideSprites } from '../arcade/sprites/render.ts';
 import * as engine from './engine/pixel-engine.js';
 import { provideEngine } from './engine.ts';
 import { prefersReducedMotion } from './lib/motion.ts';
@@ -17,6 +19,8 @@ import { startMusic } from './lib/music.ts';
 
 engine.setReducedMotion(prefersReducedMotion);
 provideEngine(engine);
+// Gus and the convertible with the player's cosmetics (cached per state, frame and look).
+provideSprites(createCanvasRenderer());
 startMusic();
 
 if (import.meta.env.DEV) {

@@ -1,0 +1,45 @@
+/* Wasted Memory Files (lazy chunk). Ported from the approved prototype; container queries became media queries. */
+.casefile{display:grid;gap:18px;padding:18px;background:var(--file,#E9D6AE);color:var(--night);clip-path:var(--notch);box-shadow:inset 0 0 0 3px #7A4A2A;position:relative}
+@media(min-width:720px){.casefile{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:24px}}
+.cf-art{display:grid;place-items:center;background:#5A3E2A;padding:12px;box-shadow:inset 0 0 0 3px #3A2A1A}
+.detgus{display:block;width:160px;height:160px;image-rendering:pixelated}
+.cf-no{font-family:var(--lab);font-size:12px;color:#8A2A3A;margin:0}
+.casefile h2{font-family:var(--px);font-weight:400;font-size:clamp(14px,3.8vw,19px);line-height:1.4;margin:6px 0 10px}
+.casefile p{margin:0 0 12px}
+.tiers{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tiers li{display:grid;gap:2px;text-align:center;padding:8px 4px;border:3px solid #7A4A2A;background:#F5E7C8;font-size:13px;color:var(--night)}
+.tiers b{font-family:var(--lab);font-weight:700;font-size:12px}.tiers span{font-family:var(--px);font-size:12px;color:#8A5A0A}
+.tiers li.hit{background:var(--yellow);border-color:var(--night);transform:scale(1.05)}
+.cf-best{font-size:14px}
+.case-line{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto;perspective:900px}
+@media(max-width:600px){.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.mcard{position:relative;border:0;padding:0;background:none;aspect-ratio:4/5;cursor:pointer;transition:transform 80ms steps(2);font:inherit}
+.mcard[aria-disabled=true]{cursor:default}
+.mcard:hover:not(.up){transform:translateY(-3px)}
+.mcard .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .34s cubic-bezier(.3,.7,.4,1)}
+.mcard.up .inner{transform:rotateY(180deg)}
+.mcard .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:4px;clip-path:var(--notch);overflow:hidden}
+.mcard .back{background:#C9A46A;box-shadow:inset 0 0 0 3px #7A4A2A,inset 0 -10px 0 #B38E55}
+.mcard:hover:not(.up) .back{background:#D6B378}
+.tabf{position:absolute;left:10%;top:0;width:40%;height:10%;background:#A8743F}
+.cls{font-family:var(--px);font-size:clamp(6px,1.7vw,9px);color:#B42B3F;border:2px solid #B42B3F;padding:3px 4px;transform:rotate(-12deg);background:rgba(255,241,214,.35)}
+.cno{position:absolute;bottom:8%;font-family:var(--lab);font-size:clamp(8px,1.8vw,10px);color:#5A3E2A}
+.mcard .front{transform:rotateY(180deg);background:var(--cream);color:var(--night);box-shadow:inset 0 0 0 3px var(--night)}
+.mcard .front small{position:absolute;top:6%;left:8%;font-family:var(--lab);font-size:clamp(8px,1.8vw,10px);color:#7A4A2A}
+.mcard .front img{width:56%;height:auto;margin-top:10%;image-rendering:pixelated}
+.mcard .front img.ev-car{width:78%}
+.mcard .front b{font-family:var(--lab);font-size:clamp(8px,1.9vw,11px);text-align:center;padding:0 4px}
+.mstamp{display:none;position:absolute;right:6%;top:40%;font-family:var(--px);font-style:normal;font-size:clamp(7px,1.8vw,10px);color:var(--tealD);border:2px solid var(--tealD);padding:2px 4px;transform:rotate(-14deg);background:rgba(255,255,255,.7)}
+.mcard.matched .front{box-shadow:inset 0 0 0 4px var(--tealD);background:#E6FFF8}
+.mcard.matched .mstamp{display:block;animation:ar-pop2 .3s steps(3)}
+.mcard.nomatch .front{box-shadow:inset 0 0 0 4px var(--orange);background:#FFE4D2}
+.mcard.nomatch{animation:dd-shake .4s}
+.mcard:focus-visible{outline:3px dashed var(--yellow);outline-offset:3px}
+.board.still .mcard .inner{transition:none}.board.still .mcard{animation:none}
+.memdone{display:grid;gap:12px;justify-items:center;text-align:center;margin-top:18px;padding:18px;background:var(--plum);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line)}
+.memdone .tiers{width:100%;max-width:440px}
+.memdone .jreward{max-width:440px;width:100%}
+.stampwrap{padding:10px}
+.case-stamp{display:inline-block;font-family:var(--px);font-size:clamp(20px,6vw,36px);color:var(--wasted);border:5px solid var(--wasted);padding:10px 16px;transform:rotate(-8deg);background:rgba(20,15,43,.6)}
+.case-stamp.go{animation:ar-stamp .5s steps(5) both}

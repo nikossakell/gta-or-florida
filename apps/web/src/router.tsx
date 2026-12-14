@@ -1,5 +1,7 @@
 import { isIsoDate } from '@gof/core';
-import { createRootRoute, createRoute, createRouter, Outlet, useParams, useSearch } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet, useParams, useSearch } from '@tanstack/react-router';
+import { ArcadeBar } from './arcade/components/ArcadeBar.tsx';
+import type { GarageTab } from './arcade/progression/catalog.ts';
 import { About, NotFound } from './routes/About.tsx';
 import { Archive } from './routes/Archive.tsx';
 import { DriveLanding } from './daily-drive/screens/DriveLanding.tsx';
@@ -12,6 +14,7 @@ const rootRoute = createRootRoute({
       <a href="#content" className="skip">
         Skip to content
       </a>
+      <ArcadeBar />
       <div id="content">
         <Outlet />
       </div>
@@ -21,6 +24,24 @@ const rootRoute = createRootRoute({
 });
 
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: DriveLanding });
+
+// The mini-games and the garage are split into their own chunks; the landing and Daily Drive stay in the main bundle.
+const jumpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/gator-jump',
+  component: lazyRouteComponent(() => import('./arcade/jump/GatorJump.tsx'), 'GatorJump'),
+});
+const memoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/memory-files',
+  component: lazyRouteComponent(() => import('./arcade/memory/MemoryFiles.tsx'), 'MemoryFiles'),
+});
+const garageRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/garage',
+  validateSearch: (search: Record<string, unknown>): { tab?: GarageTab } => (search.tab === 'gus' || search.tab === 'ride' ? { tab: search.tab } : {}),
+  component: lazyRouteComponent(() => import('./arcade/garage/Garage.tsx'), 'Garage'),
+});
 
 const playTodayRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -53,7 +74,17 @@ const resultsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/resu
 const archiveRoute = createRoute({ getParentRoute: () => rootRoute, path: '/archive', component: Archive });
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: About });
 
-const routeTree = rootRoute.addChildren([indexRoute, playTodayRoute, playDateRoute, resultsRoute, archiveRoute, aboutRoute]);
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  playTodayRoute,
+  playDateRoute,
+  resultsRoute,
+  archiveRoute,
+  aboutRoute,
+  jumpRoute,
+  memoryRoute,
+  garageRoute,
+]);
 
 export function createAppRouter() {
   return createRouter({

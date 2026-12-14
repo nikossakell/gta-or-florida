@@ -1,0 +1,103 @@
+import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '../../daily-drive/lib/motion.ts';
+import coneUrl from '../assets/jump/cone@4x.png';
+import donutUrl from '../assets/memory/donut@4x.png';
+import type { Look } from '../progression/catalog.ts';
+import { useProfile } from '../progression/store.ts';
+import { layersOf, useSprites, type Frame, type SpriteRenderer } from '../sprites/render.ts';
+import { drawAt1x, F, loadImage, palm, seeded, skyBands, sun, type Ctx } from '../sprites/scenery.ts';
+
+export type ArtKind = 'dd' | 'jump' | 'mem' | 'gar';
+
+const SIZE: Record<ArtKind, [number, number]> = { dd: [96, 48], jump: [72, 48], mem: [72, 48], gar: [72, 48] };
+
+function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: Look): void {
+  c.imageSmoothingEnabled = false;
+  const car = s?.carCanvas(f, look.paint, look.skin);
+  if (kind === 'dd') {
+    const rnd = seeded(4);
+    skyBands(c, 96, 30, rnd);
+    sun(c, 64, 30, 13);
+    F(c, '#24163F', 0, 26, 96, 4);
+    palm(c, 8, 32, 12, '#1A0F33', '#1A0F33');
+    palm(c, 86, 32, 10, '#1A0F33', '#1A0F33');
+    F(c, '#2B2240', 0, 32, 96, 10);
+    F(c, '#3D3160', 0, 32, 96, 1);
+    for (let x = f ? 4 : 0; x < 96; x += 10) F(c, '#FFF1D6', x, 36, 5, 1);
+    F(c, '#2F7A44', 0, 42, 96, 6);
+    if (car) c.drawImage(car, 30, 22);
+  } else if (kind === 'jump') {
+    const rnd = seeded(8);
+    skyBands(c, 72, 34, rnd);
+    for (let x = 0; x < 72; ) {
+      const w = 6 + Math.floor(rnd() * 8);
+      const h = 8 + Math.floor(rnd() * 14);
+      F(c, '#2A1650', x, 34 - h, w, h);
+      x += w + 1;
+    }
+    F(c, '#E9C9A6', 0, 36, 72, 3);
+    F(c, '#9A8FB5', 0, 39, 72, 1);
+    F(c, '#2B2240', 0, 40, 72, 8);
+    const gus = s?.gusCanvas('run', f, layersOf(look));
+    if (gus) c.drawImage(gus, 2, 8);
+    drawAt1x(c, loadImage(coneUrl), 52, 24);
+  } else if (kind === 'mem') {
+    F(c, '#5A3E2A', 0, 0, 72, 48);
+    const rnd = seeded(9);
+    for (let i = 0; i < 40; i++) F(c, '#6B4A2A', Math.floor(rnd() * 72), Math.floor(rnd() * 48), 2, 1);
+    F(c, '#A8743F', 8, 12, 30, 4);
+    F(c, '#C9A46A', 8, 15, 46, 28);
+    F(c, '#7A4A2A', 8, 15, 46, 1);
+    F(c, '#D93A55', 14, 26, 34, 8);
+    F(c, '#C9A46A', 16, 28, 30, 4);
+    for (const x of [18, 24, 30]) F(c, '#D93A55', x, 29, 4, 2);
+    F(c, '#D93A55', 36, 29, 6, 2);
+    F(c, '#FFF1D6', 48, 3, 20, 20);
+    drawAt1x(c, loadImage(donutUrl), 50, 5);
+    F(c, '#D93A55', 57, 2, 2, 2);
+    for (let i = 0; i < 14; i++) F(c, '#D93A55', (57 - i * 1.6) | 0, 4 + i, 1, 1);
+  } else {
+    F(c, '#2A1650', 0, 0, 72, 48);
+    for (let y = 0; y < 40; y += 4) F(c, '#33195E', 0, y, 72, 1);
+    F(c, '#4B4366', 4, 4, 42, 30);
+    for (let y = 6; y < 34; y += 3) F(c, '#6E6488', 4, y, 42, 1);
+    F(c, '#140F2B', 4, 30, 42, 4);
+    F(c, '#D93A55', 54, 20, 14, 14);
+    F(c, '#B8236B', 54, 26, 14, 1);
+    F(c, '#FFD25A', 60, 23, 2, 1);
+    F(c, '#221640', 0, 40, 72, 8);
+    if (car) c.drawImage(car, 18, 26);
+    F(c, '#FFD25A', 50, 6, 2, 10);
+    F(c, '#FFD25A', 48, 6, 6, 2);
+  }
+}
+
+/** A menu entry's pixel thumbnail: two frames (wheels / Gus running), still under reduced motion. */
+export function MenuArt({ kind }: { kind: ArtKind }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const sprites = useSprites();
+  const look = useProfile().equipped;
+  const rm = useReducedMotion();
+  const [w, h] = SIZE[kind];
+
+  useEffect(() => {
+    const ctx = ref.current?.getContext?.('2d');
+    if (!ctx) return;
+    let f: Frame = 0;
+    const draw = () => paint(kind, ctx, f, sprites, look);
+    draw();
+    // The PNG sprites (cone, donut) may still be decoding on first paint.
+    const late = window.setTimeout(draw, 250);
+    if (rm) return () => window.clearTimeout(late);
+    const id = window.setInterval(() => {
+      f = (f ^ 1) as Frame;
+      draw();
+    }, 380);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(late);
+    };
+  }, [kind, sprites, look, rm]);
+
+  return <canvas ref={ref} width={w} height={h} aria-hidden="true" />;
+}

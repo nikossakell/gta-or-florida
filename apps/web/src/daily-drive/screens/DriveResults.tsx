@@ -10,7 +10,8 @@ import { MusicToggle } from '../components/MusicToggle.tsx';
 import { Postcard } from '../components/Postcard.tsx';
 import { ScoreReveal, useScoreCount } from '../components/ScoreReveal.tsx';
 import { LegalFooter } from '../components/LegalFooter.tsx';
-import { CalendarIcon, HomeIcon, Shape } from '../components/Shape.tsx';
+import { EarnPanel } from '../../arcade/results/EarnPanel.tsx';
+import { CalendarIcon, Shape } from '../components/Shape.tsx';
 import { zoneFor } from '../lib/copy.ts';
 import { endingOf } from '../lib/endings.ts';
 import { useAnnouncer } from '../lib/useAnnouncer.ts';
@@ -54,11 +55,8 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
   }
 
   return (
-    <div className="wrap">
+    <div className="wrap wide">
       <header className="hud">
-        <Link to="/" className="iconbtn" aria-label="Home" title="Home">
-          <HomeIcon />
-        </Link>
         <div className="hud-mid">
           <div className="t1">
             {label} #{result.number}
@@ -75,17 +73,21 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
           Your result: {result.score} out of {result.total}
         </h1>
         <ScoreReveal shown={shown} total={result.total} done={done} />
-        <Postcard
-          score={result.score}
-          total={result.total}
-          cells={result.cells}
-          timeText={result.timedOut ? 'TIME UP' : `${result.seconds}s`}
-          number={result.number}
-          dateShort={SHORT.format(new Date(`${result.date}T00:00:00Z`)).toUpperCase()}
-          hidden={!done}
-          entering={done}
-        />
-        {result.sample && <p className="nextday sample-note">Sample round with placeholder headlines.</p>}
+        <div className="res-grid">
+          <div className="res-card">
+            <Postcard
+              score={result.score}
+              total={result.total}
+              cells={result.cells}
+              timeText={result.timedOut ? 'TIME UP' : `${result.seconds}s`}
+              number={result.number}
+              dateShort={SHORT.format(new Date(`${result.date}T00:00:00Z`)).toUpperCase()}
+              hidden={!done}
+              entering={done}
+            />
+            {result.sample && <p className="nextday sample-note">Sample round with placeholder headlines.</p>}
+          </div>
+          <EarnPanel result={result} practice={practice} revealDone={done} />
 
         <div className="actions">
           <div className="share-row">
@@ -135,6 +137,7 @@ export function DriveResults({ result, practice = false, replay = 0 }: { result:
               Start screen
             </Link>
           </div>
+        </div>
         </div>
 
         <section className="histbox panel" aria-labelledby="route-title">
