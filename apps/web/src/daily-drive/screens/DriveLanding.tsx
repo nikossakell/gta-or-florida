@@ -12,6 +12,7 @@ import {
   getResults,
 } from "../../lib/storage.ts";
 import { useUtcDay } from "../../lib/useUtcDay.ts";
+import { ArcadeLinks } from "../../arcade/menu/ArcadeLinks.tsx";
 import { ArcadeButton, arcadeClass } from "../components/ArcadeButton.tsx";
 import { DriveMap } from "../components/DriveMap.tsx";
 import { Gus } from "../components/Gus.tsx";
@@ -113,6 +114,7 @@ export function DriveLanding() {
         </span>
         <span className="note">Stats live only in this browser.</span>
       </div>
+      <ArcadeLinks />
       <p className="foot">
         “GTA” answers are documented events from actual GTA games (in-game
         newspapers, missions, random events), each linked to its source.

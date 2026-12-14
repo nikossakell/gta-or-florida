@@ -1,6 +1,8 @@
 import type { ResultCell } from '@gof/core';
 import { useEffect, useRef } from 'react';
 import { useEngine } from '../engine.ts';
+import { useProfile } from '../../arcade/progression/store.ts';
+import { layersOf, useSprites } from '../../arcade/sprites/render.ts';
 import { endingOf } from '../lib/endings.ts';
 import { Gus } from './Gus.tsx';
 import { Shape } from './Shape.tsx';
@@ -31,10 +33,16 @@ export function Postcard({
   const engine = useEngine();
   const canvas = useRef<HTMLCanvasElement>(null);
   const end = endingOf(score);
+  // The ending scene shows the player's own ride and Gus (equipped cosmetics).
+  const sprites = useSprites();
+  const { paint, skin, head, eyes, outfit } = useProfile().equipped;
 
   useEffect(() => {
-    if (engine && canvas.current) engine.drawArt(canvas.current, end.key);
-  }, [engine, end.key]);
+    if (!engine || !canvas.current) return;
+    const car = sprites?.carCanvas(0, paint, skin) ?? null;
+    const gusLow = sprites?.gusCanvas('low', 0, layersOf({ paint, skin, head, eyes, outfit })) ?? null;
+    engine.drawArt(canvas.current, end.key, { car, gusLow });
+  }, [engine, end.key, sprites, paint, skin, head, eyes, outfit]);
 
   return (
     <article className={`postcard${entering ? ' enter' : ''}`} aria-label="Results postcard" data-hidden={hidden ? '' : undefined} data-ending={end.key}>

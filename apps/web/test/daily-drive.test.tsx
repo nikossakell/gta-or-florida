@@ -17,6 +17,8 @@ import { getProgress, getResult, type StoredResult } from '../src/lib/storage.ts
 import { COPY } from '../src/daily-drive/lib/copy.ts';
 import { DriveLanding } from '../src/daily-drive/screens/DriveLanding.tsx';
 import { About } from '../src/routes/About.tsx';
+import { getProfile, resetProfileStoreForTests } from '../src/arcade/progression/store.ts';
+import { resetPresentationForTests } from '../src/arcade/progression/presentation.ts';
 
 // ---- pixel engine mock (the real one needs <canvas>) ----
 type FakeMap = {
@@ -462,4 +464,70 @@ describe('brand: Wasted or Florida?', () => {
     const footers = await screen.findAllByText((_t, el) => el?.tagName === 'P' && el.closest('.legal-foot') !== null);
     expect(footers[0]!.textContent).toContain('Not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive.');
   });
+});
+
+describe('Daily Drive: W Credits', () => {
+  beforeEach(() => {
+    resetProfileStoreForTests();
+    resetPresentationForTests();
+  });
+
+  it('pays once for the first finish of today’s round: 20 + 10 per correct + 20 for 5/5', async () => {
+    expect(getProfile().credits).toBe(0);
+    const first = await playRound(TRUTH, true);
+    expect(first.score).toBe(5);
+    expect(getProfile().credits).toBe(90);
+    expect(getProfile().daily['2026-11-19']).toMatchObject({ challengeId: '2026-11-19', score: 5, completion: 20, correct: 50, perfect: 20, amount: 90 });
+    // Playing the same date again (another tab, a stale page) keeps the first result and pays nothing.
+    await playRound(['gta', 'gta', 'gta', 'gta', 'gta'], true);
+    expect(getProfile().credits).toBe(90);
+  }, FULL_ROUND_TIMEOUT * 2);
+
+  it('pays the completion reward for a timed-out round, and nothing for a practice replay', async () => {
+    mockApi();
+    localStorage.setItem(
+      'gof:v1:progress:2026-11-19',
+      JSON.stringify({
+        date: '2026-11-19',
+        questionIds: challenge.questions.map((q) => q.id),
+        mode: 'daily',
+        index: 1,
+        phase: 'question',
+        elapsedMs: 60_000,
+        answers: [{ questionId: 'h1', choice: 'florida', correct: true, question: { id: 'h1', headline: 'Headline number 1', answer: 'florida', explanation: 'x', placeholder: false } }],
+        updatedAt: new Date().toISOString(),
+      }),
+    );
+    const user = userEvent.setup();
+    let completed: StoredResult | null = null;
+    const view = withProviders(<GameSession challenge={challenge} practice={false} onComplete={(r) => (completed = r)} />);
+    await user.click(await screen.findByRole('button', { name: /SEE MY POSTCARD/ }));
+    await waitFor(() => expect(completed).not.toBeNull());
+    expect(getProfile().credits).toBe(30);
+    view.unmount();
+
+    completed = null;
+    withProviders(<GameSession challenge={challenge} practice onComplete={(r) => (completed = r)} />);
+    for (let i = 0; i < 5; i++) {
+      await user.click(await screen.findByRole('button', { name: /^GTA/ }));
+      await user.click(await screen.findByRole('button', { name: /NEXT HEADLINE|SEE MY POSTCARD/ }));
+    }
+    await waitFor(() => expect(completed).not.toBeNull());
+    expect(getProfile().credits).toBe(30);
+  }, FULL_ROUND_TIMEOUT);
+
+  it('pays nothing for an archive round', async () => {
+    const archived = { ...challenge, today: '2026-11-20' };
+    mockApi();
+    const user = userEvent.setup();
+    let completed: StoredResult | null = null;
+    withProviders(<GameSession challenge={archived} practice={false} onComplete={(r) => (completed = r)} />);
+    for (let i = 0; i < 5; i++) {
+      await user.click(await screen.findByRole('button', { name: /^GTA/ }));
+      await user.click(await screen.findByRole('button', { name: /NEXT HEADLINE|SEE MY POSTCARD/ }));
+    }
+    await waitFor(() => expect(completed).not.toBeNull());
+    expect(completed!.mode).toBe('archive');
+    expect(getProfile().credits).toBe(0);
+  }, FULL_ROUND_TIMEOUT);
 });

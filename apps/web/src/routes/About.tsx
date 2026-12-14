@@ -5,10 +5,11 @@ import { Gus } from '../daily-drive/components/Gus.tsx';
 import { Page } from '../daily-drive/components/Page.tsx';
 import { COPY } from '../daily-drive/lib/copy.ts';
 import { clearAllLocalData } from '../lib/storage.ts';
+import { refreshProfile } from '../arcade/progression/store.ts';
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="panel">
+    <section className="panel" id={id}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -55,6 +56,26 @@ export function About() {
           <p>Rounds marked “Sample data” contain placeholder headlines written for development; they are not real news and have no source.</p>
         </Section>
 
+        <Section title="The arcade & W Credits">
+          <p>
+            Besides the Daily Drive, the arcade has two mini-games, Gator Jump and Wasted Memory Files, plus Gus’ Garage. Everything you play earns W
+            Credits, a pretend in-game currency:
+          </p>
+          <ul className="rules">
+            <li>
+              Daily Drive: 20 W for finishing, 10 W per correct answer and a 20 W bonus for 5/5 (up to 90 W). Paid once, for the first finish of
+              today’s round, even if the clock runs out. Past rounds and replays pay nothing.
+            </li>
+            <li>Gator Jump: 1 W per 100 m, up to 25 W a run. Play as many runs as you like.</li>
+            <li>Memory Files: 10 W for a case closed in 8 moves or fewer, 7 W in 9–12 moves, 5 W in 13 or more.</li>
+          </ul>
+          <p>
+            W Credits only buy cosmetics for your car and for Gus in Gus’ Garage: paint, skins, hats, shades and an outfit. They give no gameplay
+            advantage. There is no real money, no premium currency, no loot boxes and nothing to buy with cash; credits can’t be bought, sold or
+            transferred.
+          </p>
+        </Section>
+
         <Section title="Rules & fair play">
           <p>
             One scored attempt per day per browser. Completion is stored on your device only, so this is a casual anti-repeat measure, not a tamper-proof
@@ -62,23 +83,25 @@ export function About() {
           </p>
         </Section>
 
-        <Section title="Privacy">
+        <Section title="Privacy" id="privacy">
           <p>
-            No accounts, no tracking cookies, no analytics. Your results, streak and in-progress round are saved in this browser’s local storage and never
-            sent anywhere. Your answers are never stored anywhere but this browser.
+            No accounts, no tracking cookies, no analytics. Your results, streak, in-progress round, W Credits, cosmetics and mini-game bests are saved
+            in this browser’s local storage and never sent anywhere. Your answers are never stored anywhere but this browser. Because everything is
+            local, clearing site data or switching browsers or devices starts you over with 0 W.
           </p>
           <button
             type="button"
             className="btn2"
             onClick={() => {
               clearAllLocalData();
+              refreshProfile();
               setCleared(true);
             }}
           >
             Clear my local data
           </button>
           <p role="status" className="ok">
-            {cleared ? 'Local results and progress cleared.' : ''}
+            {cleared ? 'Local results, progress, W Credits and cosmetics cleared.' : ''}
           </p>
         </Section>
 

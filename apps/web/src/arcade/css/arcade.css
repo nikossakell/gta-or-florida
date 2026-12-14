@@ -1,0 +1,174 @@
+/*
+ * Arcade expansion styles: shell (top bar, wallet, sidebar), landing extras, rewards, dialogs.
+ * Game screens (Gator Jump, Memory Files, Gus' Garage) keep their styles in their own lazy-loaded files.
+ * Base tokens (--night, --plum, --pink, --teal, --orange, --yellow, --cream, --muted, fonts, --notch) live in
+ * daily-drive.css; the arcade adds the few extra tokens below instead of repeating hex values.
+ */
+:root {
+  --plum3: #2a1748;
+  --ink: #0a0718;
+  --coin: #e6b830;
+  --wallet-bg: #2a1a10;
+  --wallet-flash: #5a3a0a;
+  --wasted: #ff4d6d;
+  --file: #e9d6ae;
+  --file-light: #f5e7c8;
+  --file-back: #c9a46a;
+  --file-back-hi: #d6b378;
+  --file-shade: #b38e55;
+  --file-tab: #a8743f;
+  --file-edge: #7a4a2a;
+  --file-dark: #5a3e2a;
+  --file-darker: #3a2a1a;
+  --stamp-red: #b42b3f;
+  --case-no: #8a2a3a;
+  --tier-gold: #8a5a0a;
+  --poor: #8a7a9a;
+  --poorD: #4b4366;
+  --match-bg: #e6fff8;
+  --miss-bg: #ffe4d2;
+}
+
+@keyframes ar-bump{50%{transform:scale(1.12)}}
+@keyframes ar-coinspin{0%,60%,100%{transform:scaleX(1)}70%{transform:scaleX(.35)}80%{transform:scaleX(-1)}90%{transform:scaleX(.35)}}
+@keyframes ar-floatup{to{transform:translate(-50%,-34px);opacity:0}}
+@keyframes ar-pop2{50%{transform:scale(1.12)}}
+@keyframes ar-goldflash{50%{background:var(--wallet-flash);box-shadow:0 0 0 4px var(--yellow)}}
+@keyframes ar-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes ar-stamp{0%{transform:rotate(-8deg) scale(3);opacity:0}60%{transform:rotate(-8deg) scale(.9);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+
+/* ---------- shell: sticky top bar with the wallet ---------- */
+.gbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:8px 16px;background:#140f2b;border-bottom:3px solid var(--line);min-height:62px}
+.gbar .iconbtn{color:var(--cream)}
+.wallet{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;background:var(--wallet-bg);border:3px solid var(--yellowD);color:var(--yellow);font-family:var(--px);font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);text-decoration:none;white-space:nowrap}
+.wallet:hover{border-color:var(--yellow)}
+.wallet .coin-ic{width:24px;height:24px}
+.w-unit{font-size:10px;color:var(--coin)}
+.wallet.bump{animation:ar-bump .22s steps(2)}
+.wallet .w-num{min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+.coin-ic{display:inline-block;width:16px;height:16px;image-rendering:pixelated;vertical-align:-3px;flex:none}
+.spin{animation:ar-coinspin 2.4s steps(8) infinite}
+.notes{position:absolute;right:0;top:100%;pointer-events:none;width:100%}
+.floatnote{position:absolute;left:50%;top:4px;transform:translateX(-50%);font-family:var(--px);font-size:13px;color:var(--yellow);text-shadow:2px 2px 0 var(--night);white-space:nowrap;animation:ar-floatup 1.2s steps(8) forwards}
+.floatnote.spend{color:var(--orange)}
+.flycoin{position:fixed;z-index:130;width:20px;height:20px;pointer-events:none;image-rendering:pixelated}
+.app-main{min-height:calc(100dvh - 62px)}
+/* The play screen's own HUD sits under the bar. */
+.play .wrap{min-height:calc(100dvh - 62px)}
+/* In-page anchors (About › Privacy) clear the sticky bar. */
+section[id]{scroll-margin-top:76px}
+@media(max-width:640px){.gbar{padding:8px 12px;gap:8px}}
+
+/* ---------- arcade extras on the Daily Drive landing ---------- */
+.extras{margin:22px 0 6px}
+.extras-title{font-family:var(--px);font-weight:400;font-size:12px;color:var(--muted);margin:0 0 10px;letter-spacing:.04em}
+.extras-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.entry{--ec:var(--teal);--ecd:var(--tealD);position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--plum);color:var(--cream);text-decoration:none;clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line),inset 8px 0 0 var(--ec);transition:transform 80ms steps(2),background 80ms steps(1)}
+a.entry{color:var(--cream)}
+a.entry:hover,a.entry:focus-visible{transform:translateX(4px);background:var(--plum2);box-shadow:inset 0 0 0 3px var(--ec),inset 12px 0 0 var(--ec)}
+a.entry:focus-visible{outline:3px dashed var(--yellow);outline-offset:3px}
+a.entry:active{transform:translate(4px,3px);background:#271a4c}
+.entry.jump{--ec:var(--teal)}.entry.mem{--ec:var(--yellow);--ecd:var(--yellowD)}.entry.gar{--ec:var(--orange);--ecd:var(--orangeD)}
+.e-art{position:relative;flex:none;box-shadow:0 0 0 3px var(--night);background:var(--night);line-height:0}
+.e-art canvas{display:block;width:96px;height:64px;image-rendering:pixelated}
+.e-body{flex:1;min-width:0;display:grid;gap:6px}
+.e-title{font-family:var(--px);font-size:12px;line-height:1.35;color:var(--ec)}
+.e-meta{display:flex;flex-wrap:wrap;gap:6px}
+.tagc{display:inline-flex;align-items:center;gap:5px;font-family:var(--lab);font-size:11px;line-height:1.5;padding:1px 7px;background:var(--night);color:var(--cream);border:2px solid var(--line);white-space:nowrap}
+.tagc.gold{color:var(--yellow);border-color:var(--yellowD)}
+.tagc.done{background:var(--teal);color:var(--night);border-color:var(--teal)}
+@media(max-width:900px){.extras-list{gap:10px}.entry{flex-direction:column;align-items:flex-start;padding:10px 10px 10px 16px}}
+@media(max-width:640px){
+  .extras{margin-top:18px}.extras-title{font-size:10px}.extras-list{gap:8px}
+  .entry{align-items:center;text-align:center;gap:8px;padding:10px 6px 10px 12px}
+  .e-art canvas{width:72px;height:48px}.e-title{font-size:9px}.e-meta{justify-content:center}
+  .e-meta .tagc{font-size:9px;padding:1px 4px;white-space:normal;justify-content:center}.e-meta .coin-ic{display:none}.e-meta .tagc:not(.gold):not(.done){display:none}
+}
+@media(max-width:360px){.e-art canvas{width:54px;height:36px}.e-title{font-size:8px}}
+
+/* ---------- sidebar menu ---------- */
+.gbar .menu-btn{flex:none}
+.side-bg{position:fixed;inset:0;z-index:105;background:transparent}
+.side{position:absolute;top:0;left:0;bottom:0;width:min(300px,86vw);overflow:auto;display:flex;flex-direction:column;gap:6px;padding:12px 14px 18px;background:var(--plum);box-shadow:inset -3px 0 0 var(--line),6px 0 0 var(--night);animation:side-in .16s steps(3)}
+.side:focus{outline:none}
+@keyframes side-in{from{transform:translateX(-24px)}}
+@media(prefers-reduced-motion:reduce){.side{animation:none}}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.side-head h2{font-family:var(--px);font-weight:400;font-size:14px;color:var(--yellow);margin:0}
+.side-head .iconbtn{color:var(--cream)}
+.side-label{font-family:var(--px);font-size:10px;color:var(--muted);margin:10px 0 2px}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.side-link{--ec:var(--line);display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px 0 16px;background:var(--plum2);color:var(--cream);font:inherit;font-size:15px;text-align:left;text-decoration:none;border:0;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),inset 6px 0 0 var(--ec)}
+.side-link:hover,.side-link:focus-visible{box-shadow:inset 0 0 0 2px var(--ec),inset 10px 0 0 var(--ec);color:var(--cream)}
+.side-link:focus-visible{outline:3px dashed var(--yellow);outline-offset:2px}
+.side-link.active{color:var(--yellow)}
+.side-link.dd{--ec:var(--pink)}.side-link.jump{--ec:var(--teal)}.side-link.mem{--ec:var(--yellow)}.side-link.gar{--ec:var(--orange)}
+.side-more .side-link{--ec:var(--line);font-size:14px}
+.side-more .side-link:hover,.side-more .side-link:focus-visible{--ec:var(--cream)}
+.side-foot{margin-top:auto;padding-top:16px;font-size:12px;line-height:1.4;color:var(--muted)}
+
+/* ---------- dialogs ---------- */
+.modal-bg{position:fixed;inset:0;z-index:110;background:rgba(10,7,24,.8);display:grid;place-items:center;padding:16px}
+.modal{width:min(460px,100%);max-height:92dvh;overflow:auto;background:var(--plum);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line);padding:20px;animation:ar-rise .22s steps(4)}
+.modal h2{font-family:var(--px);font-weight:400;font-size:15px;color:var(--yellow);margin:0 0 12px;line-height:1.35}
+.modal h3{font-family:var(--px);font-weight:400;font-size:12px;color:var(--teal);margin:16px 0 8px}
+.modal p{margin:0 0 12px}
+.mnote{font-size:13px;color:var(--dim)}
+.gold{color:var(--yellow)}
+.mstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.mstats div{background:var(--night);padding:8px 10px}.mstats dt{font-family:var(--lab);font-size:11px;color:var(--dim)}.mstats dd{margin:0;font-family:var(--px);font-size:13px}
+.ledger{margin:12px 0;display:grid;gap:4px}.ledger div{display:flex;justify-content:space-between;font-family:var(--lab);font-size:14px}.ledger .tot{border-top:2px solid var(--line);padding-top:6px;color:var(--yellow)}.ledger dd{margin:0}
+.earnlist{display:grid;gap:8px;margin:0 0 12px}.earnlist li{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.earnlist .btn2{min-width:150px;display:inline-flex;align-items:center;justify-content:center}.earnlist .btn2[aria-disabled=true]{opacity:.5;pointer-events:none}
+.unlock{text-align:center;display:grid;justify-items:center;gap:8px}
+.unl{font-family:var(--px);font-size:22px;color:var(--yellow);text-shadow:3px 3px 0 var(--pinkD);margin:0;animation:ar-pop2 .5s steps(5)}
+.unlock h3{margin:0}
+.unlock .big.tcar{width:180px;height:90px}.unlock .big.tgus{width:128px;height:128px}
+
+/* ---------- arcade buttons used by the new screens ---------- */
+.gacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.arcade.small{min-height:56px;width:auto;padding:8px 18px}
+.arcade.small .big{font-size:clamp(12px,3.4vw,15px);display:inline-flex;gap:8px;align-items:center}
+.arcade.yelb,.arcade.buyb{--c:var(--yellow);--cd:var(--yellowD)}
+.arcade.poorb{--c:var(--poor);--cd:var(--poorD)}
+.arcade.rmv{--c:var(--orange);--cd:var(--orangeD)}
+.btn2.goldb{border-color:var(--yellowD);color:var(--yellow)}
+a.btn2.goldb{color:var(--yellow)}
+
+/* ---------- Daily Drive results: W Credits ---------- */
+.res-grid{display:grid;gap:22px;grid-template-areas:"earn" "card" "act"}
+.res-grid .postcard{grid-area:card}.res-grid .earn{grid-area:earn}.res-grid .actions{grid-area:act;margin:0}
+.res-card{grid-area:card;min-width:0}
+@media(min-width:900px){.res-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"card earn" "card act";align-items:start}}
+.earn{padding:16px 18px}
+.earn h2{font-family:var(--px);font-weight:400;font-size:clamp(14px,4vw,18px);color:var(--teal);margin:0 0 12px;line-height:1.35}
+.earn.replay h2,.earn.none h2{color:var(--muted)}
+.erow{display:flex;justify-content:space-between;gap:12px;font-family:var(--lab);font-size:14px;padding:7px 0;border-bottom:2px dashed var(--line)}
+.erow b{font-family:var(--px);font-weight:400;font-size:12px;color:var(--yellow);white-space:nowrap}
+.erow.pend{visibility:hidden}.erow.in{animation:ar-rise .25s steps(4)}
+.etotal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--wallet-bg);border:3px solid var(--yellowD);font-family:var(--px);font-size:12px;color:var(--yellow)}
+.etotal b{font-weight:400;font-size:clamp(15px,4.4vw,20px);display:inline-flex;gap:8px;align-items:center}
+.etotal .coin-ic{width:24px;height:24px}
+.etotal.flashgold{animation:ar-goldflash .6s steps(4)}
+.enote{margin:10px 0 0;font-size:13px;color:var(--muted)}
+
+/* ---------- shared game chrome ---------- */
+.game-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.gname{font-family:var(--px);font-weight:400;font-size:clamp(13px,3.6vw,19px);margin:0;flex:1 1 220px;line-height:1.3}
+.gname.teal{color:var(--teal)}.gname.yel{color:var(--yellow)}
+.pill{font-family:var(--px);font-size:11px;background:var(--plum);border:3px solid var(--line);padding:9px 10px;white-space:nowrap;line-height:1.2}
+.pill.dim{color:var(--muted)}
+.help{text-align:center;font-size:12px;color:var(--dim);margin:10px 0 0}
+.pbadge{font-family:var(--px);font-size:12px;color:var(--night);background:var(--yellow);padding:6px 10px;margin:0;animation:dd-blink .8s steps(2) 3}
+.jstats{display:flex;gap:26px;justify-content:center;margin:0}
+.jstats dt{font-family:var(--lab);font-size:11px;color:var(--dim)}.jstats dd{margin:0;font-family:var(--px);font-size:16px}
+.jreward{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 12px;background:var(--wallet-bg);border:3px solid var(--yellowD);font-family:var(--lab);font-size:12px;color:var(--cream);width:100%}
+.jreward b{font-family:var(--px);font-weight:400;font-size:16px;color:var(--yellow);display:inline-flex;gap:6px;align-items:center}
+.jreward .coin-ic{width:22px;height:22px}
+@media(max-width:640px){.game-head .gname{flex-basis:100%}.pill{padding:7px 8px;font-size:10px}.pbadge{font-size:10px;padding:4px 8px}}
+
+/* ---------- pages ---------- */
+.rules{padding-left:18px;margin:0 0 10px;list-style:disc;color:var(--muted)}
+.rules li{margin-bottom:6px}
+
+body.rm .wallet,body.rm .spin{animation:none!important}

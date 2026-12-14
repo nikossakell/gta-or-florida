@@ -5,16 +5,13 @@ import { ArcadeButton } from './ArcadeButton.tsx';
 import { Gus } from './Gus.tsx';
 import { LegalFooter } from './LegalFooter.tsx';
 import { MusicToggle } from './MusicToggle.tsx';
-import { CalendarIcon, HomeIcon } from './Shape.tsx';
+import { CalendarIcon } from './Shape.tsx';
 
 /** Frame for the screens around the game (archive, about, loading / error / empty): HUD header + column. */
 export function Page({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="wrap">
       <header className="hud">
-        <Link to="/" className="iconbtn" aria-label="Home" title="Home">
-          <HomeIcon />
-        </Link>
         <div className="hud-mid">
           <div className="t1">{label}</div>
           <div className="t2">Wasted or Florida?</div>
