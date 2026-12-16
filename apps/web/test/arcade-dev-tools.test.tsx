@@ -56,10 +56,10 @@ describe('dev economy transactions', () => {
     const all = devUnlockAll(p0()).profile;
     expect(all.owned).toEqual(CATALOG.map((i) => i.id));
     expect(nextLockedItem(all)).toBeUndefined();
-    const dressed = { ...all, equipped: { paint: 'gold', skin: 'golden', head: 'cowboy', eyes: 'shades', outfit: 'detective' } } as PlayerProfile;
+    const dressed = { ...all, equipped: { model: 'stomper', paint: 'gold', skin: 'golden', head: 'cowboy', eyes: 'shades', outfit: 'detective' } } as PlayerProfile;
     const locked = devLockPaid(dressed).profile;
     expect(locked.owned).toEqual([...FREE_ITEM_IDS]);
-    expect(locked.equipped).toEqual({ paint: 'pink', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' });
+    expect(locked.equipped).toEqual({ model: 'convertible', paint: 'pink', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' });
   });
 
   it('clears Daily Drive claims and resets to a new player', () => {

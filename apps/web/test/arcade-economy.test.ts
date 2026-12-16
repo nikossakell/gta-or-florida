@@ -199,22 +199,48 @@ describe('W Credits: mini-game runs', () => {
 });
 
 describe('Skeeter’s Garage: catalog, purchases and equipment', () => {
-  it('matches the approved catalog: 11 paid items worth 13,350 W', () => {
-    expect(CATALOG).toHaveLength(14);
-    expect(PAID_ITEMS).toHaveLength(11);
-    expect(PAID_TOTAL_PRICE).toBe(13_350);
+  it('matches the approved catalog: 18 paid items worth 28,950 W', () => {
+    expect(CATALOG).toHaveLength(23);
+    expect(PAID_ITEMS).toHaveLength(18);
+    expect(PAID_TOTAL_PRICE).toBe(28_950);
     expect(Object.fromEntries(CATALOG.map((i) => [i.id, i.price]))).toEqual({
-      pink: 0, swamp: 250, ocean: 450, sunset: 650, midnight: 1000, gold: 3000,
+      convertible: 0, cab: 800, rattler: 1500, muscle: 1800, lowrider: 2000, wedge: 2500, pursuit: 3000, stomper: 4000,
+      stock: 0, pink: 0, swamp: 250, ocean: 450, sunset: 650, midnight: 1000, gold: 3000,
       classic: 0, purple: 1200, golden: 3500, cap: 450, cowboy: 750, sig: 0, shades: 300, detective: 1800,
     });
-    expect(FREE_ITEM_IDS).toEqual(['pink', 'classic', 'sig']);
+    expect(FREE_ITEM_IDS).toEqual(['convertible', 'stock', 'pink', 'classic', 'sig']);
   });
 
   it('starts new players with 0 W and only the free originals', () => {
     const p = defaultProfile();
     expect(p.credits).toBe(0);
-    expect(p.owned).toEqual(['pink', 'classic', 'sig']);
-    expect(p.equipped).toEqual({ paint: 'pink', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' });
+    expect(p.owned).toEqual(['convertible', 'stock', 'pink', 'classic', 'sig']);
+    expect(p.equipped).toEqual({ model: 'convertible', paint: 'pink', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' });
+  });
+
+  it('equips a car in its factory colours; a respray and switching back work as usual', () => {
+    let p = purchase(withCredits(7000), 'stomper').profile;
+    p = purchase(p, 'gold').profile;
+    p = equip(p, 'gold').profile;
+    expect(p.equipped).toMatchObject({ model: 'convertible', paint: 'gold' });
+    p = equip(p, 'stomper').profile;
+    expect(p.equipped).toMatchObject({ model: 'stomper', paint: 'stock' });
+    p = equip(p, 'gold').profile;
+    expect(p.equipped).toMatchObject({ model: 'stomper', paint: 'gold' });
+    // Picking the car already equipped changes nothing, the paint included.
+    expect(equip(p, 'stomper').outcome.status).toBe('already-equipped');
+    expect(equip(p, 'stomper').profile.equipped.paint).toBe('gold');
+    expect(equip(p, 'convertible').profile.equipped).toMatchObject({ model: 'convertible', paint: 'stock' });
+    expect(equip(withCredits(5000), 'wedge').outcome.status).toBe('not-owned');
+  });
+
+  it('gives profiles saved before car models the convertible, and never an unowned car', () => {
+    const old = parseProfile({ version: 1, owned: ['pink', 'gold'], equipped: { paint: 'gold', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' } });
+    expect(old.equipped).toMatchObject({ model: 'convertible', paint: 'gold' });
+    expect(old.owned).toEqual(expect.arrayContaining(['convertible', 'stock']));
+    expect(parseProfile({ equipped: { model: 'stomper', paint: 'stock' } }).equipped).toMatchObject({ model: 'convertible', paint: 'stock' });
+    expect(parseProfile({ owned: ['stomper'], equipped: { model: 'stomper', paint: 'stock' } }).equipped.model).toBe('stomper');
+    expect(parseProfile({ equipped: { model: 'spaceship' } }).equipped.model).toBe('convertible');
   });
 
   it('buys with enough credits, and with the exact balance', () => {
@@ -274,7 +300,7 @@ describe('Skeeter’s Garage: catalog, purchases and equipment', () => {
   it('allows compatible combinations: Purple Skeeter + Baseball Cap + Neon Sunglasses', () => {
     let p = withCredits(5000);
     for (const id of ['purple', 'cap', 'shades', 'midnight']) p = equip(purchase(p, id).profile, id).profile;
-    expect(p.equipped).toEqual({ paint: 'midnight', skin: 'purple', head: 'cap', eyes: 'shades', outfit: 'none' });
+    expect(p.equipped).toEqual({ model: 'convertible', paint: 'midnight', skin: 'purple', head: 'cap', eyes: 'shades', outfit: 'none' });
     expect(p.credits).toBe(5000 - 1200 - 450 - 300 - 1000);
   });
 });
@@ -334,15 +360,15 @@ describe('player profile persistence', () => {
       version: 1,
       credits: -40,
       owned: ['ocean', 'cap', 'hacked', 42],
-      equipped: { paint: 'ocean', skin: 'golden', head: 'cap', eyes: 'laser', outfit: 'none' },
+      equipped: { model: 'convertible', paint: 'ocean', skin: 'golden', head: 'cap', eyes: 'laser', outfit: 'none' },
       daily: { '2026-12-01': { score: 4, total: 5, amount: 60, challengeId: 'x' }, nope: { score: 1 }, '2026-12-02': { score: 9, total: 5, amount: 1 } },
       jump: { best: 812.5, runs: 3 },
       memory: { best: 9, cases: 2 },
       recentRuns: ['a', 3, ''],
     });
     expect(p.credits).toBe(0);
-    expect(p.owned.sort()).toEqual(['cap', 'classic', 'ocean', 'pink', 'sig']);
-    expect(p.equipped).toEqual({ paint: 'ocean', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' });
+    expect(p.owned.sort()).toEqual(['cap', 'classic', 'convertible', 'ocean', 'pink', 'sig', 'stock']);
+    expect(p.equipped).toEqual({ model: 'convertible', paint: 'ocean', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' });
     expect(Object.keys(p.daily)).toEqual(['2026-12-01']);
     expect(p.jump).toEqual({ best: 0, runs: 3 });
     expect(p.memory).toEqual({ best: 9, bestMedium: null, bestHard: null, cases: 2 });

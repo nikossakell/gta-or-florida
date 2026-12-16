@@ -293,7 +293,7 @@ function Tiers({ level, hit = 0 }: { level: MemoryLevel; hit?: number }) {
 function EvidenceIcon({ id }: { id: EvidenceId }) {
   const sprites = useSprites();
   const look = useProfile().equipped;
-  const src = id === 'skeeter' ? sprites?.skeeterUrl('idle', 0, layersOf(look)) : id === 'car' ? sprites?.carUrl(0, look.paint, look.skin) : ICON[id];
+  const src = id === 'skeeter' ? sprites?.skeeterUrl('idle', 0, layersOf(look)) : id === 'car' ? sprites?.carUrl(0, look.paint, look.skin, look.model) : ICON[id];
   return src ? <img className={`sprite ev-${id}`} src={src} alt="" /> : <span className={`ev-${id}`} />;
 }
 

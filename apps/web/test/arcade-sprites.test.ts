@@ -6,10 +6,11 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LOOK, PAINT_IDS, type Look } from '../src/arcade/progression/catalog.ts';
+import { DEFAULT_LOOK, MODEL_IDS, PAINT_IDS, type Look } from '../src/arcade/progression/catalog.ts';
+import { carAnchor, carModelGrid, carPaint, HOPPING_MODELS, MODEL_SIZE, STOCK_PAINT } from '../src/arcade/sprites/cars.ts';
 import type { Grid } from '../src/arcade/sprites/grid.ts';
 import { carGrid, SKEETER_STATES, skeeterGrid, type SkeeterLayers, type SkeeterState } from '../src/arcade/sprites/skeeter.ts';
-import { colorOf, PAINTS, SKINS } from '../src/arcade/sprites/palette.ts';
+import { colorOf, PAINTS, PAL, SKINS } from '../src/arcade/sprites/palette.ts';
 import { carKey, skeeterKey, layersOf } from '../src/arcade/sprites/render.ts';
 import { decodePng, pixel } from './helpers/png.ts';
 
@@ -60,14 +61,56 @@ describe('arcade sprites match the approved exports', () => {
   it.each(PAINT_IDS.flatMap((p) => [0, 1].map((f) => [p, f as 0 | 1] as const)))('convertible %s frame %i', (paint, frame) => {
     expectMatches(`car/convertible-${paint}-f${frame}@4x.png`, carGrid(frame), { ...SKINS.classic, ...PAINTS[paint] });
   });
+
+  // The seven store cars, from the approved "Skeeter's Garage: car models" design, in factory colours.
+  it.each(MODEL_IDS.flatMap((m) => [0, 1].map((f) => [m, f as 0 | 1] as const)))('%s frame %i', (model, frame) => {
+    expectMatches(`car/${model}-stock-f${frame}@4x.png`, carModelGrid(model, frame), { ...SKINS.classic, ...STOCK_PAINT[model] });
+  });
+});
+
+describe('car models', () => {
+  it('declare their real sizes, use only palette colours, and animate', () => {
+    for (const m of MODEL_IDS) {
+      const [f0, f1] = [carModelGrid(m, 0), carModelGrid(m, 1)];
+      expect({ m, w: f0[0]!.length, h: f0.length }).toEqual({ m, ...MODEL_SIZE[m] });
+      expect(f1.length).toBe(f0.length);
+      expect(JSON.stringify(f1)).not.toBe(JSON.stringify(f0));
+      for (const k of new Set(f0.flat().concat(f1.flat()))) if (k) expect(PAL[k], `${m} key ${k}`).toBeDefined();
+    }
+  });
+
+  it('lets the lowrider bounce smoothly now and then: its frames only roll the wheels', () => {
+    expect(HOPPING_MODELS).toEqual(new Set(['lowrider']));
+    const body = (f: 0 | 1) => carModelGrid('lowrider', f).slice(0, 9);
+    expect(body(1)).toEqual(body(0));
+  });
+
+  it('repaint with any paint job; Factory Colours gives each model its own', () => {
+    expect(carPaint('rattler', 'stock')).toEqual(STOCK_PAINT.rattler);
+    expect(carPaint('rattler', 'gold')).toEqual(PAINTS.gold);
+    expect(carPaint('convertible', 'stock')).toEqual(PAINTS.pink);
+    for (const m of MODEL_IDS) expect(carModelGrid(m, 0).flat()).toContain('p');
+  });
+
+  it('stand where the convertible stands: centred on its footprint, wheels on its ground line', () => {
+    expect(carAnchor('convertible', 30, 22)).toEqual([30, 22]);
+    expect(carAnchor('stomper', 30, 22)).toEqual([28, 13]);
+    for (const m of MODEL_IDS) {
+      const [x, y] = carAnchor(m, 100, 50);
+      expect(y + MODEL_SIZE[m].h).toBe(65);
+      expect(Math.abs(x + MODEL_SIZE[m].w / 2 - 115)).toBeLessThanOrEqual(0.5);
+    }
+  });
 });
 
 describe('sprite cache keys', () => {
   it('are stable and include every cosmetic that changes the pixels', () => {
-    const look: Look = { paint: 'gold', skin: 'purple', head: 'cap', eyes: 'shades', outfit: 'detective' };
+    const look: Look = { model: 'convertible', paint: 'gold', skin: 'purple', head: 'cap', eyes: 'shades', outfit: 'detective' };
     expect(skeeterKey('run', 1, layersOf(look))).toBe('run|1|purple.cap.shades.detective');
     expect(skeeterKey('run', 1, layersOf(look))).toBe(skeeterKey('run', 1, layersOf({ ...look, paint: 'pink' })));
     expect(carKey(0, 'gold', 'purple')).not.toBe(carKey(0, 'gold', 'classic'));
+    expect(carKey(0, 'gold', 'purple', 'stomper')).not.toBe(carKey(0, 'gold', 'purple'));
+    expect(carKey(0, 'gold', 'purple', 'convertible')).toBe(carKey(0, 'gold', 'purple'));
   });
 
   it('keeps accessories on the same pixels in every frame of the idle and run animations', () => {

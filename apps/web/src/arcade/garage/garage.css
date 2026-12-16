@@ -1,13 +1,15 @@
 /* Skeeter's Garage (lazy chunk). Ported from the approved prototype; container queries became media queries. */
 .garage-grid{display:grid;gap:14px;padding-top:8px}
-@media(min-width:900px){.garage-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.gstage{position:sticky;top:76px}}
+@media(min-width:900px){.garage-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.gleft{position:sticky;top:76px;max-height:calc(100vh - 88px);overflow-y:auto}}
+/* Phones: the preview on top, the list, then the buy / equip panel pinned to the bottom of the screen. */
+@media(max-width:899px){.gleft{display:contents}.gleft .gdetail{order:2}}
 .gstage{position:relative;aspect-ratio:192/104;border:3px solid var(--line);overflow:hidden;background:var(--night)}
 .gscene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .neon{position:absolute;left:50%;top:5%;transform:translateX(-50%);font-family:var(--px);font-size:clamp(9px,2.4vw,15px);color:#FFE3F0;white-space:nowrap;padding:6px 10px;border:2px solid var(--pink);text-shadow:0 0 4px var(--pink),0 0 10px var(--pink);box-shadow:0 0 8px var(--pink),inset 0 0 8px var(--pink);animation:ar-neon 4s steps(1) infinite}
 @keyframes ar-neon{0%,90%,100%{opacity:1}91%,94%{opacity:.5}}
 .gstage .gcar,.gstage .gskeeter{position:absolute;image-rendering:pixelated;height:auto;transition:left .3s steps(5),width .3s steps(5),bottom .3s steps(5)}
-.gstage[data-tab=ride] .gcar{left:12%;width:50%;bottom:7%}.gstage[data-tab=ride] .gskeeter{left:64%;width:25%;bottom:8%}
-.gstage[data-tab=skeeter] .gcar{left:4%;width:34%;bottom:8%}.gstage[data-tab=skeeter] .gskeeter{left:42%;width:42%;bottom:5%}
+.gstage[data-tab=ride] .gcar{left:12%;width:calc(50% * var(--cs,1));bottom:7%}.gstage[data-tab=ride] .gskeeter{left:64%;width:25%;bottom:8%}
+.gstage[data-tab=skeeter] .gcar{left:4%;width:calc(34% * var(--cs,1));bottom:8%}.gstage[data-tab=skeeter] .gskeeter{left:42%;width:42%;bottom:5%}
 .gstage .pop{animation:ar-pop2 .3s steps(3)}
 .prevtag{position:absolute;left:8px;bottom:8px;font-family:var(--lab);font-size:11px;background:var(--yellow);color:var(--night);padding:2px 7px;box-shadow:0 0 0 2px var(--night)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}

@@ -5,7 +5,7 @@
  * parseProfile() never throws: unknown or corrupted values fall back to safe defaults field by field,
  * so one bad field doesn't wipe the rest of a player's progress.
  */
-import { DEFAULT_LOOK, EYES_IDS, FREE_ITEM_IDS, HEAD_IDS, isCosmeticId, itemOf, OUTFIT_IDS, PAINT_IDS, SKIN_IDS, type CosmeticId, type Look } from './catalog.ts';
+import { DEFAULT_LOOK, EYES_IDS, FREE_ITEM_IDS, HEAD_IDS, isCosmeticId, itemOf, MODEL_IDS, OUTFIT_IDS, PAINT_IDS, SKIN_IDS, type CosmeticId, type Look } from './catalog.ts';
 import { isIsoDate } from '@gof/core';
 
 export const PROFILE_VERSION = 1;
@@ -104,6 +104,8 @@ function parseLook(v: unknown, owned: ReadonlySet<string>): Look {
     return id === 'none' || owned.has(id) ? id : fallback;
   };
   return {
+    // Profiles saved before car models existed have no model: they drive the convertible.
+    model: pick('model', MODEL_IDS, DEFAULT_LOOK.model, false) as Look['model'],
     paint: pick('paint', PAINT_IDS, DEFAULT_LOOK.paint, false) as Look['paint'],
     skin: pick('skin', SKIN_IDS, DEFAULT_LOOK.skin, false) as Look['skin'],
     head: pick('head', HEAD_IDS, DEFAULT_LOOK.head, true) as Look['head'],

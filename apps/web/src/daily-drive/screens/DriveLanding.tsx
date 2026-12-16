@@ -115,16 +115,6 @@ export function DriveLanding() {
         <span className="note">Stats live only in this browser.</span>
       </div>
       <ArcadeLinks />
-      <p className="foot">
-        “GTA” answers are documented events from actual GTA games (in-game
-        newspapers, missions, random events), each linked to its source.
-      </p>
-      <p className="foot">
-        {COPY.disclaimer} All art on this page is original.{" "}
-        <Link to="/about">About &amp; privacy</Link>
-        <br />
-        {COPY.spoilerNotice}
-      </p>
     </div>
   );
 }

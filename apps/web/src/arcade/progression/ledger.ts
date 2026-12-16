@@ -9,7 +9,7 @@
  *  - purchases check ownership, the catalog price and the balance;
  *  - only owned cosmetics can be equipped; equipping is free; removing keeps ownership.
  */
-import { isRemovableSlot, itemOf, type CosmeticId, type CosmeticItem, type RemovableSlot } from './catalog.ts';
+import { isRemovableSlot, itemOf, lookWith, type CosmeticId, type CosmeticItem, type RemovableSlot } from './catalog.ts';
 import { RECENT_RUNS_LIMIT, type DailyClaim, type PlayerProfile } from './profile.ts';
 import { dailyDriveReward, crocHopReward, memoryReward, type MemoryLevel, TEETH_CPU_WIN_W, teethRunReward, wholeMeters, type DailyBreakdown } from './rewards.ts';
 
@@ -159,7 +159,7 @@ export function equip(p: PlayerProfile, id: CosmeticId | string): Tx<EquipOutcom
   if (!item) return unchanged(p, { status: 'unknown-item' });
   if (!p.owned.includes(item.id)) return unchanged(p, { status: 'not-owned' });
   if (p.equipped[item.slot] === item.id) return unchanged(p, { status: 'already-equipped' });
-  return { profile: { ...p, equipped: { ...p.equipped, [item.slot]: item.id } }, outcome: { status: 'equipped' } };
+  return { profile: { ...p, equipped: lookWith(p.equipped, item) }, outcome: { status: 'equipped' } };
 }
 
 /** Take off headwear, eyewear or the outfit. Ownership is kept. */

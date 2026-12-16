@@ -41,6 +41,8 @@ export const SKINS: Readonly<Record<SkinId, Record<'g' | 'd' | 'l', string>>> = 
 
 /** Paint swaps the car body pink and its dark trim. */
 export const PAINTS: Readonly<Record<PaintId, Record<'p' | 'q', string>>> = {
+  // Factory colours: the convertible's are Vice Pink; other models use STOCK_PAINT (cars.ts) via carPaint().
+  stock: { p: '#FF5FA2', q: '#B8236B' },
   pink: { p: '#FF5FA2', q: '#B8236B' },
   swamp: { p: '#4E9F3D', q: '#2C5E22' },
   ocean: { p: '#2F80ED', q: '#1B4C94' },

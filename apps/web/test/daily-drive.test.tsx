@@ -428,11 +428,12 @@ describe('spoiler notice', () => {
     expect(COPY.spoilerNotice).toBe('Some questions may contain minor spoilers from the GTA series.');
   });
 
-  it('shows it discreetly in the landing footer, without a modal or consent step', async () => {
+  it('stays off the landing (it lives on the About page), with no modal or consent step', async () => {
     mockApi();
     withProviders(<DriveLanding />);
-    const notice = await screen.findByText((_text, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(COPY.spoilerNotice));
-    expect(notice.textContent).toMatch(/Not affiliated with, endorsed by or sponsored by Rockstar Games/);
+    // The landing footer notes were removed on purpose to cut noise; the notice and the disclaimer are on /about.
+    expect(await screen.findByRole('link', { name: /CROC HOP/ })).toBeInTheDocument();
+    expect(screen.queryByText((_text, el) => el?.tagName === 'P' && (el.textContent ?? '').includes(COPY.spoilerNotice))).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });

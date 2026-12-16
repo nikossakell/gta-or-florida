@@ -74,7 +74,7 @@ export function About() {
             </li>
           </ul>
           <p>
-            W Credits only buy cosmetics for your car and for Skeeter in Skeeter’s Garage: paint, skins, hats, shades and an outfit. They give no gameplay
+            W Credits only buy cosmetics for your car and for Skeeter in Skeeter’s Garage: cars, paint, skins, hats, shades and an outfit. They give no gameplay
             advantage. There is no real money, no premium currency, no loot boxes and nothing to buy with cash; credits can’t be bought, sold or
             transferred.
           </p>
@@ -114,7 +114,7 @@ export function About() {
             Wasted or Florida? is an unofficial, fan-made trivia game about the Grand Theft Auto (GTA) series and real Florida news. It is not affiliated
             with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive. Grand Theft Auto, GTA and related marks are trademarks of Take-Two
             Interactive Software, Inc.; they are used here only to describe which games the questions refer to. No game artwork, logos, fonts, music or
-            other assets are used.
+            other assets are used; all art in the game is original.
           </p>
           <p>
             {COPY.spoilerNotice} GTA headlines describe mission events in general terms and avoid major story twists, endings and the deaths of important

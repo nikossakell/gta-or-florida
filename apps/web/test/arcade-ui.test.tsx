@@ -30,8 +30,8 @@ const fakeCanvas = (key: string) => ({ key }) as unknown as CanvasImageSource;
 const fakeSprites: SpriteRenderer = {
   skeeterUrl: (s, f, l) => `data:skeeter/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`,
   skeeterCanvas: (s, f, l) => fakeCanvas(`skeeter/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`),
-  carUrl: (f, p, s) => `data:car/${f}/${p}.${s}`,
-  carCanvas: (f, p, s) => fakeCanvas(`car/${f}/${p}.${s}`),
+  carUrl: (f, p, s, m = 'convertible') => `data:car/${f}/${p}.${s}${m === 'convertible' ? '' : `.${m}`}`,
+  carCanvas: (f, p, s, m = 'convertible') => fakeCanvas(`car/${f}/${p}.${s}${m === 'convertible' ? '' : `.${m}`}`),
 };
 
 let engine: { DriveMap: ReturnType<typeof vi.fn>; drawArt: ReturnType<typeof vi.fn>; setCarFrames: ReturnType<typeof vi.fn> };
@@ -227,7 +227,7 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
     expect(text).toMatch(/JUMP BEST812 M/);
     expect(text).toMatch(/FILES BEST9 MOVES/);
     expect(text).toMatch(/W CREDITS1,234/);
-    expect(text).toMatch(/COSMETICS2\/11/);
+    expect(text).toMatch(/COSMETICS2\/18/);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -309,7 +309,7 @@ describe('Skeeter’s Garage', () => {
     renderApp(Garage, '/garage');
     await user.click(await screen.findByRole('button', { name: /^Ocean Blue, Paint, locked, 450 W, affordable/ }));
     expect(screen.getByText('PREVIEW · NOT EQUIPPED')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Preview: Ocean Blue · Classic Skeeter/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Preview: Beach Convertible · Ocean Blue · Classic Skeeter/ })).toBeInTheDocument();
     expect(getProfile().equipped.paint).toBe('pink'); // preview never persists
     expect(localStorage.getItem(PROFILE_KEY)).toContain('"paint":"pink"');
 
@@ -330,6 +330,32 @@ describe('Skeeter’s Garage', () => {
     expect(getProfile().equipped.paint).toBe('ocean');
     expect(getProfile().credits).toBe(550); // equipping is free
     expect(screen.getByRole('button', { name: /^Ocean Blue, Paint, equipped/ })).toBeInTheDocument();
+  });
+
+  it('sells car models under CARS; a new car drives off in its factory colours', async () => {
+    seedProfile({ credits: 2000, earnedTotal: 2000 });
+    const user = userEvent.setup();
+    renderApp(Garage, '/garage');
+    await user.click(await screen.findByRole('button', { name: 'CARS' }));
+    const items = screen.getAllByRole('button', { name: /, Car, / }).map((b) => b.getAttribute('aria-label')!.split(',')[0]);
+    expect(items).toEqual(['Beach Convertible', 'Downtown Cab', 'Desert Rattler', 'Big Block', 'Bounce King', 'Neon Wedge', 'Pursuit Special', 'Swamp Stomper']);
+    expect(screen.queryByRole('button', { name: /, Paint, / })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Beach Convertible, Car, equipped/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Desert Rattler, Car, locked, 1500 W, affordable/ }));
+    const stage = screen.getByRole('img', { name: /^Preview: Desert Rattler · Factory Colours · Classic Skeeter/ });
+    expect(stage.querySelector('.gcar')).toHaveAttribute('src', expect.stringMatching(/^data:car\/[01]\/stock\.classic\.rattler$/));
+    expect(screen.getByText(/Arrives in its factory colours/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /BUY · 1,500 W/ }));
+    await user.click(within(screen.getByRole('dialog', { name: 'CONFIRM PURCHASE' })).getByRole('button', { name: /BUY · 1,500 W/ }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'UNLOCKED!' })).getByRole('button', { name: 'EQUIP NOW' }));
+    expect(getProfile()).toMatchObject({ credits: 500, equipped: { model: 'rattler', paint: 'stock' } });
+
+    await user.click(screen.getByRole('button', { name: 'PAINT' }));
+    await user.click(screen.getByRole('button', { name: /^Vice Pink, Paint, owned/ }));
+    await user.click(screen.getByRole('button', { name: /^EQUIP/ }));
+    expect(getProfile().equipped).toMatchObject({ model: 'rattler', paint: 'pink' });
   });
 
   it('explains exactly how much is missing and where to earn it', async () => {
@@ -360,7 +386,7 @@ describe('Skeeter’s Garage', () => {
   });
 
   it('switches tabs with the arrow keys, filters Skeeter items, and removes headwear', async () => {
-    seedProfile({ owned: ['pink', 'classic', 'sig', 'cap'], equipped: { paint: 'pink', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' } });
+    seedProfile({ owned: ['pink', 'classic', 'sig', 'cap'], equipped: { model: 'convertible', paint: 'pink', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' } });
     const user = userEvent.setup();
     const { router } = renderApp(Garage, '/garage');
     const ride = await screen.findByRole('tab', { name: 'YOUR RIDE' });
@@ -553,7 +579,7 @@ describe('Memory Files: screen', () => {
   });
 
   it('shows Skeeter and the car evidence in the equipped cosmetics', async () => {
-    seedProfile({ owned: ['pink', 'classic', 'sig', 'purple', 'midnight'], equipped: { paint: 'midnight', skin: 'purple', head: 'none', eyes: 'sig', outfit: 'none' } });
+    seedProfile({ owned: ['pink', 'classic', 'sig', 'purple', 'midnight'], equipped: { model: 'convertible', paint: 'midnight', skin: 'purple', head: 'none', eyes: 'sig', outfit: 'none' } });
     const { container } = renderApp(MemoryFiles, '/memory-files');
     await userEvent.click(await screen.findByRole('button', { name: /OPEN THE FILES/ }));
     for (const img of container.querySelectorAll<HTMLImageElement>('img.ev-skeeter')) expect(img.src).toContain('purple.none.sig.none');
@@ -635,7 +661,7 @@ describe('Croc Hop: screen', () => {
 // ------------------------------------------------------------------ cosmetics everywhere
 
 describe('cosmetics on every screen', () => {
-  const look: Look = { paint: 'gold', skin: 'golden', head: 'cowboy', eyes: 'shades', outfit: 'detective' };
+  const look: Look = { model: 'convertible', paint: 'gold', skin: 'golden', head: 'cowboy', eyes: 'shades', outfit: 'detective' };
   beforeEach(() => {
     seedProfile({ owned: ['pink', 'classic', 'sig', 'gold', 'golden', 'cowboy', 'shades', 'detective'], equipped: look });
   });
@@ -652,16 +678,29 @@ describe('cosmetics on every screen', () => {
         <Postcard score={5} total={5} cells={[true, true, true, true, true]} timeText="30s" number={1} dateShort="1 JAN" hidden={false} entering={false} />
       </>
     ));
-    await waitFor(() => expect(engine.setCarFrames).toHaveBeenCalledWith(['data:car/0/gold.golden', 'data:car/1/gold.golden']));
+    await waitFor(() => expect(engine.setCarFrames).toHaveBeenCalledWith(['data:car/0/gold.golden', 'data:car/1/gold.golden'], [30, 15]));
     await waitFor(() => expect(engine.drawArt).toHaveBeenCalled());
     const opts = engine.drawArt.mock.calls.at(-1)![2] as { car: { key: string }; skeeterLow: { key: string } };
     expect(opts.car.key).toBe('car/0/gold.golden');
     expect(opts.skeeterLow.key).toBe('skeeter/low/0/golden.cowboy.shades.detective');
   });
 
+  it('the road-trip car and the postcard drive the equipped car model, at its own size', async () => {
+    seedProfile({ owned: ['pink', 'classic', 'sig', 'stomper'], equipped: { ...look, model: 'stomper', paint: 'stock', skin: 'classic', head: 'none', eyes: 'sig', outfit: 'none' } });
+    renderApp(() => (
+      <>
+        <DriveMap label="map" />
+        <Postcard score={5} total={5} cells={[true, true, true, true, true]} timeText="30s" number={1} dateShort="1 JAN" hidden={false} entering={false} />
+      </>
+    ));
+    await waitFor(() => expect(engine.setCarFrames).toHaveBeenCalledWith(['data:car/0/stock.classic.stomper', 'data:car/1/stock.classic.stomper'], [34, 24]));
+    await waitFor(() => expect(engine.drawArt).toHaveBeenCalled());
+    expect((engine.drawArt.mock.calls.at(-1)![2] as { car: { key: string } }).car.key).toBe('car/0/stock.classic.stomper');
+  });
+
   it('the garage stage shows the equipped look until something is previewed', async () => {
     renderApp(Garage, '/garage');
-    const stage = await screen.findByRole('img', { name: /^Preview: Golden Cruiser · Golden Skeeter · Cowboy Hat · Neon Sunglasses · Detective Set/ });
+    const stage = await screen.findByRole('img', { name: /^Preview: Beach Convertible · Golden Cruiser · Golden Skeeter · Cowboy Hat · Neon Sunglasses · Detective Set/ });
     expect(stage.querySelector('.gcar')).toHaveAttribute('src', expect.stringMatching(/^data:car\/[01]\/gold\.golden$/));
     expect(stage.querySelector('.gskeeter')).toHaveAttribute('src', expect.stringMatching(/golden\.cowboy\.shades\.detective$/));
   });

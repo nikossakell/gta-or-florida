@@ -4,6 +4,7 @@ import coneUrl from '../assets/jump/cone@4x.png';
 import donutUrl from '../assets/memory/donut@4x.png';
 import type { Look } from '../progression/catalog.ts';
 import { useProfile } from '../progression/store.ts';
+import { carAnchor } from '../sprites/cars.ts';
 import { CROC_FACE_PAL, crocFaceGrid } from '../sprites/crocFace.ts';
 import type { Grid } from '../sprites/grid.ts';
 import { drawGrid, layersOf, useSprites, type Frame, type SpriteRenderer } from '../sprites/render.ts';
@@ -17,7 +18,7 @@ let crocFace: Grid | null = null;
 
 function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: Look): void {
   c.imageSmoothingEnabled = false;
-  const car = s?.carCanvas(f, look.paint, look.skin);
+  const car = s?.carCanvas(f, look.paint, look.skin, look.model);
   if (kind === 'dd') {
     const rnd = seeded(4);
     skyBands(c, 96, 30, rnd);
@@ -29,7 +30,7 @@ function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: 
     F(c, '#3D3160', 0, 32, 96, 1);
     for (let x = f ? 4 : 0; x < 96; x += 10) F(c, '#FFF1D6', x, 36, 5, 1);
     F(c, '#2F7A44', 0, 42, 96, 6);
-    if (car) c.drawImage(car, 30, 22);
+    if (car) c.drawImage(car, ...carAnchor(look.model, 30, 22));
   } else if (kind === 'jump') {
     const rnd = seeded(8);
     skyBands(c, 72, 34, rnd);

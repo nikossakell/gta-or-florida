@@ -35,14 +35,14 @@ export function Postcard({
   const end = endingOf(score);
   // The ending scene shows the player's own ride and Skeeter (equipped cosmetics).
   const sprites = useSprites();
-  const { paint, skin, head, eyes, outfit } = useProfile().equipped;
+  const { model, paint, skin, head, eyes, outfit } = useProfile().equipped;
 
   useEffect(() => {
     if (!engine || !canvas.current) return;
-    const car = sprites?.carCanvas(0, paint, skin) ?? null;
-    const skeeterLow = sprites?.skeeterCanvas('low', 0, layersOf({ paint, skin, head, eyes, outfit })) ?? null;
+    const car = sprites?.carCanvas(0, paint, skin, model) ?? null;
+    const skeeterLow = sprites?.skeeterCanvas('low', 0, layersOf({ model, paint, skin, head, eyes, outfit })) ?? null;
     engine.drawArt(canvas.current, end.key, { car, skeeterLow });
-  }, [engine, end.key, sprites, paint, skin, head, eyes, outfit]);
+  }, [engine, end.key, sprites, model, paint, skin, head, eyes, outfit]);
 
   return (
     <article className={`postcard${entering ? ' enter' : ''}`} aria-label="Results postcard" data-hidden={hidden ? '' : undefined} data-ending={end.key}>

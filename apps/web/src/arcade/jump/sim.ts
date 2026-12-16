@@ -9,6 +9,10 @@
  * From 100 m on, flocks of seagulls swoop in at head height. They fly in a diagonal stack too tall to
  * jump over, so the only way past is to duck (hold ↓): Skeeter flattens onto the road and they pass
  * overhead. Holding ↓ in the air pulls him down faster.
+ *
+ * Difficulty comes in three stages by distance (`STAGES`): at 5,000 m and again at 10,000 m the top speed
+ * rises, the spacing between obstacles tightens towards the fair minimum and flocks get more common.
+ * After 10,000 m nothing changes any more.
  */
 import { seeded } from '../sprites/scenery.ts';
 
@@ -18,6 +22,7 @@ export const GX = 28;
 export const GRAVITY = 1500;
 export const JUMP_V = -470;
 export const START_SPEED = 150;
+/** Top speed of the first stage. */
 export const MAX_SPEED = 390;
 export const ACCEL = 3.4;
 export const PX_PER_M = 10;
@@ -36,18 +41,19 @@ export const SKEETER_DUCK_TALL = 13;
 /** Extra gravity while ↓ is held in the air. */
 export const FAST_FALL = 2.5;
 
-export type GroundType = 'cone' | 'trash' | 'sign' | 'branch' | 'flamingo';
+export type GroundType = 'cone' | 'trash' | 'sign' | 'barrier' | 'flamingo';
 export type ObType = GroundType | 'gulls';
 /** Sizes match the supplied obstacle PNGs at 1× (they ship at 4×). */
 export const OB_SIZE: Record<GroundType, { w: number; h: number }> = {
   cone: { w: 12, h: 14 },
   trash: { w: 14, h: 17 },
   sign: { w: 14, h: 27 },
-  branch: { w: 26, h: 9 },
+  /** A striped road barricade (drawn for the game; replaced the hard-to-see fallen branch). */
+  barrier: { w: 24, h: 13 },
   flamingo: { w: 18, h: 19 },
 };
 /** Spawn weights, as in the prototype: cones and cans are the common ones. */
-export const OB_TABLE: readonly ObType[] = ['cone', 'cone', 'trash', 'trash', 'sign', 'branch', 'flamingo'];
+export const OB_TABLE: readonly ObType[] = ['cone', 'cone', 'trash', 'trash', 'sign', 'barrier', 'flamingo'];
 const INSET_X = 3;
 const INSET_TOP = 4;
 
@@ -63,8 +69,19 @@ export const GULL_FLOCK: readonly { dx: number; y: number }[] = [
 export const GULLS_W = 35;
 /** Seagulls start showing up once the run passes this distance (px; 100 m). */
 export const GULLS_FROM = 1000;
-/** After 100 m, one spawn in this many is a flock. */
-export const GULLS_ODDS = 5;
+
+/**
+ * Difficulty stages, by distance run (px; 10 px = 1 m). `top` caps the speed, which keeps ramping at ACCEL
+ * until it reaches it. `slack` scales the random spacing above the fair minimum gap (1 = roomy, 0 = every
+ * gap at the minimum). From `GULLS_FROM` on, one spawn in `gullOdds` is a flock. The last stage holds.
+ */
+export const STAGES = [
+  { from: 0, top: MAX_SPEED, slack: 1, gullOdds: 5 },
+  { from: 50_000, top: 440, slack: 0.6, gullOdds: 4 },
+  { from: 100_000, top: 490, slack: 0.4, gullOdds: 3 },
+] as const;
+export const TOP_SPEED = STAGES[STAGES.length - 1]!.top;
+export const stageAt = (dist: number): number => STAGES.reduce((k, st, i) => (dist >= st.from ? i : k), 0);
 
 export type Obstacle = { x: number; type: ObType };
 /** A hit box in world px: [x0, x1) across, (top, bottom) down. */
@@ -81,6 +98,8 @@ export type Sim = {
   obs: Obstacle[];
   /** Distance left until the next obstacle spawns. */
   next: number;
+  /** Current speed (px/s). */
+  speed: number;
   frame: 0 | 1;
   ft: number;
   /** ↓ is held: Skeeter ducks on the ground and falls faster in the air. */
@@ -90,6 +109,7 @@ export type Sim = {
   rnd: () => number;
 };
 
+/** Speed after `t` seconds of the first stage. */
 export const speedAt = (t: number) => Math.min(MAX_SPEED, START_SPEED + t * ACCEL);
 export const metersOf = (dist: number) => Math.floor(dist / PX_PER_M);
 
@@ -118,16 +138,18 @@ const GULLS_EXTRA = GULLS_W - MAX_OB_W;
  * Computed with a little extra speed because the run keeps accelerating between spawns.
  */
 export function minGap(speed: number): number {
-  const v = Math.min(MAX_SPEED, speed + 20);
+  const v = Math.min(TOP_SPEED, speed + 20);
   return Math.ceil(v * (AIR_TIME + REACTION) + MAX_OB_W + (SKEETER_HIT.x1 - SKEETER_HIT.x0));
 }
 
-export function nextGap(speed: number, rnd: () => number): number {
-  return Math.max(minGap(speed), speed * 0.85 + 60 + rnd() * speed);
+/** Spacing to the next spawn: the fair minimum plus a random extra, scaled down by the stage's `slack`. */
+export function nextGap(speed: number, rnd: () => number, slack = 1): number {
+  const min = minGap(speed);
+  return min + slack * Math.max(0, speed * 0.85 + 60 + rnd() * speed - min);
 }
 
 export function createSim(seed: number): Sim {
-  return { t: 0, x: 0, dist: 0, gy: 0, vy: 0, obs: [], next: FIRST_SPAWN, frame: 0, ft: 0, duck: false, crashed: false, acc: 0, rnd: seeded(seed) };
+  return { t: 0, x: 0, dist: 0, gy: 0, vy: 0, obs: [], next: FIRST_SPAWN, speed: START_SPEED, frame: 0, ft: 0, duck: false, crashed: false, acc: 0, rnd: seeded(seed) };
 }
 
 export const onGround = (s: Sim) => s.gy === 0 && s.vy === 0;
@@ -151,7 +173,9 @@ export function jump(s: Sim): boolean {
 export function step(s: Sim, dt: number = STEP): void {
   if (s.crashed) return;
   s.t += dt;
-  const speed = speedAt(s.t);
+  const stage = STAGES[stageAt(s.dist)]!;
+  s.speed = Math.min(stage.top, s.speed + ACCEL * dt);
+  const speed = s.speed;
   const dx = speed * dt;
   s.x += dx;
   s.dist += dx;
@@ -172,10 +196,10 @@ export function step(s: Sim, dt: number = STEP): void {
   if (s.obs.length && s.obs[0]!.x < -40) s.obs = s.obs.filter((o) => o.x > -40);
   s.next -= dx;
   if (s.next <= 0) {
-    const gulls = s.dist >= GULLS_FROM && s.rnd() < 1 / GULLS_ODDS;
+    const gulls = s.dist >= GULLS_FROM && s.rnd() < 1 / stage.gullOdds;
     const type: ObType = gulls ? 'gulls' : OB_TABLE[Math.floor(s.rnd() * OB_TABLE.length)]!;
     s.obs.push({ x: SPAWN_X, type });
-    s.next = nextGap(speed, s.rnd) + (gulls ? GULLS_EXTRA : 0);
+    s.next = nextGap(speed, s.rnd, stage.slack) + (gulls ? GULLS_EXTRA : 0);
   }
   if (collides(s)) s.crashed = true;
 }

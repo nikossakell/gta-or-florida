@@ -7,24 +7,26 @@
  * browser and tests provide a fake (or nothing: components then fall back to a still placeholder).
  */
 import { useSyncExternalStore } from 'react';
-import type { Look, PaintId, SkinId } from '../progression/catalog.ts';
+import type { Look, ModelId, PaintId, SkinId } from '../progression/catalog.ts';
+import { carModelGrid, carPaint } from './cars.ts';
 import type { Grid } from './grid.ts';
-import { carGrid, skeeterGrid, type SkeeterLayers, type SkeeterState } from './skeeter.ts';
-import { colorOf, PAINTS, SKINS } from './palette.ts';
+import { skeeterGrid, type SkeeterLayers, type SkeeterState } from './skeeter.ts';
+import { colorOf, SKINS } from './palette.ts';
 
 export type Frame = 0 | 1;
 
 export interface SpriteRenderer {
   skeeterCanvas(state: SkeeterState, frame: Frame, layers: SkeeterLayers): CanvasImageSource | null;
   skeeterUrl(state: SkeeterState, frame: Frame, layers: SkeeterLayers): string | null;
-  carCanvas(frame: Frame, paint: PaintId, skin: SkinId): CanvasImageSource | null;
-  carUrl(frame: Frame, paint: PaintId, skin: SkinId): string | null;
+  /** The car model (default: the convertible) in a paint job, with Skeeter's skin at the wheel. */
+  carCanvas(frame: Frame, paint: PaintId, skin: SkinId, model?: ModelId): CanvasImageSource | null;
+  carUrl(frame: Frame, paint: PaintId, skin: SkinId, model?: ModelId): string | null;
 }
 
 export const skeeterKey = (state: SkeeterState, frame: Frame, l: SkeeterLayers) => `${state}|${frame}|${l.skin}.${l.head}.${l.eyes}.${l.outfit}`;
-export const carKey = (frame: Frame, paint: PaintId, skin: SkinId) => `${frame}|${paint}.${skin}`;
+export const carKey = (frame: Frame, paint: PaintId, skin: SkinId, model: ModelId = 'convertible') => `${model}|${frame}|${paint}.${skin}`;
 
-/** Skeeter layers from a full look (the car paint doesn't affect Skeeter). */
+/** Skeeter layers from a full look (the car model and paint don't affect Skeeter). */
 export const layersOf = (look: Look): SkeeterLayers => ({ skin: look.skin, head: look.head, eyes: look.eyes, outfit: look.outfit });
 
 export function drawGrid(ctx: CanvasRenderingContext2D, g: Grid, over?: Readonly<Record<string, string>>, scale = 1, ox = 0, oy = 0): void {
@@ -74,14 +76,14 @@ export function createCanvasRenderer(doc: Document = document): SpriteRenderer {
       if (!skeeterU.has(k)) skeeterU.set(k, url(renderer.skeeterCanvas(state, frame, layers) as HTMLCanvasElement | null));
       return skeeterU.get(k)!;
     },
-    carCanvas(frame, paint, skin) {
-      const k = carKey(frame, paint, skin);
-      if (!carC.has(k)) carC.set(k, toCanvas(carGrid(frame), { ...SKINS[skin], ...PAINTS[paint] }));
+    carCanvas(frame, paint, skin, model = 'convertible') {
+      const k = carKey(frame, paint, skin, model);
+      if (!carC.has(k)) carC.set(k, toCanvas(carModelGrid(model, frame), { ...SKINS[skin], ...carPaint(model, paint) }));
       return carC.get(k)!;
     },
-    carUrl(frame, paint, skin) {
-      const k = carKey(frame, paint, skin);
-      if (!carU.has(k)) carU.set(k, url(renderer.carCanvas(frame, paint, skin) as HTMLCanvasElement | null));
+    carUrl(frame, paint, skin, model = 'convertible') {
+      const k = carKey(frame, paint, skin, model);
+      if (!carU.has(k)) carU.set(k, url(renderer.carCanvas(frame, paint, skin, model) as HTMLCanvasElement | null));
       return carU.get(k)!;
     },
   };

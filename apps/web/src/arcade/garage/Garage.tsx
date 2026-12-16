@@ -1,6 +1,6 @@
 import { utcDate } from '@gof/core';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import { getResult } from '../../lib/storage.ts';
 import { Skeeter } from '../../daily-drive/components/Skeeter.tsx';
 import { useReducedMotion } from '../../daily-drive/lib/motion.ts';
@@ -25,18 +25,29 @@ import { buyCosmetic, equipCosmetic, fmtW, removeCosmetic } from '../progression
 import { notify } from '../progression/presentation.ts';
 import { DAILY_MAX_W, JUMP_MAX_W, MEMORY_MAX_W, TEETH_MAX_W } from '../progression/rewards.ts';
 import { useProfile } from '../progression/store.ts';
+import { HOPPING_MODELS, MODEL_SIZE } from '../sprites/cars.ts';
 import { layersOf, useSprites } from '../sprites/render.ts';
 import { useSpriteFrame } from '../sprites/useFrame.ts';
 import './garage.css';
 
-type Cat = 'all' | Exclude<Slot, 'paint'>;
-const CATS: { id: Cat; label: string }[] = [
-  { id: 'all', label: 'ALL' },
-  { id: 'skin', label: 'SKIN' },
-  { id: 'head', label: 'HEADWEAR' },
-  { id: 'eyes', label: 'EYEWEAR' },
-  { id: 'outfit', label: 'OUTFIT' },
-];
+/** The widest car model, in pixels at 1×: thumbnails are centred in its footprint. */
+const MAX_CAR_W = Math.max(...Object.values(MODEL_SIZE).map((m) => m.w));
+
+type Cat = 'all' | Slot;
+const CATS: Record<GarageTab, { id: Cat; label: string }[]> = {
+  ride: [
+    { id: 'all', label: 'ALL' },
+    { id: 'model', label: 'CARS' },
+    { id: 'paint', label: 'PAINT' },
+  ],
+  skeeter: [
+    { id: 'all', label: 'ALL' },
+    { id: 'skin', label: 'SKIN' },
+    { id: 'head', label: 'HEADWEAR' },
+    { id: 'eyes', label: 'EYEWEAR' },
+    { id: 'outfit', label: 'OUTFIT' },
+  ],
+};
 const TABS: { id: GarageTab; label: string }[] = [
   { id: 'ride', label: 'YOUR RIDE' },
   { id: 'skeeter', label: 'YOUR SKEETER' },
@@ -60,15 +71,22 @@ function OkIcon() {
   );
 }
 
-/** Item thumbnail: the car in that paint, or classic Skeeter wearing just that item. Decorative. */
-function Thumb({ item, skin, big = false }: { item: CosmeticItem; skin: Look['skin']; big?: boolean }) {
+/**
+ * Item thumbnail, decorative: a car model in its factory colours, the player's car in that paint,
+ * or classic Skeeter wearing just that item.
+ */
+function Thumb({ item, look, big = false }: { item: CosmeticItem; look: Look; big?: boolean }) {
   const sprites = useSprites();
-  const car = item.slot === 'paint';
-  const src = car
-    ? sprites?.carUrl(0, item.id as Look['paint'], skin)
-    : sprites?.skeeterUrl('idle', 0, layersOf(lookWith(DEFAULT_LOOK, item)));
+  const car = item.slot === 'model' || item.slot === 'paint';
+  const l = lookWith(look, item);
+  const src = car ? sprites?.carUrl(0, l.paint, l.skin, l.model) : sprites?.skeeterUrl('idle', 0, layersOf(lookWith(DEFAULT_LOOK, item)));
   const cls = `sprite ${car ? 'tcar' : 'tskeeter'}${big ? ' big' : ''}`;
-  return src ? <img className={cls} src={src} alt="" /> : <span className={`${cls} thumb-slot`} aria-hidden="true" />;
+  // Cars differ in size: keep every one at the same pixel scale, 2× (4× when big), centred in the
+  // widest car's footprint so the item names line up.
+  const { w, h } = MODEL_SIZE[l.model];
+  const k = big ? 4 : 2;
+  const size = car ? { width: w * k, height: h * k, marginInline: ((MAX_CAR_W - w) * k) / 2 } : undefined;
+  return src ? <img className={cls} src={src} alt="" style={size} /> : <span className={`${cls} thumb-slot`} aria-hidden="true" />;
 }
 
 /** Skeeter’s Garage: preview, buy and equip cosmetics for the car and for Skeeter. */
@@ -91,6 +109,7 @@ export function Garage() {
 
   const setTab = (t: GarageTab, focus = false) => {
     setSelected(null);
+    setCat('all');
     void navigate({ search: { tab: t }, replace: true });
     if (focus) requestAnimationFrame(() => tabRefs.current[t]?.focus());
   };
@@ -141,13 +160,27 @@ export function Garage() {
     else setModal(null);
   };
 
-  const list = CATALOG.filter((i) => i.tab === tab && (tab === 'ride' || cat === 'all' || i.slot === cat));
+  const list = CATALOG.filter((i) => i.tab === tab && (cat === 'all' || i.slot === cat));
 
   return (
     <div className="wrap wide">
       <h1 className="sr">Skeeter’s Garage</h1>
       <div className="garage-grid">
-        <Stage ref={stage} tab={tab} look={preview} previewing={previewing} pop={pop} />
+        {/* The preview and the buy / equip panel stay in view while the item list scrolls. */}
+        <div className="gleft">
+          <Stage ref={stage} tab={tab} look={preview} previewing={previewing} pop={pop} />
+          <Detail
+            item={selected}
+            look={eq}
+            credits={profile.credits}
+            owned={selected ? profile.owned.includes(selected.id) : false}
+            previewing={previewing}
+            onEquip={doEquip}
+            onRemove={doRemove}
+            onBuy={tryBuy}
+            onReset={resetPreview}
+          />
+        </div>
         <div className="gpanel">
           <div className="tabs" role="tablist" aria-label="Garage sections">
             {TABS.map((t) => (
@@ -171,15 +204,13 @@ export function Garage() {
             ))}
           </div>
           <div role="tabpanel" id="gitems" aria-labelledby={`gtab-${tab}`}>
-            {tab === 'skeeter' && (
-              <div className="cats" role="group" aria-label="Skeeter categories">
-                {CATS.map((c) => (
-                  <button key={c.id} type="button" className="cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="cats" role="group" aria-label={tab === 'ride' ? 'Ride categories' : 'Skeeter categories'}>
+              {CATS[tab].map((c) => (
+                <button key={c.id} type="button" className="cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
             <ul className="items">
               {list.map((it) => {
                 const owned = profile.owned.includes(it.id);
@@ -196,7 +227,7 @@ export function Garage() {
                       aria-label={`${it.name}, ${SLOT_NAME[it.slot]}, ${state}`}
                       onClick={() => select(it)}
                     >
-                      <Thumb item={it} skin={eq.skin} />
+                      <Thumb item={it} look={eq} />
                       <span className="itext">
                         <span className="iname">{it.name}</span>
                         <span className="islot">
@@ -212,24 +243,13 @@ export function Garage() {
               })}
             </ul>
           </div>
-          <Detail
-            item={selected}
-            look={eq}
-            credits={profile.credits}
-            owned={selected ? profile.owned.includes(selected.id) : false}
-            previewing={previewing}
-            onEquip={doEquip}
-            onRemove={doRemove}
-            onBuy={tryBuy}
-            onReset={resetPreview}
-          />
         </div>
       </div>
 
       {modal?.kind === 'confirm' && (
         <Dialog title="CONFIRM PURCHASE" onClose={() => setModal(null)}>
           <div className="gdh">
-            <Thumb item={modal.item} skin={eq.skin} />
+            <Thumb item={modal.item} look={eq} />
             <div>
               <h3>{modal.item.name.toUpperCase()}</h3>
               <p className="islot">{SLOT_NAME[modal.item.slot].toUpperCase()} · COSMETIC ONLY</p>
@@ -270,7 +290,7 @@ export function Garage() {
       {modal?.kind === 'unlocked' && (
         <Dialog title={<span className="unl">UNLOCKED!</span>} onClose={() => setModal(null)} className="unlock-modal">
           <div className="unlock">
-            <Thumb item={modal.item} skin={eq.skin} big />
+            <Thumb item={modal.item} look={eq} big />
             <h3>{modal.item.name.toUpperCase()}</h3>
             <p className="mnote">It’s yours for good. Equipping is always free.</p>
             <div className="gacts">
@@ -344,14 +364,16 @@ const Stage = ({
     const id = window.setTimeout(() => setPopping(false), 300);
     return () => window.clearTimeout(id);
   }, [pop, rm]);
-  const car = sprites?.carUrl(f, look.paint, look.skin);
+  const car = sprites?.carUrl(f, look.paint, look.skin, look.model);
+  // Every model at the convertible's pixel scale: a wider car gets a wider image.
+  const scale = { '--cs': MODEL_SIZE[look.model].w / 30 } as CSSProperties;
   return (
     <div ref={ref} className="gstage" data-tab={tab} role="img" aria-label={`Preview: ${describeLook(look)}`}>
       <img className="gscene sprite" src={sceneUrl} alt="" />
       <div className="neon" aria-hidden="true">
         SKEETER’S GARAGE
       </div>
-      {car && <img className={`gcar sprite${popping ? ' pop' : ''}`} src={car} alt="" />}
+      {car && <img className={`gcar sprite${popping ? ' pop' : HOPPING_MODELS.has(look.model) ? ' car-hop' : ''}`} src={car} alt="" style={scale} />}
       <Skeeter state="idle" size="none" look={look} decorative className={`gskeeter${popping ? ' pop' : ''}`} />
       {previewing && <span className="prevtag">PREVIEW · NOT EQUIPPED</span>}
     </div>
@@ -438,13 +460,14 @@ function Detail({
   return (
     <section className="gdetail panel" aria-live="polite" aria-label={`${item.name} details`}>
       <div className="gdh">
-        <Thumb item={item} skin={look.skin} />
+        <Thumb item={item} look={look} />
         <div>
           <h3>{item.name.toUpperCase()}</h3>
           <p className="islot">{SLOT_NAME[item.slot].toUpperCase()}</p>
         </div>
       </div>
       <p className="gdesc">{item.desc}</p>
+      {item.slot === 'model' && <p className="mnote">Arrives in its factory colours. Pick any paint you own to respray it.</p>}
       <p className="gstate">
         {state}
         {previewing && <span className="ptag">PREVIEWING · NOT EQUIPPED</span>}

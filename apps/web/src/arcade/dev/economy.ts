@@ -53,6 +53,7 @@ export function devLockPaid(p: PlayerProfile): Tx<{ owned: number }> {
   const owned = [...FREE_ITEM_IDS];
   const free = new Set<string>(owned);
   const equipped: Look = { ...p.equipped };
+  if (!free.has(equipped.model)) equipped.model = DEFAULT_LOOK.model;
   if (!free.has(equipped.paint)) equipped.paint = DEFAULT_LOOK.paint;
   if (!free.has(equipped.skin)) equipped.skin = DEFAULT_LOOK.skin;
   for (const slot of REMOVABLE_SLOTS) {

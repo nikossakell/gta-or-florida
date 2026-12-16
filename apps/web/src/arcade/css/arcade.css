@@ -182,3 +182,15 @@ a.btn2.goldb{color:var(--yellow)}
 .rules li{margin-bottom:6px}
 
 body.rm .wallet,body.rm .spin{animation:none!important}
+
+/* Lowrider hydraulics (HOPPING_MODELS in sprites/cars.ts): a smooth hop with a small rebound, then a few
+   calm seconds of cruising. Percentages are of the car's own height, so it scales with the sprite.
+   Reduced motion turns it off with every other animation. */
+.car-hop{animation:car-hop 4.2s infinite}
+@keyframes car-hop{
+  0%,72%{transform:translateY(0);animation-timing-function:ease-out}
+  78%{transform:translateY(-16%);animation-timing-function:ease-in}
+  85%{transform:translateY(0);animation-timing-function:ease-out}
+  89%{transform:translateY(-5%);animation-timing-function:ease-in}
+  93%,100%{transform:translateY(0)}
+}

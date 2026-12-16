@@ -42,15 +42,32 @@ A solid sticky top bar (`ArcadeBar`, no transparency or backdrop effects) sits a
 A new player starts with:
 
 - 0 W;
-- **Vice Pink** paint, **Classic Skeeter** skin and **Signature Shades** (free, owned and equipped).
+- the **Beach Convertible**, **Vice Pink** paint, **Classic Skeeter** skin and **Signature Shades** (free, owned and equipped);
+- **Factory Colours** paint (free, owned).
 
-The catalog has 11 paid items totalling 13,350 W. It lives in `apps/web/src/arcade/progression/catalog.ts`, and the tests pin every price.
+The catalog has 18 paid items totalling 28,950 W. It lives in `apps/web/src/arcade/progression/catalog.ts`, and the tests pin every price.
 
-Slots are paint, skin, head, eyes and outfit. Head, eyes and outfit can be removed. The rules for items are:
+Slots are model (the car), paint, skin, head, eyes and outfit. Head, eyes and outfit can be removed. The rules for items are:
 
 - Buying never equips.
 - Equipping is free.
+- Equipping a car sets the paint to Factory Colours (that car's own colours); any owned paint job can respray it after.
 - Previews are component state only and are never saved.
+
+Car models (`sprites/cars.ts`, approved in the design canvas https://claude.ai/artifact/6NH7tnNVihQcJzBKUGYNq2) are generic nods to well-known kinds of car, with no names, badges or lettering:
+
+| Car | Kind | Size (1×) | Price | Animation |
+|---|---|---|---|---|
+| Beach Convertible | the original | 30×15 | free | wheels roll |
+| Downtown Cab | taxi | 30×16 | 800 W | wheels roll |
+| Desert Rattler | beat-up pickup with a roll bar | 32×17 | 1,500 W | wheels roll |
+| Big Block | muscle car | 32×15 | 1,800 W | wheels roll |
+| Bounce King | lowrider | 34×15 | 2,000 W | wheels roll; a smooth hop every 4.2 s (`car-hop`) |
+| Neon Wedge | 80s supercar | 32×13 | 2,500 W | wheels roll |
+| Pursuit Special | unbadged police-style cruiser | 30×16 | 3,000 W | light bar flashes |
+| Swamp Stomper | monster truck | 34×24 | 4,000 W | tyre treads turn |
+
+Every car is drawn where the convertible would stand: centred on its 30 px footprint with its wheels on the same ground line (`carAnchor()`; `putCar()` and `setCarFrames(urls, size)` in the Daily Drive pixel engine). Profiles saved before car models existed load with the convertible.
 
 ## Code layout (`apps/web/src/arcade/`)
 
@@ -126,7 +143,7 @@ This is acceptable because credits are cosmetic-only, there are no accounts or l
 Skeeter and the car are pixel grids rendered once per key into canvases and data URLs. The keys are:
 
 - `state|frame|skin.head.eyes.outfit` for Skeeter;
-- `frame|paint.skin` for the car.
+- `model|frame|paint.skin` for the car.
 
 The tests check every state and frame of the renderer pixel for pixel against the supplied PNGs (`test/arcade-sprites.test.ts`).
 
@@ -160,9 +177,11 @@ The car driver, the swamp eyes in the Everglades scenery and the favicon (`publi
 - `sim.ts` is a pure, seeded simulation:
   - fixed 1/120 s steps with an accumulator;
   - gravity 1500, jump velocity −470;
-  - speed `min(390, 150 + 3.4·t)`;
+  - speed ramps at 3.4 px/s² from 150 up to the current stage's top speed;
   - 10 px = 1 m;
   - logical height 160 and ground at 134.
+- Difficulty stages (`STAGES` in `sim.ts`), by distance: before 5,000 m the top speed is 390 px/s, flocks are 1 spawn in 5 and spacing is roomy. From 5,000 m: 440 px/s, 1 in 4, spacing pulled 40% closer to the fair minimum (`slack` 0.6). From 10,000 m: 490 px/s, 1 in 3, `slack` 0.4. Nothing changes after 10,000 m. A brief FASTER! flashes when a stage starts.
+- Playtest (simulated players who aim for the middle of each jump or duck window with a Gaussian timing error σ): perfect timing clears 20 km every time; at σ = 35 ms the crash rate per km is about 2.3× the old flat game's from 5,000 m and about 4× from 10,000 m; at σ ≥ 50 ms the median run ends before 600 m.
 - Obstacles always spawn at logical x = 500, so every viewport plays the same course. A narrow screen only shows less of the road ahead.
 - Spawn gaps are never below `minGap(speed)`: a full jump plus a reaction window, the widest obstacle and Skeeter's hitbox (plus the extra width of a seagull flock after one). A test bot that jumps at the latest possible moment, and ducks only while gulls are overhead, clears 5 km on 40 seeds.
 - Seagulls: from 100 m on, one spawn in five is a flock of three gulls (`sprites/gull.ts`, 15×9, two wing frames) stacked up and back in a diagonal. The lowest flies at head height; the highest flies above the top of a jump's arc, so no jump timing gets over a flock (a test tries every start frame at three speeds). Holding ↓ ducks: Skeeter's crouch (`duck` sprite state) drops his head 11 px, under the lowest gull. Holding ↓ in the air applies 2.5× gravity.

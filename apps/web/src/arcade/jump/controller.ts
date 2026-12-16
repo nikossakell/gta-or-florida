@@ -2,7 +2,7 @@
  * Owns the Croc Hop canvas and its requestAnimationFrame loop. React only tells it to start,
  * pause, resume, jump or duck and listens for metres and the crash; the simulation never lives in React state.
  */
-import branchUrl from '../assets/jump/branch@4x.png';
+import barrierUrl from '../assets/jump/barrier@4x.png';
 import coneUrl from '../assets/jump/cone@4x.png';
 import farUrl from '../assets/jump/far-skyline@1x.png';
 import flamingoUrl from '../assets/jump/flamingo@4x.png';
@@ -15,7 +15,7 @@ import type { Frame, SpriteRenderer } from '../sprites/render.ts';
 import { drawAt1x, F, loadImage, skyBands, sun, seeded, type Ctx } from '../sprites/scenery.ts';
 import { advance, createSim, ducking, GROUND, GULL_FLOCK, SKEETER_FEET, GX, H, jump, metersOf, OB_SIZE, setDuck, type GroundType, type Sim } from './sim.ts';
 
-const OB_URL: Record<GroundType, string> = { cone: coneUrl, trash: trashUrl, sign: signUrl, branch: branchUrl, flamingo: flamingoUrl };
+const OB_URL: Record<GroundType, string> = { cone: coneUrl, trash: trashUrl, sign: signUrl, barrier: barrierUrl, flamingo: flamingoUrl };
 export const JUMP_IMAGES = [farUrl, midUrl, ...Object.values(OB_URL)];
 
 export type Mood = 'idle' | 'dead' | 'perfect';

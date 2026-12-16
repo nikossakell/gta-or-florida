@@ -11,6 +11,7 @@ import { newRunId } from '../progression/runId.ts';
 import { getProfile, useProfile } from '../progression/store.ts';
 import { getSprites, layersOf } from '../sprites/render.ts';
 import { JumpController } from './controller.ts';
+import { PX_PER_M, stageAt } from './sim.ts';
 import './jump.css';
 
 export type JumpPhase = 'ready' | 'running' | 'paused' | 'crash' | 'results';
@@ -30,6 +31,8 @@ export function CrocHop() {
   const [phase, setPhase] = useState<JumpPhase>('ready');
   const phaseRef = useRef<JumpPhase>('ready');
   const [result, setResult] = useState<Result | null>(null);
+  /** The difficulty stage reached this run; a change flashes FASTER! */
+  const [runStage, setRunStage] = useState(0);
   const goBtn = useRef<HTMLButtonElement>(null);
   const resumeBtn = useRef<HTMLButtonElement>(null);
   const againBtn = useRef<HTMLButtonElement>(null);
@@ -51,6 +54,7 @@ export function CrocHop() {
       reducedMotion: prefersReducedMotion,
       onMeters: (m) => {
         if (distRef.current) distRef.current.textContent = `${pad4(m)} M`;
+        setRunStage(stageAt(m * PX_PER_M));
       },
       onAutoPause: () => go('paused'),
       onCrash: (meters) => {
@@ -252,6 +256,13 @@ export function CrocHop() {
           </div>
         )}
 
+        {phase === 'running' && runStage > 0 && (
+          <div key={runStage} className="jstage-up" aria-hidden="true">
+            <span>FASTER!</span>
+            <small>{runStage === 1 ? '5,000 M' : '10,000 M · TOP SPEED'}</small>
+          </div>
+        )}
+
         {phase === 'crash' && (
           <div className="wasted" aria-hidden="true">
             <span>WASTED</span>
@@ -294,7 +305,7 @@ export function CrocHop() {
         )}
       </div>
       <p className="sr" aria-live="polite">
-        {phase === 'paused' ? 'Paused.' : phase === 'crash' && result ? `Wasted. ${result.meters} metres.` : ''}
+        {phase === 'running' && runStage > 0 ? `Faster: ${runStage === 1 ? '5,000' : '10,000'} metres.` : phase === 'paused' ? 'Paused.' : phase === 'crash' && result ? `Wasted. ${result.meters} metres.` : ''}
       </p>
       <p className="help lab">Space · ↑ · click or tap to jump. Hold ↓ (or the DUCK button) to duck under seagulls. P to pause. Cosmetics are visual only.</p>
     </div>

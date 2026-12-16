@@ -11,8 +11,8 @@ export declare class DriveMap {
   jump(k: number): void;
   reset(): void;
   setTurbo(on: boolean): void;
-  /** Swap the two wheel frames (equipped paint and driver skin). */
-  setCarFrames(urls: readonly [string, string]): void;
+  /** Swap the car's two frames (equipped model, paint and driver skin); size is the model's [w, h] at 1× (default 30×15). */
+  setCarFrames(urls: readonly [string, string], size?: readonly [number, number]): void;
   layout(): void;
   destroy(): void;
 }
@@ -23,7 +23,7 @@ export declare const SPR: Record<MascotState, [string, string]>;
 /** Convertible data-URL PNGs, 30×15: two wheel frames. */
 export declare const CARU: [string, string];
 export declare const ZONES: readonly { n: string; s: string }[];
-/** Draw a postcard scene; opts.car / opts.skeeterLow replace the default convertible and Skeeter (equipped cosmetics). */
+/** Draw a postcard scene; opts.car / opts.skeeterLow replace the default convertible and Skeeter (equipped cosmetics). A car of another size stands where the convertible would. */
 export declare function drawArt(canvas: HTMLCanvasElement, key: EndingKey, opts?: { car?: CanvasImageSource | null; skeeterLow?: CanvasImageSource | null }): void;
 export declare function endingFor(score: number): EndingKey;
 export declare function setReducedMotion(fn: () => boolean): void;
