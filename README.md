@@ -2,7 +2,7 @@
 
 A fast, mobile-first daily trivia game: read an absurd headline and decide whether it is a **real, verified incident from Florida** or a **documented event inside a GTA game** (in-game newspapers, missions, random events). Five headlines, 60 seconds, spoiler-free sharing.
 
-The home screen is the Daily Drive. Below it, and in the sidebar menu, are two mini-games (**Croc Hop**, **Wasted Memory Files**) that earn **W Credits**, a pretend, cosmetic-only currency spent in **Skeeter’s Garage** on paint and outfits for the car and Skeeter. No real money, no accounts; everything is stored in the browser. See [docs/arcade.md](docs/arcade.md).
+The home screen is the Daily Drive. Below it, and in the sidebar menu, are three mini-games (**Croc Hop**, **Wasted Memory Files**, **Croc Teeth**) that earn **W Credits**, a pretend, cosmetic-only currency spent in **Skeeter’s Garage**, the store (store icon next to the home icon in the top bar) on paint and outfits for the car and Skeeter. No real money, no accounts; everything is stored in the browser. See [docs/arcade.md](docs/arcade.md).
 
 > Unofficial, fan-made trivia game. Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc. and are used only descriptively. Not affiliated with, endorsed by or sponsored by Rockstar Games or Take-Two Interactive. No artwork, logos, fonts or other assets from the GTA games are used; the mascot (a croc in sunglasses) is original pixel art.
 >
@@ -87,7 +87,7 @@ apps/ingest/          Shared ingestion logic (runtime-neutral) + local CLIs: ada
                       verify (SSRF-safe link check), classify (Workers AI REST), import (Worker client), run, admin CLI, legacy
 apps/review/          Local editorial review dashboard (127.0.0.1): Worker in-process + local D1, approve/investigate/reject
 apps/web/             React 19 + Vite + TanStack Query + TanStack Router, "Daily Drive" UI (pixel art, own CSS) (Cloudflare Pages)
-  src/arcade/           Landing extras, sidebar, W Credits (local ledger), Croc Hop, Memory Files, Skeeter’s Garage, shared sprites — docs/arcade.md
+  src/arcade/           Landing extras, sidebar, W Credits (local ledger), Croc Hop, Memory Files, Croc Teeth, Skeeter’s Garage, shared sprites — docs/arcade.md
 scripts/              static demo (validate/build-pages/schedule), check-config, seed-local, smoke
 data/                 sources.json (discovery config), questions.approved.json (dev fixtures), daily-schedule.json (static demo)
 ```
@@ -129,7 +129,7 @@ The game is **casual, not cheat-proof**: without accounts, anyone can call the a
   ```
 
 - **localStorage only** (`gof:v1:*`): completed results, the in-progress round (reload = resume, not restart), streak. It is a casual anti-repeat measure, **not tamper-proof** — the About page says so too and has a "Clear my local data" button.
-- **Arcade & W Credits** ([docs/arcade.md](docs/arcade.md)): Daily Drive pays 20 W + 10 W per correct answer + 20 W for 5/5 (max 90 W), once for the first finish of today’s round; Croc Hop pays 1 W per 100 m (max 25 W a run); Memory Files pays 10 / 7 / 5 W by moves. Credits only buy cosmetics, saved in localStorage (`gof:v1:arcade`).
+- **Arcade & W Credits** ([docs/arcade.md](docs/arcade.md)): Daily Drive pays 20 W + 10 W per correct answer + 20 W for 5/5 (max 90 W), once for the first finish of today’s round; Croc Hop pays 1 W per 100 m (max 25 W a run); Memory Files pays by moves and level (Easy 10 / 7 / 5 W, Medium 25 / 18 / 12 W, Hard 40 / 30 / 20 W); Croc Teeth pays 1 W per safe tooth (max 15 W a run) and 10 W for beating the CPU. Credits only buy cosmetics, saved in localStorage (`gof:v1:arcade`).
 - Archive: the last 7 days, with All/Played/Not played filters. Archive plays do not change the streak; replays are not saved.
 - Fallbacks: loading skeletons, "No headlines today" (`DAILY_NOT_READY`, never a silent recycle or invented content), "Round withdrawn" (`ROUND_WITHDRAWN`, the same message for everyone), a "Stuck in traffic" error with an error code and retry, offline detection.
 - Accessibility: real `<button>`/`<a>` elements, ≥ 44px targets, visible focus, focus management on every new headline/reveal, `aria-live` for timer thresholds and results, keyboard shortcuts (G / F / Enter), `prefers-reduced-motion`, AA contrast, skip link, max width ~760px during gameplay.

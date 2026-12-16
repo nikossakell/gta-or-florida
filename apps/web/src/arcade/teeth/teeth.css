@@ -1,0 +1,52 @@
+/* Croc Teeth (lazy chunk). The board is a 112 × 106 pixel canvas shown at a whole-number scale; the teeth are transparent buttons over it. */
+.arcade.limeb{--c:var(--lime);--cd:var(--limeD)}
+.gname.lime{color:var(--lime)}
+.pill.s0{color:var(--pink);border-color:var(--pinkD)}.pill.s1{color:var(--teal);border-color:var(--tealD)}.pill.cpu{color:var(--yellow);border-color:var(--yellowD)}
+
+/* lobby */
+.tlobby{display:grid;gap:18px;padding:18px;background:var(--plum);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line)}
+@media(min-width:720px){.tlobby{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:24px}}
+.tl-art{display:grid;place-items:center;padding:12px;background:var(--night);box-shadow:inset 0 0 0 3px var(--line)}
+.tl-art canvas{display:block;width:224px;height:212px;image-rendering:pixelated}
+.tl-body h2{font-family:var(--px);font-weight:400;font-size:clamp(13px,3.6vw,17px);line-height:1.4;margin:0 0 10px;color:var(--cream)}
+.tl-body p{margin:0 0 12px}
+.tmodes{border:0;padding:0;margin:0 0 12px;display:grid;gap:8px;min-width:0}
+.tmodes legend{font-family:var(--px);font-size:11px;color:var(--muted);padding:0;margin-bottom:8px}
+.tmode{position:relative;display:grid;gap:4px;padding:10px 12px 10px 18px;background:var(--plum2);box-shadow:inset 0 0 0 3px var(--line),inset 6px 0 0 var(--line);cursor:pointer}
+.tmode input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.tmode b{font-family:var(--px);font-weight:400;font-size:12px;line-height:1.4;color:var(--cream)}
+.tmode span{font-size:14px;color:var(--muted)}
+.tmode:hover{box-shadow:inset 0 0 0 3px var(--limeD),inset 6px 0 0 var(--limeD)}
+.tmode.on{background:#243318;box-shadow:inset 0 0 0 3px var(--lime),inset 10px 0 0 var(--lime)}
+.tmode.on b{color:var(--lime)}
+.tmode:has(input:focus-visible){outline:3px dashed var(--yellow);outline-offset:2px}
+.tl-reward{display:flex;align-items:center;gap:8px;font-family:var(--lab);font-size:14px;color:var(--yellow)}
+.tl-reward .coin-ic{width:20px;height:20px}
+.tl-best{font-size:14px;color:var(--muted)}
+
+/* play */
+.tplay{display:grid;justify-items:center;gap:10px}
+.tturn{margin:0;width:min(100%,448px);padding:10px 14px;text-align:center;font-family:var(--px);font-size:clamp(11px,3vw,14px);line-height:1.4;color:var(--tc,var(--cream));background:var(--plum);box-shadow:inset 0 0 0 3px var(--tc,var(--line))}
+.tturn small{display:block;margin-top:6px;font-family:var(--lab);font-size:12px;color:var(--cream)}
+.tturn.solo{--tc:var(--lime)}.tturn.s0{--tc:var(--pink)}.tturn.s1{--tc:var(--teal)}.tturn.cpu{--tc:var(--yellow)}.tturn.bite{--tc:var(--wasted)}
+.tboardwrap{width:100%;display:grid;justify-items:center}
+.tstage{position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tstage:focus{outline:none}
+.tstage.shake{animation:dd-shake .4s}
+.tart{display:block;width:100%;height:100%;image-rendering:pixelated}
+.ttooth{position:absolute;margin:0;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ttooth[aria-disabled=true]{cursor:default}
+.ttooth:focus-visible{outline:3px dashed var(--yellow);outline-offset:1px}
+.tburst{position:absolute;left:0;right:0;top:9%;width:max-content;margin-inline:auto;display:grid;place-items:center;pointer-events:none;animation:ar-pop2 .3s steps(3)}
+.tburst canvas{display:block;image-rendering:pixelated}
+.tburst span{position:absolute;font-family:var(--px);font-size:clamp(14px,4.4vw,22px);color:var(--wasted);text-shadow:2px 2px 0 var(--night),-2px -2px 0 var(--night),2px -2px 0 var(--night),-2px 2px 0 var(--night)}
+.tflash{position:absolute;left:0;right:0;top:38%;width:max-content;margin-inline:auto;padding:8px 12px;font-family:var(--px);font-size:clamp(11px,3vw,14px);color:var(--night);background:var(--lime);box-shadow:0 0 0 3px var(--night);white-space:nowrap;pointer-events:none;animation:ar-pop2 .3s steps(3)}
+.tleft{margin:0;font-size:12px;color:var(--muted)}
+
+/* round and results card */
+.tcard{display:grid;gap:12px;justify-items:center;text-align:center;width:min(100%,448px);padding:18px;background:var(--plum);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--line)}
+.tcard .jreward{width:100%}
+.thand{display:block;width:45px;height:57px;image-rendering:pixelated}
+.tbig{margin:0;font-family:var(--px);font-size:clamp(13px,3.8vw,17px);line-height:1.4;color:var(--yellow)}
+.tnote{margin:0;font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.tburst,.tflash{animation:none}}

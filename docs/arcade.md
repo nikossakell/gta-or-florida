@@ -1,8 +1,8 @@
 # Arcade expansion: W Credits, mini-games and Skeeter’s Garage
 
-The **Daily Drive** stays the main event: the home screen is its original landing page. Below today’s drive, a “More to play” row offers three compact links, side by side, to **Croc Hop**, **Wasted Memory Files** and **Skeeter’s Garage**. They have the coloured outline but no PLAY / ENTER buttons, so the Daily Drive keeps the only call to action. Players earn **W Credits** in every game and spend them on cosmetics for the convertible and for Skeeter.
+The **Daily Drive** stays the main event: the home screen is its original landing page. Below today’s drive, a “More to play” row offers three compact links, side by side, to the mini-games **Croc Hop**, **Wasted Memory Files** and **Croc Teeth**. **Skeeter’s Garage** is the store, not a game, so it isn’t in that row: it has a store icon in the top bar and its own STORE section in the sidebar. They have the coloured outline but no PLAY / ENTER buttons, so the Daily Drive keeps the only call to action. Players earn **W Credits** in every game and spend them on cosmetics for the convertible and for Skeeter.
 
-Every game opens on a lobby, never straight into play: the Daily Drive on its landing (START DRIVE), Croc Hop on “Ready to run?” (START RUN), Memory Files on its case-file intro (OPEN THE FILES). Links into the Daily Drive from the arcade (the sidebar, the garage’s “not enough credits” dialog) go to `/`, not `/play`.
+Every game opens on a lobby, never straight into play: the Daily Drive on its landing (START DRIVE), Croc Hop on “Ready to run?” (START RUN), Memory Files on its case-file intro (OPEN THE FILES), Croc Teeth on its mode picker (START). Links into the Daily Drive from the arcade (the sidebar, the garage’s “not enough credits” dialog) go to `/`, not `/play`.
 
 Everything in this document runs in the browser. There are:
 
@@ -18,13 +18,15 @@ Everything in this document runs in the browser. There are:
 | `/play`, `/play/$date?replay`, `/results/$date`, `/archive`, `/about` | unchanged Daily Drive routes and deep links | main |
 | `/croc-hop` | Croc Hop | lazy chunk |
 | `/memory-files` | Wasted Memory Files | lazy chunk |
+| `/croc-teeth` | Croc Teeth | lazy chunk |
 | `/garage?tab=ride\|skeeter` | Skeeter’s Garage | lazy chunk |
 
 A solid sticky top bar (`ArcadeBar`, no transparency or backdrop effects) sits above every route. It holds:
 
-- a menu button that opens the sidebar (`SidebarMenu`): Daily Drive, Croc Hop, Wasted Memory Files, Skeeter’s Garage, then Past rounds, Player stats, About and Privacy policy (`/about#privacy`). It is a solid modal drawer (no dimmed or blurred backdrop): focus moves in and stays in, Escape or a click outside closes it, it closes on any navigation, and focus returns to the menu button;
+- a menu button that opens the sidebar (`SidebarMenu`): Daily Drive, Croc Hop, Wasted Memory Files and Croc Teeth under PLAY, Skeeter’s Garage under STORE, then Past rounds, Player stats, About and Privacy policy (`/about#privacy`). It is a solid modal drawer (no dimmed or blurred backdrop): focus moves in and stays in, Escape or a click outside closes it, it closes on any navigation, and focus returns to the menu button;
 - a home icon link (house) to `/`; there is no logo in the bar;
-- the wallet, which links to the garage.
+- a store icon (a pink shopfront) next to the home icon, linking to Skeeter’s Garage;
+- the W Credits balance on the right, display only (not a link).
 
 ## Economy
 
@@ -32,7 +34,10 @@ A solid sticky top bar (`ArcadeBar`, no transparency or backdrop effects) sits a
 | --- | --- | --- |
 | Daily Drive | 20 W for finishing, 10 W per correct answer, 20 W bonus for 5/5 (score 0…5 → 20, 30, 40, 50, 60, 90 W) | Once per UTC date, for the **first saved completion of today's canonical round** (`mode: 'daily'`), timeouts included. Archive rounds, practice replays and repeat visits pay 0. There are no retroactive credits for rounds finished before the update. |
 | Croc Hop | `min(25, floor(meters / 100))` | Every finished run (Skeeter crashed). Leaving or abandoning a run pays nothing. |
-| Memory Files | ≤ 8 moves → 10 W, 9–12 → 7 W, 13+ → 5 W | Every completed case. |
+| Memory Files | Easy (4×3): ≤ 8 moves → 10 W, 9–12 → 7 W, 13+ → 5 W. Medium (5×5): ≤ 18 → 25 W, 19–26 → 18 W, 27+ → 12 W. Hard (6×6): ≤ 27 → 40 W, 28–38 → 30 W, 39+ → 20 W | Every completed case. Each level keeps its own best (`memory.best` for Easy, `bestMedium`, `bestHard`). |
+| Croc Teeth: Avoid the Bite | `min(15, safe teeth)` | Every finished run (the player got bitten). Quitting or leaving pays nothing. |
+| Croc Teeth: Player vs CPU | 10 W for a win, 0 W for a loss | Every finished best-of-three match. |
+| Croc Teeth: Player v Player | nothing | One person could play both sides, so local matches never pay. |
 
 A new player starts with:
 
@@ -53,7 +58,7 @@ Slots are paint, skin, head, eyes and outfit. Head, eyes and outfit can be remov
 progression/  catalog.ts   items, slots, prices, default look
               rewards.ts   pure reward formulas
               profile.ts   versioned PlayerProfile, defaults, migrate(), field-by-field parseProfile()
-              ledger.ts    pure transactions: claimDailyDrive, claimJumpRun, claimMemoryCase, purchase, equip, unequip
+              ledger.ts    pure transactions: claimDailyDrive, claimJumpRun, claimMemoryCase, claimTeethRun, claimTeethMatch, purchase, equip, unequip
               store.ts     the only code that touches storage: commit(tx), useProfile(), cross-tab sync
               actions.ts   app-level actions (commit, then toast/announce/hold presentation hints)
               presentation.ts  animation-only state (wallet hold, fresh daily claim, notes, live region)
@@ -61,11 +66,13 @@ progression/  catalog.ts   items, slots, prices, default look
 sprites/      skeeter.ts / palette.ts / grid.ts  pixel grids (Skeeter the crocodile; redesigned from the prototype gator)
               render.ts    SpriteRenderer (canvas → data URLs), cached by key, provideSprites/useSprites
               scenery.ts   shared pixel-scene helpers, image loading
+              crocFace.ts  the small open-mouthed Skeeter on the Croc Teeth menu link
 components/   ArcadeBar (wallet), Sidebar (menu drawer), StatsDialog, Dialog (accessible modal), useFocusTrap, Coin, coinFx (decorative coin flights)
 menu/         ArcadeLinks (the “More to play” row on the landing), MenuArt (canvas thumbnails)
 results/      EarnPanel (Daily Drive W Credits on the results screen)
 garage/       Garage + garage.css
 memory/       logic.ts (pure game state) + MemoryFiles + memory.css
+teeth/        art.ts (pure pixel scenes) + logic.ts (pure game state) + CrocTeeth + teeth.css
 jump/         sim.ts (pure fixed-step simulation) + controller.ts (canvas + rAF) + CrocHop + jump.css
 assets/       PNGs from the approved design package (coin, jump layers and obstacles, memory icons, garage backdrop)
 ```
@@ -132,6 +139,7 @@ The tests check every state and frame of the renderer pixel for pixel against th
 | Results postcard | Car and Skeeter, drawn dynamically through `drawArt(…, { car, skeeterLow })` |
 | Croc Hop | Runner |
 | Memory Files | Skeeter and car evidence cards, and Detective Skeeter (always with fedora and detective outfit) |
+| Croc Teeth | Nothing: the big face-on Skeeter is always the classic olive |
 | Garage | Stage |
 
 Supported Skeeter states are idle, correct, wrong, streak, nervous, perfect, low, run, jump, fall and dead.
@@ -156,25 +164,41 @@ The car driver, the swamp eyes in the Everglades scenery and the favicon (`publi
   - 10 px = 1 m;
   - logical height 160 and ground at 134.
 - Obstacles always spawn at logical x = 500, so every viewport plays the same course. A narrow screen only shows less of the road ahead.
-- Spawn gaps are never below `minGap(speed)`: a full jump plus a reaction window, the widest obstacle and Skeeter's hitbox. A test bot that jumps at the latest possible moment clears 5 km on 40 seeds.
+- Spawn gaps are never below `minGap(speed)`: a full jump plus a reaction window, the widest obstacle and Skeeter's hitbox (plus the extra width of a seagull flock after one). A test bot that jumps at the latest possible moment, and ducks only while gulls are overhead, clears 5 km on 40 seeds.
+- Seagulls: from 100 m on, one spawn in five is a flock of three gulls (`sprites/gull.ts`, 15×9, two wing frames) stacked up and back in a diagonal. The lowest flies at head height; the highest flies above the top of a jump's arc, so no jump timing gets over a flock (a test tries every start frame at three speeds). Holding ↓ ducks: Skeeter's crouch (`duck` sprite state) drops his head 11 px, under the lowest gull. Holding ↓ in the air applies 2.5× gravity.
+- Every frame starts with `clearRect`. The scenery layers leave see-through gaps just above the road, and without the clear, obstacles left trails there.
 - `JumpController` owns the canvas and the `requestAnimationFrame` loop:
   - frame time is clamped to 0.1 s;
   - the game pauses when the tab is hidden and does not catch up on resume;
   - everything is destroyed on unmount.
 - React only shows overlays: ready, paused, WASTED, results.
 - The run is claimed once, at the crash, before the WASTED overlay. An unfinished run is dropped.
-- Controls: Space, ↑ or W, click or tap to jump; P or Escape to pause.
+- Controls: Space, ↑ or W, click or tap to jump; hold ↓ or S to duck (touch screens get a hold-to-duck DUCK button); P or Escape to pause.
 
 ## Memory Files
 
+- Three levels, picked on the case-file intro: Easy 4×3 (6 pairs), Medium 5×5 (12 pairs around a fixed case-file tile in the centre, because 25 is odd) and Hard 6×6 (18 pairs, every exhibit in the pool). On Medium and Hard the cards show only the icon.
 - `logic.ts` is pure:
-  - 6 random exhibits from a pool of 12, each twice, shuffled;
+  - the level's number of random exhibits from a pool of 18, each twice, shuffled;
   - one move per pair;
   - a mismatch locks input until it is flipped back;
   - matched cards stay up.
 - The screen keeps the live case in a ref (the source of truth for clicks). Timers are keyed by `caseId` and cancelled on a new case and on unmount.
 - The reward is claimed in the click that completes the case, before the CASE CLOSED reveal.
-- The board has 4 columns on desktop and 3 columns at ≤ 600 px.
+- Easy has 4 columns on desktop and 3 at ≤ 600 px; Medium always has 5 and Hard 6.
+- The 18 exhibits: the original 12 from the design package plus a seashell, surfboard, sunscreen, bag of cash, ice cream and crab drawn in the same 16×16 style (`assets/memory/*@4x.png`).
+
+## Croc Teeth
+
+Skeeter opens wide; one of his twelve lower teeth is sore. Press a tooth and either it’s safe or he bites.
+
+- `art.ts` draws the approved face-on design (design board: https://claude.ai/artifact/6uLmQ2DRVN25DZnwwytNsd) as 112 × 106 palette grids: the open mouth with each tooth idle, aimed, pressed or sore; a hand pointing at a tooth (pink for you / Player 1, teal for Player 2, a robot for the CPU); three closing frames; and the chomp. The screen paints them into one canvas at the largest whole-number scale (2×–4×) that fits, so pixels stay crisp.
+- The teeth are transparent `<button>`s laid over the canvas, bigger than the sprites (`toothBox`), labelled “Tooth 1” to “Tooth 12” (two up each side, one in each corner, six along the front), and reachable by keyboard. The targets are fixed, mirrored boxes that never overlap. Hover or focus shows the hand over a tooth.
+- `logic.ts` is pure. The sore tooth is picked at random for every mouth.
+  - **Avoid the Bite** (solo): each safe tooth adds 1 to the streak. Clearing all eleven safe teeth opens a fresh mouth with a new sore tooth; the streak keeps counting. One bite ends the run.
+  - **Player vs CPU** and **Player v Player**: the two sides press one tooth each, in turn. Whoever presses the sore tooth loses the round. Best of three; the side that was bitten goes first in the next round. The CPU doesn’t know the sore tooth: it hovers over a random tooth that’s left, then presses it.
+- The reward is claimed in the press that bites, before the chomp animation (closing frames, CHOMP!, then the mouth reopens on the sore tooth and the card appears). Timers are keyed by the game id and cancelled on a new game, on quitting and on unmount.
+- Stats in the profile: `teeth.best` (best streak), `teeth.runs`, `teeth.cpuMatches` and `teeth.cpuWins`. The dev panel can pay test runs and CPU matches through the real ledger.
 
 ## Tests
 
@@ -184,6 +208,7 @@ The car driver, the swamp eyes in the Everglades scenery and the favicon (`publi
 | `test/arcade-sprites.test.ts` | Every sprite frame against the supplied PNGs |
 | `test/arcade-jump.test.ts` | Simulation constants, fair spacing (bot), determinism, frame-rate independence, clamped frames |
 | `test/arcade-ui.test.tsx` | Landing extras, sidebar (links, focus, Escape, closes on navigation), stats, mini-game lobbies, results earn panel states, garage (preview, confirm, insufficient, equip and remove, tabs), Memory Files (logic and screen), Croc Hop screen (pause, hidden tab, crash pays once, leaving pays nothing), cosmetics on every screen |
+| `test/arcade-teeth.test.tsx` | Croc Teeth rules (fresh mouth, best of three, loser first, CPU picks), rewards and ledger, profile parsing, art sizes and tap targets, and the screen in all three modes (pays once, PvP pays nothing, quitting pays nothing) |
 | `test/daily-drive.test.tsx` | Existing quiz tests, plus W Credits through real rounds (paid once, timeout, replay and archive pay 0) |
 
 Run them:

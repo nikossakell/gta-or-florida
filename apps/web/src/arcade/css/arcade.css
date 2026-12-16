@@ -1,11 +1,13 @@
 /*
  * Arcade expansion styles: shell (top bar, wallet, sidebar), landing extras, rewards, dialogs.
- * Game screens (Croc Hop, Memory Files, Skeeter's Garage) keep their styles in their own lazy-loaded files.
+ * Game screens (Croc Hop, Memory Files, Croc Teeth, Skeeter's Garage) keep their styles in their own lazy-loaded files.
  * Base tokens (--night, --plum, --pink, --teal, --orange, --yellow, --cream, --muted, fonts, --notch) live in
  * daily-drive.css; the arcade adds the few extra tokens below instead of repeating hex values.
  */
 :root {
   --plum3: #2a1748;
+  --lime: #a6e35a;
+  --limeD: #4e8a2a;
   --ink: #0a0718;
   --coin: #e6b830;
   --wallet-bg: #2a1a10;
@@ -39,9 +41,17 @@
 
 /* ---------- shell: sticky top bar with the wallet ---------- */
 .gbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:8px 16px;background:#140f2b;border-bottom:3px solid var(--line);min-height:62px}
-.gbar .iconbtn{color:var(--cream)}
+.gbar .iconbtn{color:var(--cream);transition:background-color .15s ease}
+.gbar .iconbtn:not(.store-btn):hover,.gbar .iconbtn:not(.store-btn):focus-visible{background:#3b2a6b}
+.gbar .store-btn{position:relative;color:var(--pink);border-color:var(--pinkD)}
+/* Hover / focus, and always while in the garage: a pink-outlined tag with Skeeter slides out from the button's right edge. */
+.store-peek{position:absolute;left:calc(100% + 6px);width:max-content;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;background:#140f2b;border:3px solid var(--pink);color:var(--pink);font-family:var(--px);font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-10px);clip-path:inset(0 100% 0 0);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1),clip-path .3s cubic-bezier(.2,.8,.2,1)}
+.store-peek-sk{width:32px;height:32px;image-rendering:pixelated}
+.gbar .store-btn:hover .store-peek,.gbar .store-btn:focus-visible .store-peek,.gbar .store-btn.active .store-peek{opacity:1;transform:none;clip-path:inset(0)}
+body.rm .store-peek{transition:none}
+@media(hover:none){.store-peek{display:none}}
+.gbar .store-btn:hover,.gbar .store-btn:focus-visible,.gbar .store-btn.active{color:var(--night);background:var(--pink);border-color:var(--pink)}
 .wallet{position:relative;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;background:var(--wallet-bg);border:3px solid var(--yellowD);color:var(--yellow);font-family:var(--px);font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);text-decoration:none;white-space:nowrap}
-.wallet:hover{border-color:var(--yellow)}
 .wallet .coin-ic{width:24px;height:24px}
 .w-unit{font-size:10px;color:var(--coin)}
 .wallet.bump{animation:ar-bump .22s steps(2)}
@@ -68,7 +78,7 @@ a.entry{color:var(--cream)}
 a.entry:hover,a.entry:focus-visible{transform:translateX(4px);background:var(--plum2);box-shadow:inset 0 0 0 3px var(--ec),inset 12px 0 0 var(--ec)}
 a.entry:focus-visible{outline:3px dashed var(--yellow);outline-offset:3px}
 a.entry:active{transform:translate(4px,3px);background:#271a4c}
-.entry.jump{--ec:var(--teal)}.entry.mem{--ec:var(--yellow);--ecd:var(--yellowD)}.entry.gar{--ec:var(--orange);--ecd:var(--orangeD)}
+.entry.jump{--ec:var(--teal)}.entry.mem{--ec:var(--yellow);--ecd:var(--yellowD)}.entry.teeth{--ec:var(--lime);--ecd:var(--limeD)}
 .e-art{position:relative;flex:none;box-shadow:0 0 0 3px var(--night);background:var(--night);line-height:0}
 .e-art canvas{display:block;width:96px;height:64px;image-rendering:pixelated}
 .e-body{flex:1;min-width:0;display:grid;gap:6px}
@@ -102,7 +112,7 @@ a.entry:active{transform:translate(4px,3px);background:#271a4c}
 .side-link:hover,.side-link:focus-visible{box-shadow:inset 0 0 0 2px var(--ec),inset 10px 0 0 var(--ec);color:var(--cream)}
 .side-link:focus-visible{outline:3px dashed var(--yellow);outline-offset:2px}
 .side-link.active{color:var(--yellow)}
-.side-link.dd{--ec:var(--pink)}.side-link.jump{--ec:var(--teal)}.side-link.mem{--ec:var(--yellow)}.side-link.gar{--ec:var(--orange)}
+.side-link.dd{--ec:var(--pink)}.side-link.jump{--ec:var(--teal)}.side-link.mem{--ec:var(--yellow)}.side-link.store{--ec:var(--pink)}.side-link.teeth{--ec:var(--lime)}
 .side-more .side-link{--ec:var(--line);font-size:14px}
 .side-more .side-link:hover,.side-more .side-link:focus-visible{--ec:var(--cream)}
 .side-foot{margin-top:auto;padding-top:16px;font-size:12px;line-height:1.4;color:var(--muted)}

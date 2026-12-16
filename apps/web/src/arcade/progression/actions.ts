@@ -4,8 +4,9 @@
  */
 import type { StoredResult } from '../../lib/storage.ts';
 import type { CosmeticId, RemovableSlot } from './catalog.ts';
-import { claimDailyDrive, claimJumpRun, claimMemoryCase, equip, purchase, unequip, type DailyOutcome, type EquipOutcome, type PurchaseOutcome, type RunOutcome } from './ledger.ts';
+import { claimDailyDrive, claimJumpRun, claimMemoryCase, claimTeethMatch, claimTeethRun, equip, purchase, unequip, type DailyOutcome, type EquipOutcome, type PurchaseOutcome, type RunOutcome } from './ledger.ts';
 import { announce, holdWallet, markDailyFresh, notify } from './presentation.ts';
+import type { MemoryLevel } from './rewards.ts';
 import { commit } from './store.ts';
 
 export const fmtW = (n: number) => n.toLocaleString('en-US');
@@ -35,11 +36,29 @@ export function finishJumpRun(runId: string, meters: number): RunOutcome {
   return outcome;
 }
 
-export function finishMemoryCase(runId: string, moves: number): RunOutcome {
-  const outcome = commit((p) => claimMemoryCase(p, { runId, moves }));
+export function finishMemoryCase(runId: string, moves: number, level: MemoryLevel = 'easy'): RunOutcome {
+  const outcome = commit((p) => claimMemoryCase(p, { runId, moves, level }));
   if (outcome.status === 'granted' && outcome.amount > 0) {
     notify(`+${fmtW(outcome.amount)} W`, 'earn');
     announce(`Case closed in ${moves} moves. You earned ${outcome.amount} W Credits.`);
+  }
+  return outcome;
+}
+
+export function finishTeethRun(runId: string, safeTeeth: number): RunOutcome {
+  const outcome = commit((p) => claimTeethRun(p, { runId, safeTeeth }));
+  if (outcome.status === 'granted' && outcome.amount > 0) {
+    notify(`+${fmtW(outcome.amount)} W`, 'earn');
+    announce(`You earned ${outcome.amount} W Credits.`);
+  }
+  return outcome;
+}
+
+export function finishTeethMatch(runId: string, won: boolean): RunOutcome {
+  const outcome = commit((p) => claimTeethMatch(p, { runId, won }));
+  if (outcome.status === 'granted' && outcome.amount > 0) {
+    notify(`+${fmtW(outcome.amount)} W`, 'earn');
+    announce(`You beat the CPU. You earned ${outcome.amount} W Credits.`);
   }
   return outcome;
 }

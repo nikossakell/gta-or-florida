@@ -27,7 +27,10 @@ export type DailyClaim = {
 };
 
 export type JumpStats = { best: number; runs: number };
-export type MemoryStats = { best: number | null; cases: number };
+/** Memory Files: fewest moves per level (`best` is Easy, kept under its original name) and cases closed. */
+export type MemoryStats = { best: number | null; bestMedium: number | null; bestHard: number | null; cases: number };
+/** Croc Teeth: best Avoid the Bite streak and runs; matches played and won against the CPU. */
+export type TeethStats = { best: number; runs: number; cpuMatches: number; cpuWins: number };
 
 export type PlayerProfile = {
   version: typeof PROFILE_VERSION;
@@ -42,6 +45,7 @@ export type PlayerProfile = {
   daily: Record<string, DailyClaim>;
   jump: JumpStats;
   memory: MemoryStats;
+  teeth: TeethStats;
   /** Recently rewarded mini-game run ids (newest last). */
   recentRuns: string[];
 };
@@ -57,7 +61,8 @@ export function defaultProfile(): PlayerProfile {
     equipped: { ...DEFAULT_LOOK },
     daily: {},
     jump: { best: 0, runs: 0 },
-    memory: { best: null, cases: 0 },
+    memory: { best: null, bestMedium: null, bestHard: null, cases: 0 },
+    teeth: { best: 0, runs: 0, cpuMatches: 0, cpuWins: 0 },
     recentRuns: [],
   };
 }
@@ -138,7 +143,12 @@ export function parseProfile(input: unknown): PlayerProfile {
 
   const jump = isObj(raw.jump) ? raw.jump : {};
   const memory = isObj(raw.memory) ? raw.memory : {};
-  const memBest = count(memory.best, -1);
+  const memBest = (v: unknown, min: number) => {
+    const n = count(v, -1);
+    return n >= min ? n : null;
+  };
+  const teeth = isObj(raw.teeth) ? raw.teeth : {};
+  const cpuMatches = count(teeth.cpuMatches);
 
   return {
     version: PROFILE_VERSION,
@@ -150,7 +160,8 @@ export function parseProfile(input: unknown): PlayerProfile {
     equipped: parseLook(raw.equipped, ownedSet),
     daily,
     jump: { best: count(jump.best), runs: count(jump.runs) },
-    memory: { best: memBest > 0 ? memBest : null, cases: count(memory.cases) },
+    memory: { best: memBest(memory.best, 1), bestMedium: memBest(memory.bestMedium, 12), bestHard: memBest(memory.bestHard, 18), cases: count(memory.cases) },
+    teeth: { best: count(teeth.best), runs: count(teeth.runs), cpuMatches, cpuWins: Math.min(cpuMatches, count(teeth.cpuWins)) },
     recentRuns: Array.isArray(raw.recentRuns) ? raw.recentRuns.filter((r): r is string => typeof r === 'string' && r.length > 0).slice(-RECENT_RUNS_LIMIT) : [],
   };
 }

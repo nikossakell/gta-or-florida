@@ -1,6 +1,6 @@
 /**
  * Owns the Croc Hop canvas and its requestAnimationFrame loop. React only tells it to start,
- * pause, resume or jump and listens for metres and the crash; the simulation never lives in React state.
+ * pause, resume, jump or duck and listens for metres and the crash; the simulation never lives in React state.
  */
 import branchUrl from '../assets/jump/branch@4x.png';
 import coneUrl from '../assets/jump/cone@4x.png';
@@ -9,12 +9,13 @@ import flamingoUrl from '../assets/jump/flamingo@4x.png';
 import midUrl from '../assets/jump/mid-buildings-palms@1x.png';
 import signUrl from '../assets/jump/sign@4x.png';
 import trashUrl from '../assets/jump/trash@4x.png';
+import { GULL_FRAMES, GULL_PAL } from '../sprites/gull.ts';
 import type { SkeeterLayers, SkeeterState } from '../sprites/skeeter.ts';
 import type { Frame, SpriteRenderer } from '../sprites/render.ts';
 import { drawAt1x, F, loadImage, skyBands, sun, seeded, type Ctx } from '../sprites/scenery.ts';
-import { advance, createSim, GROUND, SKEETER_FEET, GX, H, jump, metersOf, OB_SIZE, type ObType, type Sim } from './sim.ts';
+import { advance, createSim, ducking, GROUND, GULL_FLOCK, SKEETER_FEET, GX, H, jump, metersOf, OB_SIZE, setDuck, type GroundType, type Sim } from './sim.ts';
 
-const OB_URL: Record<ObType, string> = { cone: coneUrl, trash: trashUrl, sign: signUrl, branch: branchUrl, flamingo: flamingoUrl };
+const OB_URL: Record<GroundType, string> = { cone: coneUrl, trash: trashUrl, sign: signUrl, branch: branchUrl, flamingo: flamingoUrl };
 export const JUMP_IMAGES = [farUrl, midUrl, ...Object.values(OB_URL)];
 
 export type Mood = 'idle' | 'dead' | 'perfect';
@@ -83,6 +84,7 @@ export class JumpController {
 
   pause(): void {
     this.running = false;
+    setDuck(this.sim, false);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.draw();
@@ -94,6 +96,11 @@ export class JumpController {
 
   jump(): void {
     if (this.running) jump(this.sim);
+  }
+
+  /** Hold (true) or release (false) ↓. */
+  duck(on: boolean): void {
+    setDuck(this.sim, on && this.running);
   }
 
   /** Static frames between runs (ready screen, results), with Skeeter in the given mood. */
@@ -156,6 +163,10 @@ export class JumpController {
     const W = this.width;
     const s = this.sim;
     c.imageSmoothingEnabled = false;
+    // Start every frame from a clean canvas. The layers below don't cover every pixel (the mid layer
+    // has see-through gaps just above the road), and anything left over from the previous frame
+    // showed through there as trails behind moving obstacles.
+    c.clearRect(0, 0, W, H);
     skyBands(c, W, GROUND - 12, seeded(5));
     sun(c, Math.round(W * 0.72), GROUND - 12, 28);
     const par = this.opts.reducedMotion() ? 0 : 1;
@@ -167,9 +178,15 @@ export class JumpController {
     F(c, '#2B2240', 0, GROUND + 6, W, 20);
     for (let x = -Math.floor(s.x % 24); x < W; x += 24) F(c, '#FFF1D6', x, GROUND + 14, 10, 1);
     F(c, '#1B1430', 0, GROUND + 25, W, 1);
+    const flap = this.opts.reducedMotion() ? 0 : Math.floor(s.t * 6) % 2;
     for (const o of s.obs) {
+      if (o.x >= W + 4) continue;
+      if (o.type === 'gulls') {
+        for (const [i, g] of GULL_FLOCK.entries()) drawGull(c, Math.round(o.x + g.dx), g.y, (flap + i) % 2);
+        continue;
+      }
       const size = OB_SIZE[o.type];
-      if (o.x < W + 4) drawAt1x(c, loadImage(OB_URL[o.type]), Math.round(o.x), GROUND - size.h + 1);
+      drawAt1x(c, loadImage(OB_URL[o.type]), Math.round(o.x), GROUND - size.h + 1);
     }
     let state: SkeeterState = 'idle';
     let frame: Frame = this.idleFrame;
@@ -177,6 +194,9 @@ export class JumpController {
       if (s.gy < -0.5) {
         state = s.vy < 0 ? 'jump' : 'fall';
         frame = 0;
+      } else if (ducking(s)) {
+        state = 'duck';
+        frame = s.frame;
       } else {
         state = 'run';
         frame = s.frame;
@@ -185,6 +205,17 @@ export class JumpController {
     if (s.crashed || this.mood !== 'idle') state = this.mood === 'idle' ? 'dead' : this.mood;
     const skeeter = this.opts.sprites()?.skeeterCanvas(state, frame, this.opts.layers());
     if (skeeter) c.drawImage(skeeter, GX, GROUND - SKEETER_FEET + Math.round(s.gy));
+  }
+}
+
+function drawGull(c: Ctx, x: number, y: number, frame: number) {
+  const rows = GULL_FRAMES[frame]!;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r]!;
+    for (let k = 0; k < row.length; k++) {
+      const col = GULL_PAL[row[k]!];
+      if (col) F(c, col, x + k, y + r, 1, 1);
+    }
   }
 }
 

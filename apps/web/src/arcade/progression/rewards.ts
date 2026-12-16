@@ -4,7 +4,12 @@
  *  Daily Drive  : 20 W for completing + 10 W per correct answer + 20 W for a perfect score (max 90 W),
  *                 once per daily challenge, first eligible completion only.
  *  Croc Hop   : 1 W per completed 100 m, max 25 W per run.
- *  Memory Files : 10 W in ≤ 8 moves, 7 W in 9–12, 5 W in 13+ (completed cases only).
+ *  Memory Files : by level, completed cases only.
+ *                 Easy (4×3, 6 pairs)    : 10 W in ≤ 8 moves, 7 W in 9–12, 5 W in 13+.
+ *                 Medium (5×5, 12 pairs) : 25 W in ≤ 18 moves, 18 W in 19–26, 12 W in 27+.
+ *                 Hard (6×6, 18 pairs)   : 40 W in ≤ 27 moves, 30 W in 28–38, 20 W in 39+.
+ *  Croc Teeth   : Avoid the Bite pays 1 W per safe tooth, max 15 W per run; winning a match against
+ *                 the CPU pays 10 W; Player v Player pays nothing (one person could play both sides).
  */
 
 export const DAILY_COMPLETION_W = 20;
@@ -22,9 +27,32 @@ export const MEMORY_TIERS = [
   { maxMoves: 12, reward: 7, label: '9–12 moves' },
   { maxMoves: Infinity, reward: 5, label: '13+ moves' },
 ] as const;
-export const MEMORY_MAX_W = 10;
 /** Six pairs can't be matched in fewer than six moves. */
 export const MEMORY_MIN_MOVES = 6;
+
+export const MEMORY_LEVELS = ['easy', 'medium', 'hard'] as const;
+export type MemoryLevel = (typeof MEMORY_LEVELS)[number];
+/** Pairs on the board; also the fewest moves a case can take. */
+export const MEMORY_PAIRS: Record<MemoryLevel, number> = { easy: 6, medium: 12, hard: 18 };
+export const MEMORY_LEVEL_TIERS: Record<MemoryLevel, readonly { maxMoves: number; reward: number; label: string }[]> = {
+  easy: MEMORY_TIERS,
+  medium: [
+    { maxMoves: 18, reward: 25, label: '≤ 18 moves' },
+    { maxMoves: 26, reward: 18, label: '19–26 moves' },
+    { maxMoves: Infinity, reward: 12, label: '27+ moves' },
+  ],
+  hard: [
+    { maxMoves: 27, reward: 40, label: '≤ 27 moves' },
+    { maxMoves: 38, reward: 30, label: '28–38 moves' },
+    { maxMoves: Infinity, reward: 20, label: '39+ moves' },
+  ],
+};
+/** Top reward for one case, at any level. */
+export const MEMORY_MAX_W = 40;
+
+export const TEETH_SAFE_W = 1;
+export const TEETH_MAX_W = 15;
+export const TEETH_CPU_WIN_W = 10;
 
 export type DailyBreakdown = { completion: number; correct: number; perfect: number; total: number };
 
@@ -48,8 +76,15 @@ export function crocHopReward(distanceMeters: number): number {
   return Math.min(JUMP_MAX_W, Math.floor(wholeMeters(distanceMeters) / JUMP_METERS_PER_W));
 }
 
-/** Reward for a completed case, or 0 for an impossible move count. */
-export function memoryReward(moves: number): number {
-  if (!isWhole(moves) || moves < MEMORY_MIN_MOVES) return 0;
-  return MEMORY_TIERS.find((t) => moves <= t.maxMoves)!.reward;
+/** Avoid the Bite: whole safe teeth pressed; invalid or negative input counts as 0. */
+export function teethRunReward(safeTeeth: number): number {
+  const safe = Number.isFinite(safeTeeth) && safeTeeth > 0 ? Math.floor(safeTeeth) : 0;
+  return Math.min(TEETH_MAX_W, safe * TEETH_SAFE_W);
+}
+
+/** Reward for a completed case at `level`, or 0 for an impossible move count or an unknown level. */
+export function memoryReward(moves: number, level: MemoryLevel = 'easy'): number {
+  const tiers = MEMORY_LEVEL_TIERS[level];
+  if (!tiers || !isWhole(moves) || moves < MEMORY_PAIRS[level]) return 0;
+  return tiers.find((t) => moves <= t.maxMoves)!.reward;
 }

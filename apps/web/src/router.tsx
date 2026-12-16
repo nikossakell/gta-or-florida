@@ -36,6 +36,11 @@ const memoryRoute = createRoute({
   path: '/memory-files',
   component: lazyRouteComponent(() => import('./arcade/memory/MemoryFiles.tsx'), 'MemoryFiles'),
 });
+const teethRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/croc-teeth',
+  component: lazyRouteComponent(() => import('./arcade/teeth/CrocTeeth.tsx'), 'CrocTeeth'),
+});
 const garageRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/garage',
@@ -83,6 +88,7 @@ const routeTree = rootRoute.addChildren([
   aboutRoute,
   jumpRoute,
   memoryRoute,
+  teethRoute,
   garageRoute,
 ]);
 

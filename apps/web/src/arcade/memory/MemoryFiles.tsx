@@ -11,17 +11,23 @@ import palmUrl from '../assets/memory/palm@4x.png';
 import shadesUrl from '../assets/memory/shades@4x.png';
 import sirenUrl from '../assets/memory/siren@4x.png';
 import umbrellaUrl from '../assets/memory/umbrella@4x.png';
+import shellUrl from '../assets/memory/shell@4x.png';
+import surfboardUrl from '../assets/memory/surfboard@4x.png';
+import sunscreenUrl from '../assets/memory/sunscreen@4x.png';
+import cashUrl from '../assets/memory/cash@4x.png';
+import icecreamUrl from '../assets/memory/icecream@4x.png';
+import crabUrl from '../assets/memory/crab@4x.png';
 import { Coin } from '../components/Coin.tsx';
 import { flyCoins } from '../components/coinFx.ts';
 import { finishMemoryCase } from '../progression/actions.ts';
 import { announce } from '../progression/presentation.ts';
-import { MEMORY_TIERS } from '../progression/rewards.ts';
+import { MEMORY_LEVEL_TIERS, MEMORY_LEVELS, MEMORY_PAIRS, type MemoryLevel } from '../progression/rewards.ts';
 import { newRunId } from '../progression/runId.ts';
 import { useProfile } from '../progression/store.ts';
 import type { RunOutcome } from '../progression/ledger.ts';
 import { layersOf, useSprites } from '../sprites/render.ts';
 import { useSpriteFrame } from '../sprites/useFrame.ts';
-import { EVIDENCE_NAME, flip, newCase, resolveMismatch, type EvidenceId, type MemoryCase } from './logic.ts';
+import { CENTER_TILE, EVIDENCE_NAME, flip, LEVEL_COLS, newCase, resolveMismatch, type EvidenceId, type MemoryCase } from './logic.ts';
 import './memory.css';
 
 const ICON: Partial<Record<EvidenceId, string>> = {
@@ -35,18 +41,29 @@ const ICON: Partial<Record<EvidenceId, string>> = {
   shades: shadesUrl,
   siren: sirenUrl,
   umbrella: umbrellaUrl,
+  shell: shellUrl,
+  surfboard: surfboardUrl,
+  sunscreen: sunscreenUrl,
+  cash: cashUrl,
+  icecream: icecreamUrl,
+  crab: crabUrl,
 };
+
+const LEVEL_NAME: Record<MemoryLevel, string> = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD' };
+const LEVEL_BEST_KEY = { easy: 'best', medium: 'bestMedium', hard: 'bestHard' } as const;
+const gridOf = (l: MemoryLevel) => `${LEVEL_COLS[l]}×${(MEMORY_PAIRS[l] * 2 + (CENTER_TILE[l] === null ? 0 : 1)) / LEVEL_COLS[l]}`;
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 type Phase = 'start' | 'play' | 'done';
 type Done = { moves: number; outcome: RunOutcome };
 
-/** Wasted Memory Files: pair six exhibits in as few moves as possible. */
+/** Wasted Memory Files: pair the exhibits in as few moves as possible, on an Easy, Medium or Hard board. */
 export function MemoryFiles() {
   const profile = useProfile();
   const rm = useReducedMotion();
   const [phase, setPhase] = useState<Phase>('start');
+  const [level, setLevel] = useState<MemoryLevel>('easy');
   // The live case lives in a ref (the source of truth for clicks); `view` mirrors it for rendering.
   const live = useRef<MemoryCase | null>(null);
   const [view, setView] = useState<MemoryCase | null>(null);
@@ -80,7 +97,7 @@ export function MemoryFiles() {
 
   const start = () => {
     clearTimers();
-    const c = newCase(newRunId('mem'));
+    const c = newCase(newRunId('mem'), Math.random, level);
     live.current = c;
     setView(c);
     setDone(null);
@@ -108,7 +125,7 @@ export function MemoryFiles() {
     }
     if (result === 'complete') {
       // The reward is committed right now, before (and independently of) the CASE CLOSED reveal.
-      const outcome = finishMemoryCase(state.caseId, state.moves);
+      const outcome = finishMemoryCase(state.caseId, state.moves, state.level);
       setDone({ moves: state.moves, outcome });
       later(state.caseId, rmNow ? 200 : 700, () => {
         setPhase('done');
@@ -122,7 +139,7 @@ export function MemoryFiles() {
     }
   };
 
-  const best = profile.memory.best;
+  const best = profile.memory[LEVEL_BEST_KEY[level]];
   const amount = done?.outcome.status === 'granted' ? done.outcome.amount : 0;
   const pb = done?.outcome.status === 'granted' && done.outcome.personalBest;
 
@@ -133,6 +150,7 @@ export function MemoryFiles() {
         <span className="pill" aria-live="off">
           MOVES {view && phase !== 'start' ? view.moves : 0}
         </span>
+        {phase !== 'start' && <span className="pill dim">{LEVEL_NAME[level]}</span>}
         <span className="pill dim">BEST {best ?? '—'}</span>
       </div>
 
@@ -144,10 +162,20 @@ export function MemoryFiles() {
           <div className="cf-body">
             <p className="cf-no">CASE #WF-1214 · EVIDENCE ROOM B</p>
             <h2>THE CASE OF THE SCRAMBLED FILES</h2>
-            <p>Someone shuffled the evidence. Flip two files at a time and pair up all six exhibits. No clock, no pressure. Just fewer moves for a bigger reward.</p>
-            <Tiers />
+            <p>Someone shuffled the evidence. Flip two files at a time and pair up every exhibit. No clock, no pressure. Just fewer moves for a bigger reward.</p>
+            <div className="mlevels" role="group" aria-label="Level">
+              {MEMORY_LEVELS.map((l) => (
+                <button key={l} type="button" className={`mlevel${l === level ? ' on' : ''}`} aria-pressed={l === level} onClick={() => setLevel(l)}>
+                  <b>{LEVEL_NAME[l]}</b>
+                  <span>
+                    {gridOf(l)} · {MEMORY_PAIRS[l]} pairs
+                  </span>
+                </button>
+              ))}
+            </div>
+            <Tiers level={level} />
             <p className="cf-best">
-              Best: <b>{best ? `${best} moves` : 'none yet'}</b> · unlimited cases
+              {LEVEL_NAME[level]} best: <b>{best ? `${best} moves` : 'none yet'}</b> · unlimited cases
             </p>
             <button type="button" className="arcade small yelb" onClick={start}>
               <span className="big">OPEN THE FILES ▶</span>
@@ -158,15 +186,25 @@ export function MemoryFiles() {
 
       {phase !== 'start' && view && (
         <div>
-          <p className="case-line lab">CASE #WF-{view.caseNo}</p>
-          <div className={`board${rm ? ' still' : ''}`} role="group" aria-label="Evidence files">
-            {view.deck.map((id, i) => {
+          <p className="case-line lab">
+            CASE #WF-{view.caseNo} · {LEVEL_NAME[view.level]} · {gridOf(view.level)}
+          </p>
+          <div className={`board lv-${view.level}${rm ? ' still' : ''}`} role="group" aria-label="Evidence files">
+            {view.deck.flatMap((id, i) => {
+              const centre =
+                i === CENTER_TILE[view.level] ? [
+                  <span key="centre" className="mcentre" aria-hidden="true">
+                    <span className="mc-stamp">WF</span>
+                    <span className="mc-no">#{view.caseNo}</span>
+                  </span>,
+                ] : [];
               const up = view.up[i]!;
               const matched = view.matched[i]!;
               const miss = view.pending?.includes(i) ?? false;
               const name = EVIDENCE_NAME[id];
               const label = !up ? `Evidence file ${i + 1}, face down` : `Evidence file ${i + 1}: ${name}${matched ? ', matched' : ''}`;
-              return (
+              return [
+                ...centre,
                 <button
                   key={`${view.caseId}:${i}`}
                   ref={i === 0 ? firstCard : undefined}
@@ -191,8 +229,8 @@ export function MemoryFiles() {
                       <i className="mstamp">MATCH</i>
                     </span>
                   </span>
-                </button>
-              );
+                </button>,
+              ];
             })}
           </div>
         </div>
@@ -214,7 +252,7 @@ export function MemoryFiles() {
               <dd>{best ?? done.moves}</dd>
             </div>
           </dl>
-          <Tiers hit={amount} />
+          <Tiers level={view?.level ?? level} hit={amount} />
           <div className="jreward" ref={rewardRef}>
             <span>ALL FILES RECOVERED</span>
             <b>
@@ -224,6 +262,9 @@ export function MemoryFiles() {
           <div className="gacts">
             <button ref={againBtn} type="button" className="arcade small yelb" onClick={start}>
               <span className="big">NEW CASE</span>
+            </button>
+            <button type="button" className="btn2" onClick={() => setPhase('start')}>
+              Change level
             </button>
             <Link to="/" className="btn2">
               Back to arcade
@@ -235,10 +276,10 @@ export function MemoryFiles() {
   );
 }
 
-function Tiers({ hit = 0 }: { hit?: number }) {
+function Tiers({ level, hit = 0 }: { level: MemoryLevel; hit?: number }) {
   return (
     <ul className="tiers">
-      {MEMORY_TIERS.map((t) => (
+      {MEMORY_LEVEL_TIERS[level].map((t) => (
         <li key={t.reward} className={hit === t.reward ? 'hit' : undefined}>
           <b>{t.label}</b>
           <span>+{t.reward} W</span>

@@ -7,7 +7,7 @@
 import type { Look } from '../progression/catalog.ts';
 import { FX, grid, outline, P, R, spark, type Grid } from './grid.ts';
 
-export const SKEETER_STATES = ['idle', 'correct', 'wrong', 'streak', 'nervous', 'perfect', 'low', 'run', 'jump', 'fall', 'dead'] as const;
+export const SKEETER_STATES = ['idle', 'correct', 'wrong', 'streak', 'nervous', 'perfect', 'low', 'run', 'jump', 'fall', 'dead', 'duck'] as const;
 export type SkeeterState = (typeof SKEETER_STATES)[number];
 
 /** Layer options. `head` also accepts the fedora worn on the Memory Files case art (not a catalog item). */
@@ -37,6 +37,27 @@ function gBody(g: Grid, t: boolean, legs: Legs) {
   for (const [x, y] of L[legs]) {
     R(g, x, y, 4, 2, 'g');
     P(g, [[x, y + 1], [x + 2, y + 1]], 'l');
+  }
+}
+
+/** Croc Hop's crouch: belly to the road, legs scuttling, so the head sits 11 px lower than standing. */
+function gDuckBody(g: Grid, t: boolean, detective: boolean) {
+  R(g, 1, 25, 2, 2, 'g');
+  R(g, 2, 24, 7, 3, 'g');
+  R(g, 3, 26, 5, 1, 'd');
+  R(g, 7, 21, 12, 6, 'g');
+  R(g, 7, 21, 2, 6, 'd');
+  P(g, [[4, 24], [6, 24], [9, 22], [9, 25]], 'd');
+  R(g, 10, 24, 8, 2, 'c');
+  R(g, 10, 25, 8, 1, 's');
+  if (detective) {
+    R(g, 7, 21, 11, 5, 'n');
+    R(g, 7, 21, 2, 5, 'h');
+    R(g, 7, 24, 11, 1, 'm');
+  }
+  for (const x of t ? [8, 15] : [10, 17]) {
+    R(g, x, 27, 4, 2, 'g');
+    P(g, [[x, 28], [x + 2, 28]], 'l');
   }
 }
 
@@ -289,6 +310,13 @@ export function skeeterGrid(state: SkeeterState, frame: 0 | 1, layers: SkeeterLa
       eyes(0, {});
       hat(0);
       armBackUp(g);
+      break;
+    case 'duck':
+      gDuckBody(g, t, layers.outfit === 'detective');
+      gHead(g, 11);
+      smirk(g, 11);
+      eyes(11, {});
+      hat(11);
       break;
     case 'dead':
       body('stand', false);

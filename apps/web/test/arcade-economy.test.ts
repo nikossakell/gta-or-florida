@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG, DEFAULT_LOOK, FREE_ITEM_IDS, PAID_ITEMS, PAID_TOTAL_PRICE } from '../src/arcade/progression/catalog.ts';
 import { claimDailyDrive, claimJumpRun, claimMemoryCase, equip, purchase, unequip, type DailyCompletion } from '../src/arcade/progression/ledger.ts';
 import { defaultProfile, parseProfile, PROFILE_VERSION, RECENT_RUNS_LIMIT, type PlayerProfile } from '../src/arcade/progression/profile.ts';
-import { DAILY_MAX_W, dailyDriveReward, crocHopReward, memoryReward } from '../src/arcade/progression/rewards.ts';
+import { DAILY_MAX_W, dailyDriveReward, crocHopReward, MEMORY_LEVEL_TIERS, MEMORY_MAX_W, memoryReward } from '../src/arcade/progression/rewards.ts';
 import { commit, getProfile, isProfilePersistent, PROFILE_KEY, refreshProfile, resetProfileStoreForTests } from '../src/arcade/progression/store.ts';
 import { holdWallet, isDailyFresh, markDailyFresh, markDailyPresented, releaseWallet, resetPresentationForTests } from '../src/arcade/progression/presentation.ts';
 import { grantDailyDriveReward, finishJumpRun, finishMemoryCase, buyCosmetic } from '../src/arcade/progression/actions.ts';
@@ -83,6 +83,33 @@ describe('W Credits: reward rules', () => {
   it('pays nothing for impossible move counts', () => {
     for (const moves of [0, 5, -3, 7.5, Number.NaN]) expect(memoryReward(moves)).toBe(0);
   });
+
+  it.each([
+    ['medium', 12, 25],
+    ['medium', 18, 25],
+    ['medium', 19, 18],
+    ['medium', 26, 18],
+    ['medium', 27, 12],
+    ['hard', 18, 40],
+    ['hard', 27, 40],
+    ['hard', 28, 30],
+    ['hard', 38, 30],
+    ['hard', 39, 20],
+    ['hard', 90, 20],
+  ] as const)('Memory Files %s in %i moves pays %i W', (level, moves, w) => {
+    expect(memoryReward(moves, level)).toBe(w);
+  });
+
+  it('pays more on harder boards, and nothing below a level\'s pair count', () => {
+    expect(memoryReward(6, 'medium')).toBe(0);
+    expect(memoryReward(11, 'medium')).toBe(0);
+    expect(memoryReward(17, 'hard')).toBe(0);
+    expect(memoryReward(30, 'nope' as never)).toBe(0);
+    // Every tier of a harder level beats the same tier one level down.
+    for (const [lo, hi] of [['easy', 'medium'], ['medium', 'hard']] as const)
+      MEMORY_LEVEL_TIERS[lo].forEach((t, i) => expect(MEMORY_LEVEL_TIERS[hi][i]!.reward).toBeGreaterThan(t.reward));
+    expect(MEMORY_MAX_W).toBe(40);
+  });
 });
 
 describe('W Credits: Daily Drive claims', () => {
@@ -147,11 +174,19 @@ describe('W Credits: mini-game runs', () => {
     p = claimMemoryCase(defaultProfile(), { runId: 'x', moves: 12 }).profile;
     expect(claimMemoryCase(p, { runId: 'y', moves: 9 }).outcome).toMatchObject({ personalBest: true, best: 9 });
     expect(claimMemoryCase(p, { runId: 'z', moves: 20 }).outcome).toMatchObject({ personalBest: false, best: 12 });
+    // Each level keeps its own best; a Hard case never touches the Easy best.
+    const h = claimMemoryCase(p, { runId: 'h1', moves: 30, level: 'hard' });
+    expect(h.outcome).toMatchObject({ status: 'granted', amount: 30, personalBest: true, best: 30 });
+    expect(h.profile.memory).toMatchObject({ best: 12, bestMedium: null, bestHard: 30, cases: 2 });
+    const m = claimMemoryCase(h.profile, { runId: 'm1', moves: 16, level: 'medium' });
+    expect(m.outcome).toMatchObject({ amount: 25, personalBest: true, best: 16 });
+    expect(m.profile.memory).toEqual({ best: 12, bestMedium: 16, bestHard: 30, cases: 3 });
   });
 
   it('rejects invalid runs without touching the wallet', () => {
     expect(claimJumpRun(defaultProfile(), { runId: '', meters: 500 }).outcome).toEqual({ status: 'invalid' });
     expect(claimMemoryCase(defaultProfile(), { runId: 'm', moves: 3 }).outcome).toEqual({ status: 'invalid' });
+    expect(claimMemoryCase(defaultProfile(), { runId: 'm', moves: 10, level: 'hard' }).outcome).toEqual({ status: 'invalid' });
     expect(claimJumpRun(defaultProfile(), { runId: 'n', meters: -100 }).outcome).toMatchObject({ status: 'granted', amount: 0 });
   });
 
@@ -310,7 +345,9 @@ describe('player profile persistence', () => {
     expect(p.equipped).toEqual({ paint: 'ocean', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' });
     expect(Object.keys(p.daily)).toEqual(['2026-12-01']);
     expect(p.jump).toEqual({ best: 0, runs: 3 });
-    expect(p.memory).toEqual({ best: 9, cases: 2 });
+    expect(p.memory).toEqual({ best: 9, bestMedium: null, bestHard: null, cases: 2 });
+    // A level best below that level's pair count is impossible, so it is dropped.
+    expect(parseProfile({ memory: { best: 9, bestMedium: 11, bestHard: 18, cases: 3 } }).memory).toEqual({ best: 9, bestMedium: null, bestHard: 18, cases: 3 });
     expect(p.recentRuns).toEqual(['a']);
   });
 

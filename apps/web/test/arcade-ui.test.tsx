@@ -9,7 +9,7 @@ import { ArcadeBar } from '../src/arcade/components/ArcadeBar.tsx';
 import { Garage } from '../src/arcade/garage/Garage.tsx';
 import { CrocHop } from '../src/arcade/jump/CrocHop.tsx';
 import { MemoryFiles } from '../src/arcade/memory/MemoryFiles.tsx';
-import { CARDS, EVIDENCE_POOL, flip, newCase, resolveMismatch, shuffle } from '../src/arcade/memory/logic.ts';
+import { CARDS, CENTER_TILE, EVIDENCE_POOL, flip, LEVEL_COLS, newCase, resolveMismatch, shuffle } from '../src/arcade/memory/logic.ts';
 import { grantDailyDriveReward } from '../src/arcade/progression/actions.ts';
 import type { GarageTab, Look } from '../src/arcade/progression/catalog.ts';
 import { resetPresentationForTests, isDailyFresh, useHeldCredits } from '../src/arcade/progression/presentation.ts';
@@ -140,9 +140,11 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
     return renderApp(DriveLanding, '/', { queryClient, ...opts });
   }
 
-  it('keeps the Daily Drive first, with three plain links to the extras below it', async () => {
+  it('keeps the Daily Drive first, with plain links to the three mini-games below it', async () => {
     landingWithToday();
-    expect(await screen.findByRole('link', { name: /W Credits: 0\. Open Skeeter’s Garage/ })).toHaveTextContent('0W');
+    // The balance is display only, not a link.
+    expect((await screen.findByText('W Credits: 0')).closest('.wallet')).toHaveTextContent('0W');
+    expect(screen.queryByRole('link', { name: /W Credits/ })).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent?.replace(/\s+/g, '')).toBe('WASTEDORFLORIDA');
     expect(screen.getByRole('link', { name: /START DRIVE/ })).toHaveAttribute('href', '/play');
     const nav = screen.getByRole('navigation', { name: 'Arcade extras' });
@@ -150,11 +152,13 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
     expect(links.map((l) => [l.className, l.getAttribute('href')])).toEqual([
       ['entry mini jump', '/croc-hop'],
       ['entry mini mem', '/memory-files'],
-      ['entry mini gar', '/garage'],
+      ['entry mini teeth', '/croc-teeth'],
     ]);
     expect(links[0]).toHaveTextContent(/CROC HOP.*BEST — M.*UP TO 25 W/);
-    expect(links[1]).toHaveTextContent(/WASTED FILES.*NO BEST YET.*UP TO 10 W/);
-    expect(links[2]).toHaveTextContent(/SKEETER’S GARAGE.*0\/11 UNLOCKED.*NEXT 250 W/);
+    expect(links[1]).toHaveTextContent(/WASTED FILES.*NO BEST YET.*UP TO 40 W/);
+    expect(links[2]).toHaveTextContent(/CROC TEETH.*NO BEST YET.*UP TO 15 W/);
+    // Skeeter’s Garage is the store, not a mini-game.
+    expect(nav.textContent).not.toMatch(/GARAGE/);
     // No PLAY / ENTER buttons on the extras: the Daily Drive is the one call to action.
     expect(nav.textContent).not.toMatch(/\bPLAY\b|\bENTER\b/);
     // The extras come after the Daily Drive in reading order.
@@ -162,14 +166,15 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
     expect(start.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('has a home icon link and no logo in the nav bar', async () => {
+  it('has a home icon link, a store icon link and no logo in the nav bar', async () => {
     landingWithToday();
     const bar = (await screen.findByRole('button', { name: 'Open menu' })).closest('header')!;
     expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(within(bar).getByRole('link', { name: 'Store: Skeeter’s Garage' })).toHaveAttribute('href', '/garage');
     expect(within(bar).queryByRole('img')).toBeNull();
   });
 
-  it('opens a sidebar with the games, past rounds, stats, about and privacy', async () => {
+  it('opens a sidebar with the games, the store, past rounds, stats, about and privacy', async () => {
     landingWithToday();
     const toggle = await screen.findByRole('button', { name: 'Open menu' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -183,11 +188,15 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
       ['Daily Drive', '/'],
       ['Croc Hop', '/croc-hop'],
       ['Wasted Memory Files', '/memory-files'],
+      ['Croc Teeth', '/croc-teeth'],
       ['Skeeter’s Garage', '/garage'],
       ['Past rounds', '/archive'],
       ['About', '/about'],
       ['Privacy policy', '/about#privacy'],
     ]);
+    // The garage sits under STORE, after the games.
+    expect(within(side).getByText('STORE').nextElementSibling).toContainElement(within(side).getByRole('link', { name: 'Skeeter’s Garage' }));
+    expect(within(side).getByText('PLAY').nextElementSibling).not.toHaveTextContent('Garage');
     expect(within(side).getByRole('button', { name: 'Close menu' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -204,7 +213,7 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
   });
 
   it('shows real player stats from the sidebar', async () => {
-    seedProfile({ credits: 1234, jump: { best: 812, runs: 3 }, memory: { best: 9, cases: 2 }, owned: ['pink', 'classic', 'sig', 'cap', 'swamp'] });
+    seedProfile({ credits: 1234, jump: { best: 812, runs: 3 }, memory: { best: 9, bestMedium: null, bestHard: null, cases: 2 }, owned: ['pink', 'classic', 'sig', 'cap', 'swamp'] });
     saveResult(result({ score: 3 }));
     landingWithToday();
     await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
@@ -258,7 +267,7 @@ describe('Daily Drive results: W Credits panel', () => {
     expect(panel).toHaveTextContent(/Drive completed\+20 W.*Correct answers 5\/5\+50 W.*Perfect score bonus\+20 W.*TOTAL\+90 W/);
     expect(held).toBe(0);
     expect(isDailyFresh(today)).toBe(false);
-    expect(screen.getByRole('link', { name: /W Credits: 90/ })).toBeInTheDocument();
+    expect(screen.getByText('W Credits: 90')).toBeInTheDocument();
   });
 
   it('shows an earlier claim as already collected, without paying again', async () => {
@@ -436,6 +445,21 @@ describe('Memory Files: logic', () => {
     expect(c.moves).toBe(6);
     expect(flip(c, 0).result).toBe('ignored');
   });
+
+  it('deals 12 pairs on Medium and every one of the 18 exhibits on Hard', () => {
+    const m = newCase('mem:m', seeded(2), 'medium');
+    expect(m).toMatchObject({ level: 'medium' });
+    expect(m.deck).toHaveLength(24);
+    expect(new Set(m.deck).size).toBe(12);
+    // 24 cards and the fixed centre tile fill the 5×5 board.
+    expect(m.deck.length + 1).toBe(LEVEL_COLS.medium ** 2);
+    expect(CENTER_TILE.medium).toBe(12);
+    const h = newCase('mem:h', seeded(2), 'hard');
+    expect(h.deck).toHaveLength(LEVEL_COLS.hard ** 2);
+    expect(new Set(h.deck)).toEqual(new Set(EVIDENCE_POOL));
+    expect(EVIDENCE_POOL).toHaveLength(18);
+    expect(newCase('mem:e', seeded(2)).level).toBe('easy');
+  });
 });
 
 describe('Memory Files: screen', () => {
@@ -490,6 +514,42 @@ describe('Memory Files: screen', () => {
     unmount();
     expect(getProfile().credits).toBe(0);
     expect(getProfile().memory.cases).toBe(0);
+  });
+
+  it('plays a Medium case on a 5×5 board with a centre tile and pays the Medium reward', async () => {
+    seedProfile({ memory: { best: 9, bestMedium: null, bestHard: null, cases: 1 } });
+    const user = userEvent.setup();
+    const { container } = renderApp(MemoryFiles, '/memory-files');
+    const medium = await screen.findByRole('button', { name: /MEDIUM/ });
+    expect(screen.getByRole('button', { name: /EASY/ })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(medium);
+    expect(medium).toHaveAttribute('aria-pressed', 'true');
+    expect(medium).toHaveTextContent('5×5 · 12 pairs');
+    expect(screen.getByText('≤ 18 moves').parentElement).toHaveTextContent('+25 W');
+    expect(screen.getByText(/MEDIUM best:/)).toHaveTextContent('MEDIUM best: none yet');
+    await user.click(screen.getByRole('button', { name: /OPEN THE FILES/ }));
+    const board = container.querySelector('.board.lv-medium')!;
+    expect(board.children).toHaveLength(25);
+    expect(board.children[12]).toHaveClass('mcentre');
+    const deck = deckOf(container);
+    const cards = screen.getAllByRole('button', { name: /^Evidence file/ });
+    expect(cards).toHaveLength(24);
+    const seen = new Set<number>();
+    for (let i = 0; i < 24; i++) {
+      if (seen.has(i)) continue;
+      const j = deck.indexOf(deck[i]!, i + 1);
+      seen.add(i).add(j);
+      await user.click(cards[i]!);
+      await user.click(cards[j]!);
+    }
+    expect(getProfile()).toMatchObject({ credits: 25, memory: { best: 9, bestMedium: 12, bestHard: null, cases: 2 } });
+    expect(await screen.findByText('CASE CLOSED')).toBeInTheDocument();
+    expect(screen.getByText('ALL FILES RECOVERED').parentElement).toHaveTextContent('+25 W');
+    await user.click(screen.getByRole('button', { name: 'Change level' }));
+    await user.click(screen.getByRole('button', { name: /HARD/ }));
+    await user.click(screen.getByRole('button', { name: /OPEN THE FILES/ }));
+    expect(container.querySelector('.board.lv-hard')!.children).toHaveLength(36);
+    expect(screen.getAllByRole('button', { name: /face down/ })).toHaveLength(36);
   });
 
   it('shows Skeeter and the car evidence in the equipped cosmetics', async () => {

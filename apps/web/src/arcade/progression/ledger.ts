@@ -11,7 +11,7 @@
  */
 import { isRemovableSlot, itemOf, type CosmeticId, type CosmeticItem, type RemovableSlot } from './catalog.ts';
 import { RECENT_RUNS_LIMIT, type DailyClaim, type PlayerProfile } from './profile.ts';
-import { dailyDriveReward, crocHopReward, memoryReward, wholeMeters, type DailyBreakdown } from './rewards.ts';
+import { dailyDriveReward, crocHopReward, memoryReward, type MemoryLevel, TEETH_CPU_WIN_W, teethRunReward, wholeMeters, type DailyBreakdown } from './rewards.ts';
 
 export type Tx<T> = { profile: PlayerProfile; outcome: T };
 
@@ -86,17 +86,49 @@ export function claimJumpRun(p: PlayerProfile, run: { runId: string; meters: num
   };
 }
 
-/** A completed Memory Files case. */
-export function claimMemoryCase(p: PlayerProfile, run: { runId: string; moves: number }): Tx<RunOutcome> {
+const MEMORY_BEST_KEY = { easy: 'best', medium: 'bestMedium', hard: 'bestHard' } as const;
+
+/** A completed Memory Files case at `level` (Easy when omitted). Each level keeps its own best. */
+export function claimMemoryCase(p: PlayerProfile, run: { runId: string; moves: number; level?: MemoryLevel }): Tx<RunOutcome> {
+  const level = run.level ?? 'easy';
   if (!validRunId(run.runId)) return unchanged(p, { status: 'invalid' });
   if (p.recentRuns.includes(run.runId)) return unchanged(p, { status: 'duplicate' });
-  const amount = memoryReward(run.moves);
+  const amount = memoryReward(run.moves, level);
   if (amount === 0) return unchanged(p, { status: 'invalid' });
-  const personalBest = p.memory.best === null || run.moves < p.memory.best;
-  const best = personalBest ? run.moves : p.memory.best!;
+  const key = MEMORY_BEST_KEY[level];
+  const prev = p.memory[key];
+  const personalBest = prev === null || run.moves < prev;
+  const best = personalBest ? run.moves : prev;
   return {
-    profile: { ...p, ...credit(p, amount), memory: { best, cases: p.memory.cases + 1 }, recentRuns: rememberRun(p, run.runId) },
+    profile: { ...p, ...credit(p, amount), memory: { ...p.memory, [key]: best, cases: p.memory.cases + 1 }, recentRuns: rememberRun(p, run.runId) },
     outcome: { status: 'granted', amount, personalBest, best },
+  };
+}
+
+/** A finished Avoid the Bite run (the player got bitten). Unfinished runs are never submitted. */
+export function claimTeethRun(p: PlayerProfile, run: { runId: string; safeTeeth: number }): Tx<RunOutcome> {
+  if (!validRunId(run.runId)) return unchanged(p, { status: 'invalid' });
+  if (p.recentRuns.includes(run.runId)) return unchanged(p, { status: 'duplicate' });
+  const safe = Number.isFinite(run.safeTeeth) && run.safeTeeth > 0 ? Math.floor(run.safeTeeth) : 0;
+  const amount = teethRunReward(safe);
+  const personalBest = safe > p.teeth.best;
+  const best = Math.max(p.teeth.best, safe);
+  return {
+    profile: { ...p, ...credit(p, amount), teeth: { ...p.teeth, best, runs: p.teeth.runs + 1 }, recentRuns: rememberRun(p, run.runId) },
+    outcome: { status: 'granted', amount, personalBest, best },
+  };
+}
+
+/** A finished best-of-three match against the CPU. Only a win pays; `best` is the total of matches won. */
+export function claimTeethMatch(p: PlayerProfile, match: { runId: string; won: boolean }): Tx<RunOutcome> {
+  if (!validRunId(match.runId)) return unchanged(p, { status: 'invalid' });
+  if (p.recentRuns.includes(match.runId)) return unchanged(p, { status: 'duplicate' });
+  const won = match.won === true;
+  const amount = won ? TEETH_CPU_WIN_W : 0;
+  const cpuWins = p.teeth.cpuWins + (won ? 1 : 0);
+  return {
+    profile: { ...p, ...credit(p, amount), teeth: { ...p.teeth, cpuMatches: p.teeth.cpuMatches + 1, cpuWins }, recentRuns: rememberRun(p, match.runId) },
+    outcome: { status: 'granted', amount, personalBest: false, best: cpuWins },
   };
 }
 

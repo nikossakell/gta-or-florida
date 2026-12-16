@@ -109,7 +109,7 @@ export function CrocHop() {
     ctl.current?.resume();
   };
 
-  // Keyboard: Space / ↑ / W jump, P (or Escape) pauses and resumes.
+  // Keyboard: Space / ↑ / W jump, hold ↓ / S to duck, P (or Escape) pauses and resumes.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -127,10 +127,34 @@ export function CrocHop() {
         e.preventDefault();
         if (!e.repeat) ctl.current?.jump();
       }
+      if ((k === 'arrowdown' || k === 's') && p === 'running') {
+        e.preventDefault();
+        ctl.current?.duck(true);
+      }
     }
+    function onKeyUp(e: KeyboardEvent) {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowdown' || k === 's') ctl.current?.duck(false);
+    }
+    const release = () => ctl.current?.duck(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', release);
+    };
   }, []);
+
+  // Touch: hold the DUCK button (the rest of the stage still jumps on tap).
+  const duckDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (phaseRef.current !== 'running') return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    ctl.current?.duck(true);
+  };
+  const duckUp = () => ctl.current?.duck(false);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (phaseRef.current !== 'running' || (e.target instanceof Element && e.target.closest('button, a'))) return;
@@ -170,19 +194,35 @@ export function CrocHop() {
         ref={stage}
         className={`jstage${phase === 'crash' || phase === 'results' ? ' dead' : ''}${phase === 'crash' && !rm ? ' hit' : ''}`}
         tabIndex={-1}
-        aria-label="Croc Hop play area. Press Space or tap to jump."
+        aria-label="Croc Hop play area. Press Space or tap to jump, hold the down arrow to duck."
         onPointerDown={onPointerDown}
       >
         <canvas ref={canvas} className="jcan" width={320} height={160} aria-hidden="true" />
+
+        {phase === 'running' && (
+          <button
+            type="button"
+            className="jduck"
+            aria-label="Duck (hold)"
+            tabIndex={-1}
+            onPointerDown={duckDown}
+            onPointerUp={duckUp}
+            onPointerCancel={duckUp}
+            onLostPointerCapture={duckUp}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            ▼ DUCK
+          </button>
+        )}
 
         {phase === 'ready' && (
           <div className="jover">
             <div className="jcard">
               <Skeeter state="idle" size="none" className="jskeeter" decorative />
               <p className="jt">READY TO RUN?</p>
-              <p className="jp">Skeeter runs on his own. Jump the junk. The longer you last, the faster it gets.</p>
+              <p className="jp">Skeeter runs on his own. Jump the junk, duck the seagulls. The longer you last, the faster it gets.</p>
               <p className="jkeys">
-                <kbd>Space</kbd> <kbd>↑</kbd> click or tap to jump · <kbd>P</kbd> pause
+                <kbd>Space</kbd> <kbd>↑</kbd> or tap to jump · hold <kbd>↓</kbd> or DUCK to duck · <kbd>P</kbd> pause
               </p>
               <p className="jp small">
                 Best: <b>{best ? `${fmtW(best)} m` : 'none yet'}</b> · 1 W per {JUMP_METERS_PER_W} m, up to {JUMP_MAX_W} W a run
@@ -256,7 +296,7 @@ export function CrocHop() {
       <p className="sr" aria-live="polite">
         {phase === 'paused' ? 'Paused.' : phase === 'crash' && result ? `Wasted. ${result.meters} metres.` : ''}
       </p>
-      <p className="help lab">Space · ↑ · click or tap to jump. P to pause. Cosmetics are visual only.</p>
+      <p className="help lab">Space · ↑ · click or tap to jump. Hold ↓ (or the DUCK button) to duck under seagulls. P to pause. Cosmetics are visual only.</p>
     </div>
   );
 }

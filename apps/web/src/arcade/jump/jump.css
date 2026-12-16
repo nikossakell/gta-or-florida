@@ -18,3 +18,7 @@
 .game-head .iconbtn[disabled]{opacity:.45;cursor:default}
 @media(max-width:640px){.jcard.over .jskeeter{display:none}.jcard.over{gap:6px}.jcard.over .jstats dd{font-size:13px}.jcard.over .jreward{padding:6px 10px}.jcard.over .jreward b{font-size:14px}.jcard .arcade.small{min-height:46px;padding:6px 12px}.jcard .btn2{min-height:44px}.jover{padding:8px}.jstage{height:290px}.jskeeter{width:48px;height:48px}.jp{font-size:14px}}
 body.rm .wasted span{animation:none}
+/* Hold to duck. Shown on touch screens only; keyboards use ↓ / S. */
+.jduck{display:none;position:absolute;right:10px;bottom:10px;z-index:2;min-width:88px;min-height:52px;padding:0 12px;background:rgba(20,15,43,.72);border:3px solid var(--teal);color:var(--teal);font-family:var(--px);font-size:11px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jduck:active{background:var(--teal);color:var(--night)}
+@media(hover:none) and (pointer:coarse){.jduck{display:block}}
