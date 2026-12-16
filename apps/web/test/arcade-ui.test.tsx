@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArcadeBar } from '../src/arcade/components/ArcadeBar.tsx';
 import { Garage } from '../src/arcade/garage/Garage.tsx';
-import { GatorJump } from '../src/arcade/jump/GatorJump.tsx';
+import { CrocHop } from '../src/arcade/jump/CrocHop.tsx';
 import { MemoryFiles } from '../src/arcade/memory/MemoryFiles.tsx';
 import { CARDS, EVIDENCE_POOL, flip, newCase, resolveMismatch, shuffle } from '../src/arcade/memory/logic.ts';
 import { grantDailyDriveReward } from '../src/arcade/progression/actions.ts';
@@ -17,7 +17,7 @@ import { defaultProfile, type PlayerProfile } from '../src/arcade/progression/pr
 import { getProfile, PROFILE_KEY, resetProfileStoreForTests } from '../src/arcade/progression/store.ts';
 import { provideSprites, type SpriteRenderer } from '../src/arcade/sprites/render.ts';
 import { seeded } from '../src/arcade/sprites/scenery.ts';
-import { Gus, gusAlt } from '../src/daily-drive/components/Gus.tsx';
+import { Skeeter, skeeterAlt } from '../src/daily-drive/components/Skeeter.tsx';
 import { DriveMap } from '../src/daily-drive/components/DriveMap.tsx';
 import { Postcard } from '../src/daily-drive/components/Postcard.tsx';
 import { provideEngine, type Engine } from '../src/daily-drive/engine.ts';
@@ -28,8 +28,8 @@ import { saveResult, type StoredResult } from '../src/lib/storage.ts';
 // ---- a fake sprite renderer: URLs that spell out the key, so tests can see what is worn ----
 const fakeCanvas = (key: string) => ({ key }) as unknown as CanvasImageSource;
 const fakeSprites: SpriteRenderer = {
-  gusUrl: (s, f, l) => `data:gus/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`,
-  gusCanvas: (s, f, l) => fakeCanvas(`gus/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`),
+  skeeterUrl: (s, f, l) => `data:skeeter/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`,
+  skeeterCanvas: (s, f, l) => fakeCanvas(`skeeter/${s}/${f}/${l.skin}.${l.head}.${l.eyes}.${l.outfit}`),
   carUrl: (f, p, s) => `data:car/${f}/${p}.${s}`,
   carCanvas: (f, p, s) => fakeCanvas(`car/${f}/${p}.${s}`),
 };
@@ -92,7 +92,7 @@ function renderApp(ui: () => ReactNode, path = '/', opts: { garage?: boolean; qu
     routes[0] = createRoute({
       getParentRoute: () => rootRoute,
       path: '/garage',
-      validateSearch: (s: Record<string, unknown>): { tab?: GarageTab } => (s.tab === 'gus' || s.tab === 'ride' ? { tab: s.tab } : {}),
+      validateSearch: (s: Record<string, unknown>): { tab?: GarageTab } => (s.tab === 'skeeter' || s.tab === 'ride' ? { tab: s.tab } : {}),
       component: ui,
     });
   }
@@ -142,19 +142,19 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
 
   it('keeps the Daily Drive first, with three plain links to the extras below it', async () => {
     landingWithToday();
-    expect(await screen.findByRole('link', { name: /W Credits: 0\. Open Gus’ Garage/ })).toHaveTextContent('0W');
+    expect(await screen.findByRole('link', { name: /W Credits: 0\. Open Skeeter’s Garage/ })).toHaveTextContent('0W');
     expect(screen.getByRole('heading', { level: 1 }).textContent?.replace(/\s+/g, '')).toBe('WASTEDORFLORIDA');
     expect(screen.getByRole('link', { name: /START DRIVE/ })).toHaveAttribute('href', '/play');
     const nav = screen.getByRole('navigation', { name: 'Arcade extras' });
     const links = within(nav).getAllByRole('link');
     expect(links.map((l) => [l.className, l.getAttribute('href')])).toEqual([
-      ['entry mini jump', '/gator-jump'],
+      ['entry mini jump', '/croc-hop'],
       ['entry mini mem', '/memory-files'],
       ['entry mini gar', '/garage'],
     ]);
-    expect(links[0]).toHaveTextContent(/GATOR JUMP.*BEST — M.*UP TO 25 W/);
-    expect(links[1]).toHaveTextContent(/WASTED MEMORY FILES.*NO BEST YET.*UP TO 10 W/);
-    expect(links[2]).toHaveTextContent(/GUS’ GARAGE.*0\/11 UNLOCKED.*NEXT 250 W/);
+    expect(links[0]).toHaveTextContent(/CROC HOP.*BEST — M.*UP TO 25 W/);
+    expect(links[1]).toHaveTextContent(/WASTED FILES.*NO BEST YET.*UP TO 10 W/);
+    expect(links[2]).toHaveTextContent(/SKEETER’S GARAGE.*0\/11 UNLOCKED.*NEXT 250 W/);
     // No PLAY / ENTER buttons on the extras: the Daily Drive is the one call to action.
     expect(nav.textContent).not.toMatch(/\bPLAY\b|\bENTER\b/);
     // The extras come after the Daily Drive in reading order.
@@ -181,9 +181,9 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
       .map((l) => [l.textContent, l.getAttribute('href')]);
     expect(hrefs).toEqual([
       ['Daily Drive', '/'],
-      ['Gator Jump', '/gator-jump'],
+      ['Croc Hop', '/croc-hop'],
       ['Wasted Memory Files', '/memory-files'],
-      ['Gus’ Garage', '/garage'],
+      ['Skeeter’s Garage', '/garage'],
       ['Past rounds', '/archive'],
       ['About', '/about'],
       ['Privacy policy', '/about#privacy'],
@@ -198,7 +198,7 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
   it('closes the sidebar when a game is picked', async () => {
     landingWithToday({ garage: true });
     await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
-    await userEvent.click(within(screen.getByRole('dialog', { name: 'MENU' })).getByRole('link', { name: 'Gus’ Garage' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'MENU' })).getByRole('link', { name: 'Skeeter’s Garage' }));
     expect(await screen.findByRole('tablist')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'MENU' })).toBeNull();
   });
@@ -224,7 +224,7 @@ describe('Daily Drive landing: arcade extras and sidebar', () => {
   });
 
   it('opens each mini-game on its lobby, not mid-game', async () => {
-    const j = renderApp(GatorJump, '/gator-jump');
+    const j = renderApp(CrocHop, '/croc-hop');
     expect(await screen.findByRole('button', { name: /START RUN/ })).toBeInTheDocument();
     expect(screen.queryByText('WASTED')).toBeNull();
     j.unmount();
@@ -287,20 +287,20 @@ describe('Daily Drive results: W Credits panel', () => {
   it('links back to the arcade and on to the garage', async () => {
     renderApp(() => <DriveResults result={result()} />);
     expect(await screen.findByRole('link', { name: 'Back to arcade' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Spend in Gus’ Garage' })).toHaveAttribute('href', '/garage');
+    expect(screen.getByRole('link', { name: 'Spend in Skeeter’s Garage' })).toHaveAttribute('href', '/garage');
   });
 });
 
 // ------------------------------------------------------------------ garage
 
-describe('Gus’ Garage', () => {
+describe('Skeeter’s Garage', () => {
   it('previews without saving, confirms with balance / price / remaining, then unlocks without equipping', async () => {
     seedProfile({ credits: 1000, earnedTotal: 1000 });
     const user = userEvent.setup();
     renderApp(Garage, '/garage');
     await user.click(await screen.findByRole('button', { name: /^Ocean Blue, Paint, locked, 450 W, affordable/ }));
     expect(screen.getByText('PREVIEW · NOT EQUIPPED')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Preview: Ocean Blue · Classic Gus/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Preview: Ocean Blue · Classic Skeeter/ })).toBeInTheDocument();
     expect(getProfile().equipped.paint).toBe('pink'); // preview never persists
     expect(localStorage.getItem(PROFILE_KEY)).toContain('"paint":"pink"');
 
@@ -333,7 +333,7 @@ describe('Gus’ Garage', () => {
     const poor = screen.getByRole('dialog', { name: 'NOT ENOUGH W CREDITS' });
     expect(poor).toHaveTextContent('Golden Cruiser costs 3,000 W. You have 100 W, so you need 2,900 W more.');
     expect(within(poor).getByRole('link', { name: 'DAILY DRIVE' })).toHaveAttribute('href', '/');
-    expect(within(poor).getByRole('link', { name: 'GATOR JUMP' })).toHaveAttribute('href', '/gator-jump');
+    expect(within(poor).getByRole('link', { name: 'CROC HOP' })).toHaveAttribute('href', '/croc-hop');
     expect(within(poor).getByRole('link', { name: 'MEMORY FILES' })).toHaveAttribute('href', '/memory-files');
     expect(getProfile().credits).toBe(100);
     expect(getProfile().owned).not.toContain('gold');
@@ -350,7 +350,7 @@ describe('Gus’ Garage', () => {
     expect(poor).toHaveTextContent('Done today');
   });
 
-  it('switches tabs with the arrow keys, filters Gus items, and removes headwear', async () => {
+  it('switches tabs with the arrow keys, filters Skeeter items, and removes headwear', async () => {
     seedProfile({ owned: ['pink', 'classic', 'sig', 'cap'], equipped: { paint: 'pink', skin: 'classic', head: 'cap', eyes: 'sig', outfit: 'none' } });
     const user = userEvent.setup();
     const { router } = renderApp(Garage, '/garage');
@@ -358,11 +358,11 @@ describe('Gus’ Garage', () => {
     expect(ride).toHaveAttribute('aria-selected', 'true');
     ride.focus();
     await user.keyboard('{ArrowRight}');
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'YOUR GUS' })).toHaveAttribute('aria-selected', 'true'));
-    expect(router.state.location.search).toEqual({ tab: 'gus' });
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'YOUR SKEETER' })).toHaveAttribute('aria-selected', 'true'));
+    expect(router.state.location.search).toEqual({ tab: 'skeeter' });
     await user.click(screen.getByRole('button', { name: 'HEADWEAR' }));
     expect(screen.getAllByRole('button', { name: /, Headwear, / })).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: /Purple Gus/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Purple Skeeter/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: /^Baseball Cap, Headwear, equipped/ }));
     await user.click(screen.getByRole('button', { name: 'REMOVE' }));
     expect(getProfile().equipped.head).toBe('none');
@@ -446,7 +446,7 @@ describe('Memory Files: screen', () => {
   it('pays 10 W once for a perfect case, before the CASE CLOSED reveal', async () => {
     const user = userEvent.setup();
     const { container } = renderApp(MemoryFiles, '/memory-files');
-    expect(await screen.findByRole('img', { name: 'Detective Gus in a fedora and trench coat' })).toHaveAttribute('src', 'data:gus/idle/0/classic.fedora.sig.detective');
+    expect(await screen.findByRole('img', { name: 'Detective Skeeter in a fedora and trench coat' })).toHaveAttribute('src', 'data:skeeter/idle/0/classic.fedora.sig.detective');
     await user.click(await screen.findByRole('button', { name: /OPEN THE FILES/ }));
     const deck = deckOf(container);
     expect(deck).toHaveLength(12);
@@ -492,18 +492,18 @@ describe('Memory Files: screen', () => {
     expect(getProfile().memory.cases).toBe(0);
   });
 
-  it('shows Gus and the car evidence in the equipped cosmetics', async () => {
+  it('shows Skeeter and the car evidence in the equipped cosmetics', async () => {
     seedProfile({ owned: ['pink', 'classic', 'sig', 'purple', 'midnight'], equipped: { paint: 'midnight', skin: 'purple', head: 'none', eyes: 'sig', outfit: 'none' } });
     const { container } = renderApp(MemoryFiles, '/memory-files');
     await userEvent.click(await screen.findByRole('button', { name: /OPEN THE FILES/ }));
-    for (const img of container.querySelectorAll<HTMLImageElement>('img.ev-gus')) expect(img.src).toContain('purple.none.sig.none');
+    for (const img of container.querySelectorAll<HTMLImageElement>('img.ev-skeeter')) expect(img.src).toContain('purple.none.sig.none');
     for (const img of container.querySelectorAll<HTMLImageElement>('img.ev-car')) expect(img.getAttribute('src')).toBe('data:car/0/midnight.purple');
   });
 });
 
-// ------------------------------------------------------------------ gator jump
+// ------------------------------------------------------------------ croc jump
 
-describe('Gator Jump: screen', () => {
+describe('Croc Hop: screen', () => {
   let frames: FrameRequestCallback[] = [];
   let now = 0;
   beforeEach(() => {
@@ -525,9 +525,9 @@ describe('Gator Jump: screen', () => {
     }
   }
 
-  it('runs, pauses with P, and pays exactly once when Gus crashes', async () => {
+  it('runs, pauses with P, and pays exactly once when Skeeter crashes', async () => {
     const user = userEvent.setup({ delay: null });
-    renderApp(GatorJump, '/gator-jump');
+    renderApp(CrocHop, '/croc-hop');
     await user.click(await screen.findByRole('button', { name: /START RUN/ }));
     pump(1);
     const dist = screen.getByText(/^\d{4} M$/);
@@ -550,7 +550,7 @@ describe('Gator Jump: screen', () => {
   });
 
   it('pauses itself when the tab is hidden', async () => {
-    renderApp(GatorJump, '/gator-jump');
+    renderApp(CrocHop, '/croc-hop');
     await userEvent.click(await screen.findByRole('button', { name: /START RUN/ }));
     pump(0.5);
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
@@ -563,7 +563,7 @@ describe('Gator Jump: screen', () => {
   });
 
   it('leaving an unfinished run pays nothing and stops the loop', async () => {
-    const { unmount } = renderApp(GatorJump, '/gator-jump');
+    const { unmount } = renderApp(CrocHop, '/croc-hop');
     await userEvent.click(await screen.findByRole('button', { name: /START RUN/ }));
     pump(2);
     unmount();
@@ -580,9 +580,9 @@ describe('cosmetics on every screen', () => {
     seedProfile({ owned: ['pink', 'classic', 'sig', 'gold', 'golden', 'cowboy', 'shades', 'detective'], equipped: look });
   });
 
-  it('Gus (Daily Drive reactions, menu, results) wears the equipped look', () => {
-    renderApp(() => <Gus state="nervous" />);
-    return waitFor(() => expect(screen.getByRole('img', { name: gusAlt('nervous') })).toHaveAttribute('src', 'data:gus/nervous/0/golden.cowboy.shades.detective'));
+  it('Skeeter (Daily Drive reactions, menu, results) wears the equipped look', () => {
+    renderApp(() => <Skeeter state="nervous" />);
+    return waitFor(() => expect(screen.getByRole('img', { name: skeeterAlt('nervous') })).toHaveAttribute('src', 'data:skeeter/nervous/0/golden.cowboy.shades.detective'));
   });
 
   it('the road-trip car and the postcard use the equipped paint and skin', async () => {
@@ -594,15 +594,15 @@ describe('cosmetics on every screen', () => {
     ));
     await waitFor(() => expect(engine.setCarFrames).toHaveBeenCalledWith(['data:car/0/gold.golden', 'data:car/1/gold.golden']));
     await waitFor(() => expect(engine.drawArt).toHaveBeenCalled());
-    const opts = engine.drawArt.mock.calls.at(-1)![2] as { car: { key: string }; gusLow: { key: string } };
+    const opts = engine.drawArt.mock.calls.at(-1)![2] as { car: { key: string }; skeeterLow: { key: string } };
     expect(opts.car.key).toBe('car/0/gold.golden');
-    expect(opts.gusLow.key).toBe('gus/low/0/golden.cowboy.shades.detective');
+    expect(opts.skeeterLow.key).toBe('skeeter/low/0/golden.cowboy.shades.detective');
   });
 
   it('the garage stage shows the equipped look until something is previewed', async () => {
     renderApp(Garage, '/garage');
-    const stage = await screen.findByRole('img', { name: /^Preview: Golden Cruiser · Golden Gus · Cowboy Hat · Neon Sunglasses · Detective Set/ });
+    const stage = await screen.findByRole('img', { name: /^Preview: Golden Cruiser · Golden Skeeter · Cowboy Hat · Neon Sunglasses · Detective Set/ });
     expect(stage.querySelector('.gcar')).toHaveAttribute('src', expect.stringMatching(/^data:car\/[01]\/gold\.golden$/));
-    expect(stage.querySelector('.ggus')).toHaveAttribute('src', expect.stringMatching(/golden\.cowboy\.shades\.detective$/));
+    expect(stage.querySelector('.gskeeter')).toHaveAttribute('src', expect.stringMatching(/golden\.cowboy\.shades\.detective$/));
   });
 });

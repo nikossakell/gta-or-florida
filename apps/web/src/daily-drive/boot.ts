@@ -19,7 +19,7 @@ import { startMusic } from './lib/music.ts';
 
 engine.setReducedMotion(prefersReducedMotion);
 provideEngine(engine);
-// Gus and the convertible with the player's cosmetics (cached per state, frame and look).
+// Skeeter and the convertible with the player's cosmetics (cached per state, frame and look).
 provideSprites(createCanvasRenderer());
 startMusic();
 

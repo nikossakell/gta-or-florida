@@ -1,5 +1,5 @@
 /**
- * Owns the Gator Jump canvas and its requestAnimationFrame loop. React only tells it to start,
+ * Owns the Croc Hop canvas and its requestAnimationFrame loop. React only tells it to start,
  * pause, resume or jump and listens for metres and the crash; the simulation never lives in React state.
  */
 import branchUrl from '../assets/jump/branch@4x.png';
@@ -9,10 +9,10 @@ import flamingoUrl from '../assets/jump/flamingo@4x.png';
 import midUrl from '../assets/jump/mid-buildings-palms@1x.png';
 import signUrl from '../assets/jump/sign@4x.png';
 import trashUrl from '../assets/jump/trash@4x.png';
-import type { GusLayers, GusState } from '../sprites/gus.ts';
+import type { SkeeterLayers, SkeeterState } from '../sprites/skeeter.ts';
 import type { Frame, SpriteRenderer } from '../sprites/render.ts';
 import { drawAt1x, F, loadImage, skyBands, sun, seeded, type Ctx } from '../sprites/scenery.ts';
-import { advance, createSim, GROUND, GUS_FEET, GX, H, jump, metersOf, OB_SIZE, type ObType, type Sim } from './sim.ts';
+import { advance, createSim, GROUND, SKEETER_FEET, GX, H, jump, metersOf, OB_SIZE, type ObType, type Sim } from './sim.ts';
 
 const OB_URL: Record<ObType, string> = { cone: coneUrl, trash: trashUrl, sign: signUrl, branch: branchUrl, flamingo: flamingoUrl };
 export const JUMP_IMAGES = [farUrl, midUrl, ...Object.values(OB_URL)];
@@ -21,7 +21,7 @@ export type Mood = 'idle' | 'dead' | 'perfect';
 
 export type ControllerOptions = {
   sprites: () => SpriteRenderer | null;
-  layers: () => GusLayers;
+  layers: () => SkeeterLayers;
   reducedMotion: () => boolean;
   onMeters: (m: number) => void;
   onCrash: (m: number) => void;
@@ -96,7 +96,7 @@ export class JumpController {
     if (this.running) jump(this.sim);
   }
 
-  /** Static frames between runs (ready screen, results), with Gus in the given mood. */
+  /** Static frames between runs (ready screen, results), with Skeeter in the given mood. */
   show(mood: Mood, frame: Frame = 0): void {
     this.mood = mood;
     this.idleFrame = frame;
@@ -171,7 +171,7 @@ export class JumpController {
       const size = OB_SIZE[o.type];
       if (o.x < W + 4) drawAt1x(c, loadImage(OB_URL[o.type]), Math.round(o.x), GROUND - size.h + 1);
     }
-    let state: GusState = 'idle';
+    let state: SkeeterState = 'idle';
     let frame: Frame = this.idleFrame;
     if (this.running || (!s.crashed && s.t > 0)) {
       if (s.gy < -0.5) {
@@ -183,8 +183,8 @@ export class JumpController {
       }
     }
     if (s.crashed || this.mood !== 'idle') state = this.mood === 'idle' ? 'dead' : this.mood;
-    const gus = this.opts.sprites()?.gusCanvas(state, frame, this.opts.layers());
-    if (gus) c.drawImage(gus, GX, GROUND - GUS_FEET + Math.round(s.gy));
+    const skeeter = this.opts.sprites()?.skeeterCanvas(state, frame, this.opts.layers());
+    if (skeeter) c.drawImage(skeeter, GX, GROUND - SKEETER_FEET + Math.round(s.gy));
   }
 }
 

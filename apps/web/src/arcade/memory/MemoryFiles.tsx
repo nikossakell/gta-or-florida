@@ -139,7 +139,7 @@ export function MemoryFiles() {
       {phase === 'start' && (
         <div className="casefile">
           <div className="cf-art">
-            <DetectiveGus />
+            <DetectiveSkeeter />
           </div>
           <div className="cf-body">
             <p className="cf-no">CASE #WF-1214 · EVIDENCE ROOM B</p>
@@ -248,22 +248,22 @@ function Tiers({ hit = 0 }: { hit?: number }) {
   );
 }
 
-/** Gus and the convertible are drawn by the sprite renderer in the player's equipped cosmetics. */
+/** Skeeter and the convertible are drawn by the sprite renderer in the player's equipped cosmetics. */
 function EvidenceIcon({ id }: { id: EvidenceId }) {
   const sprites = useSprites();
   const look = useProfile().equipped;
-  const src = id === 'gus' ? sprites?.gusUrl('idle', 0, layersOf(look)) : id === 'car' ? sprites?.carUrl(0, look.paint, look.skin) : ICON[id];
+  const src = id === 'skeeter' ? sprites?.skeeterUrl('idle', 0, layersOf(look)) : id === 'car' ? sprites?.carUrl(0, look.paint, look.skin) : ICON[id];
   return src ? <img className={`sprite ev-${id}`} src={src} alt="" /> : <span className={`ev-${id}`} />;
 }
 
-function DetectiveGus() {
+function DetectiveSkeeter() {
   const sprites = useSprites();
   const look = useProfile().equipped;
   const f = useSpriteFrame();
-  const src = sprites?.gusUrl('idle', f, { ...layersOf(look), head: 'fedora', outfit: 'detective' });
+  const src = sprites?.skeeterUrl('idle', f, { ...layersOf(look), head: 'fedora', outfit: 'detective' });
   return src ? (
-    <img className="sprite detgus" src={src} alt="Detective Gus in a fedora and trench coat" />
+    <img className="sprite detskeeter" src={src} alt="Detective Skeeter in a fedora and trench coat" />
   ) : (
-    <span className="detgus" role="img" aria-label="Detective Gus in a fedora and trench coat" />
+    <span className="detskeeter" role="img" aria-label="Detective Skeeter in a fedora and trench coat" />
   );
 }

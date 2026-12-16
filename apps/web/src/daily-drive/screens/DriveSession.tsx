@@ -7,7 +7,7 @@ import { Banner } from '../components/Banner.tsx';
 import { Burst, type BurstAt } from '../components/Burst.tsx';
 import { CheckpointRoute, checkpointStates } from '../components/CheckpointRoute.tsx';
 import { DriveMap, type MapMark } from '../components/DriveMap.tsx';
-import { Gus, useMascotLine } from '../components/Gus.tsx';
+import { Skeeter, useMascotLine } from '../components/Skeeter.tsx';
 import { HudTimer } from '../components/HudTimer.tsx';
 import { LegalFooter } from '../components/LegalFooter.tsx';
 import { MusicToggle } from '../components/MusicToggle.tsx';
@@ -160,7 +160,7 @@ export function DriveSession({ label, number, questions, state, remainingMs, lim
                   <div className="bubble sm" aria-hidden="true">
                     {line}
                   </div>
-                  <Gus state={mood} />
+                  <Skeeter state={mood} />
                 </div>
               </div>
               <h1 id={`q-${question.id}`} ref={headingRef} tabIndex={-1} className="headline">

@@ -28,8 +28,8 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 // The mini-games and the garage are split into their own chunks; the landing and Daily Drive stay in the main bundle.
 const jumpRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/gator-jump',
-  component: lazyRouteComponent(() => import('./arcade/jump/GatorJump.tsx'), 'GatorJump'),
+  path: '/croc-hop',
+  component: lazyRouteComponent(() => import('./arcade/jump/CrocHop.tsx'), 'CrocHop'),
 });
 const memoryRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -39,7 +39,7 @@ const memoryRoute = createRoute({
 const garageRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/garage',
-  validateSearch: (search: Record<string, unknown>): { tab?: GarageTab } => (search.tab === 'gus' || search.tab === 'ride' ? { tab: search.tab } : {}),
+  validateSearch: (search: Record<string, unknown>): { tab?: GarageTab } => (search.tab === 'skeeter' || search.tab === 'ride' ? { tab: search.tab } : {}),
   component: lazyRouteComponent(() => import('./arcade/garage/Garage.tsx'), 'Garage'),
 });
 

@@ -15,11 +15,11 @@ import { useUtcDay } from "../../lib/useUtcDay.ts";
 import { ArcadeLinks } from "../../arcade/menu/ArcadeLinks.tsx";
 import { ArcadeButton, arcadeClass } from "../components/ArcadeButton.tsx";
 import { DriveMap } from "../components/DriveMap.tsx";
-import { Gus } from "../components/Gus.tsx";
+import { Skeeter } from "../components/Skeeter.tsx";
 import { MusicToggle } from "../components/MusicToggle.tsx";
 import { COPY } from "../lib/copy.ts";
 
-/** Landing page: pitch, attract-mode road map, Gus, today’s drive and local stats. */
+/** Landing page: pitch, attract-mode road map, Skeeter, today’s drive and local stats. */
 export function DriveLanding() {
   const utcDay = useUtcDay();
   const today = useQuery(challengeQuery("today", utcDay));
@@ -72,9 +72,9 @@ export function DriveLanding() {
           />
         </div>
         <div className="meet">
-          <Gus state="idle" size="lg" />
+          <Skeeter state="idle" size="lg" />
           <div className="bubble">
-            Name’s Gus. I drive, you guess. Mind the gators. And the clock.
+            Name’s Skeeter. I drive, you guess. Mind the crocs. And the clock.
           </div>
         </div>
         <div className="hero-cta">

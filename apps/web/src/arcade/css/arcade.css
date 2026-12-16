@@ -1,6 +1,6 @@
 /*
  * Arcade expansion styles: shell (top bar, wallet, sidebar), landing extras, rewards, dialogs.
- * Game screens (Gator Jump, Memory Files, Gus' Garage) keep their styles in their own lazy-loaded files.
+ * Game screens (Croc Hop, Memory Files, Skeeter's Garage) keep their styles in their own lazy-loaded files.
  * Base tokens (--night, --plum, --pink, --teal, --orange, --yellow, --cream, --muted, fonts, --notch) live in
  * daily-drive.css; the arcade adds the few extra tokens below instead of repeating hex values.
  */
@@ -123,7 +123,7 @@ a.entry:active{transform:translate(4px,3px);background:#271a4c}
 .unlock{text-align:center;display:grid;justify-items:center;gap:8px}
 .unl{font-family:var(--px);font-size:22px;color:var(--yellow);text-shadow:3px 3px 0 var(--pinkD);margin:0;animation:ar-pop2 .5s steps(5)}
 .unlock h3{margin:0}
-.unlock .big.tcar{width:180px;height:90px}.unlock .big.tgus{width:128px;height:128px}
+.unlock .big.tcar{width:180px;height:90px}.unlock .big.tskeeter{width:128px;height:128px}
 
 /* ---------- arcade buttons used by the new screens ---------- */
 .gacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}

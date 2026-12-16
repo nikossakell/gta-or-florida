@@ -1,18 +1,18 @@
 /*
  * Daily Drive pixel engine (ES module). Original art; no third-party assets.
- * Renders Gus the gator, the convertible, the 5-zone road map, detours and postcard scenes
+ * Renders Skeeter the croc, the convertible, the 5-zone road map, detours and postcard scenes
  * from code, so every asset is reproducible and resolution-independent.
  * Requires a browser (canvas). Import once; sprites are built on first import.
  */
 export const ZONES=[{n:'Welcome to Florida',s:'Welcome'},{n:'Ocean Drive',s:'Ocean'},{n:'Seven Mile Bridge',s:'Bridge'},{n:'Everglades',s:'Glades'},{n:'Miami Skyline',s:'Miami'}];
-export const DETOUR=['DETOUR: wrong exit, classic','DETOUR: rollerblade parade','DETOUR: the old bridge. Bold.','DETOUR: gator has right of way','DETOUR: valet took the long way'];
+export const DETOUR=['DETOUR: wrong exit, classic','DETOUR: rollerblade parade','DETOUR: the old bridge. Bold.','DETOUR: croc has right of way','DETOUR: valet took the long way'];
 export const ICON={ok:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.5l2.5 2.5 4.5-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>',bad:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>'};
 let _rm=()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Override reduced-motion detection (e.g. from an in-app setting). */
 export function setReducedMotion(fn){_rm=fn;}
 const RM=()=>_rm();
 /* ================= PIXEL ENGINE ================= */
-const PAL={o:'#140F2B',g:'#41B465',d:'#22693F',l:'#9BE28E',c:'#FFF1D6',s:'#E6C796',k:'#0B0816',p:'#FF5FA2',q:'#B8236B',t:'#2DE2C8',w:'#FFFFFF',r:'#D93A55',y:'#FFD25A',b:'#8EE6FF',e:'#9A8FB5'};
+const PAL={o:'#140F2B',g:'#6FA03F',d:'#3F6526',l:'#B9D27E',c:'#FFF1D6',s:'#E6C796',k:'#0B0816',p:'#FF5FA2',q:'#B8236B',t:'#2DE2C8',w:'#FFFFFF',r:'#D93A55',y:'#FFD25A',b:'#8EE6FF',e:'#9A8FB5'};
 const grid=(w,h)=>Array.from({length:h},()=>Array(w).fill(''));
 function R(g,x,y,w,h,c){for(let j=y;j<y+h;j++){const row=g[j];if(!row)continue;for(let i=x;i<x+w;i++)if(i>=0&&i<row.length)row[i]=c;}}
 function P(g,pts,c){for(const [x,y] of pts){if(g[y]&&x>=0&&x<g[y].length)g[y][x]=c;}}
@@ -20,14 +20,15 @@ function FX(g,pts,c){for(const [x,y] of pts){if(g[y]&&x>=0&&x<g[y].length&&!g[y]
 function outline(g){const o=g.map(r=>r.slice());for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){if(g[y][x])continue;if(g[y][x-1]||g[y][x+1]||(g[y-1]&&g[y-1][x])||(g[y+1]&&g[y+1][x]))o[y][x]='o';}return o;}
 function toCanvas(g,sc=1){const c=document.createElement('canvas');c.width=g[0].length*sc;c.height=g.length*sc;const x=c.getContext('2d');for(let j=0;j<g.length;j++)for(let i=0;i<g[0].length;i++){const k=g[j][i];if(!k)continue;x.fillStyle=PAL[k]||k;x.fillRect(i*sc,j*sc,sc,sc);}return c;}
 
-/* --- Gus the gator, 32x32 --- */
-function gBody(g,t){R(g,3,25,6,3,'g');R(g,4,27,4,1,'d');R(g,1,t?23:22,2,4,'g');R(g,8,16,10,11,'g');R(g,8,16,2,11,'d');P(g,[[7,18],[7,21],[7,24]],'g');R(g,11,17,6,9,'c');R(g,11,19,6,1,'s');R(g,11,22,6,1,'s');R(g,8,27,4,2,'g');R(g,14,27,4,2,'g');P(g,[[8,28],[10,28],[14,28],[16,28]],'l');}
-function gHead(g,dy){R(g,8,5+dy,9,11,'g');R(g,9,3+dy,6,2,'g');R(g,17,8+dy,11,4,'g');R(g,18,8+dy,9,1,'l');R(g,26,7+dy,2,1,'g');P(g,[[27,8+dy]],'d');R(g,16,12+dy,11,2,'l');R(g,15,11+dy,2,3,'g');P(g,[[10,13+dy],[12,14+dy],[9,11+dy],[14,4+dy],[11,3+dy]],'d');}
-function smirk(g,dy){R(g,17,11+dy,10,1,'d');P(g,[[17,10+dy]],'d');P(g,[[19,12+dy],[22,12+dy],[25,12+dy]],'w');}
-function grin(g,dy){R(g,17,11+dy,10,1,'d');P(g,[[17,10+dy],[16,10+dy]],'d');for(let x=18;x<27;x+=2)P(g,[[x,12+dy]],'w');}
-function frown(g,dy){R(g,18,11+dy,9,1,'d');P(g,[[17,12+dy],[16,13+dy]],'d');P(g,[[21,12+dy]],'w');}
-function openMouth(g,dy){R(g,16,13+dy,11,2,'l');R(g,17,12+dy,9,1,'r');R(g,17,11+dy,10,1,'d');P(g,[[19,12+dy],[23,12+dy],[21,13+dy],[25,13+dy]],'w');}
-function clench(g,dy){R(g,17,11+dy,10,1,'d');P(g,[[19,10+dy],[23,10+dy]],'d');for(let x=18;x<26;x++)P(g,[[x,12+dy]],x%2?'w':'d');}
+/* --- Skeeter the croc, 32x32 --- */
+function gBody(g,t){R(g,3,25,6,3,'g');R(g,4,27,4,1,'d');R(g,1,t?23:22,2,4,'g');R(g,8,16,10,11,'g');R(g,8,16,2,11,'d');P(g,[[7,18],[7,21],[7,24],[4,24],[6,24],[2,21]],'g');P(g,[[9,17],[9,20],[9,23],[5,26],[7,26]],'d');R(g,11,17,6,9,'c');R(g,11,19,6,1,'s');R(g,11,22,6,1,'s');R(g,8,27,4,2,'g');R(g,14,27,4,2,'g');P(g,[[8,28],[10,28],[14,28],[16,28]],'l');}
+function gHead(g,dy){R(g,8,5+dy,9,11,'g');R(g,9,3+dy,6,2,'g');R(g,17,8+dy,6,1,'g');R(g,17,9+dy,13,3,'g');R(g,18,8+dy,4,1,'l');R(g,23,9+dy,5,1,'l');R(g,27,8+dy,2,1,'g');P(g,[[28,8+dy]],'d');R(g,16,12+dy,13,1,'l');R(g,16,13+dy,9,1,'l');R(g,15,11+dy,2,3,'g');P(g,[[10,13+dy],[12,14+dy],[9,11+dy],[14,4+dy],[11,3+dy],[13,3+dy]],'d');}
+function teeth(g,dy,up,down){P(g,up.map(x=>[x,12+dy]),'w');P(g,down.map(x=>[x,10+dy]),'w');P(g,[[26,9+dy],[26,10+dy]],'w');}
+function smirk(g,dy){R(g,17,11+dy,12,1,'d');P(g,[[17,10+dy]],'d');teeth(g,dy,[20,24,28],[22]);}
+function grin(g,dy){R(g,17,11+dy,12,1,'d');P(g,[[17,10+dy],[16,10+dy]],'d');teeth(g,dy,[18,20,22,24,28],[19,21,23]);}
+function frown(g,dy){R(g,18,11+dy,11,1,'d');P(g,[[17,12+dy],[16,13+dy]],'d');teeth(g,dy,[22,28],[]);}
+function openMouth(g,dy){R(g,16,12+dy,13,1,'r');R(g,16,13+dy,12,2,'l');R(g,17,11+dy,12,1,'d');P(g,[[19,12+dy],[22,12+dy],[25,12+dy],[28,12+dy],[20,13+dy],[23,13+dy],[26,13+dy]],'w');P(g,[[26,9+dy],[26,10+dy]],'w');}
+function clench(g,dy){R(g,17,11+dy,12,1,'d');P(g,[[19,10+dy],[23,10+dy]],'d');for(let x=18;x<29;x++)P(g,[[x,12+dy]],x%2?'w':'d');P(g,[[26,9+dy],[26,10+dy]],'w');}
 function shades(g,dy,o={}){const d=o.drop||0,k=o.skew?1:0,f=o.f||0;R(g,9,6+dy+d,4,3,'k');R(g,14,6+dy+d+k,4,3,'k');P(g,[[13,7+dy+d],[8,7+dy+d]],'k');P(g,[[10+f,6+dy+d],[11+f,7+dy+d]],'p');P(g,[[15+f,6+dy+d+k],[16+f,7+dy+d+k]],'t');if(o.shine)P(g,[[9,8+dy+d],[10,7+dy+d],[11,6+dy+d],[14,8+dy+d],[15,7+dy+d],[16,6+dy+d]],'w');}
 const armRest=g=>{R(g,16,18,3,4,'g');R(g,17,22,2,1,'l');};
 const armThumb=g=>{R(g,17,18,4,2,'g');R(g,21,17,3,3,'l');R(g,22,15,2,2,'l');};
@@ -35,7 +36,7 @@ const armFist=g=>{R(g,17,18,4,2,'g');R(g,21,16,3,3,'l');};
 const armBackUp=g=>{R(g,6,15,2,2,'g');R(g,4,7,2,9,'g');R(g,3,4,4,3,'l');};
 const armScratch=g=>{R(g,6,15,2,2,'g');R(g,5,8,2,8,'g');R(g,6,3,4,3,'l');};
 const spark=(x,y)=>[[x,y],[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
-function gator(st,f){
+function croc(st,f){
  let g=grid(32,32);const t=f===1;
  if(st==='idle'){gBody(g,t);gHead(g,t?1:0);smirk(g,t?1:0);shades(g,t?1:0,{f:t?1:0});armRest(g);}
  else if(st==='correct'){gBody(g,t);gHead(g,0);grin(g,0);shades(g,0,{f:t?1:0});armThumb(g);}
@@ -45,7 +46,7 @@ function gator(st,f){
  else if(st==='perfect'){gBody(g,t);gHead(g,0);openMouth(g,0);shades(g,0,{shine:true});armFist(g);armBackUp(g);}
  else if(st==='low'){gBody(g,false);gHead(g,1);frown(g,1);shades(g,1,{drop:2});P(g,[[10,8],[11,8],[15,8],[16,8]],'w');P(g,[[10,7],[11,7],[15,7],[16,7]],'d');P(g,[[11,8],[16,8]],'k');armRest(g);}
  g=outline(g);
- if(st==='correct')FX(g,t?spark(27,13):spark(26,11),'y');
+ if(st==='correct')FX(g,t?spark(29,15):spark(28,16),'y');
  if(st==='wrong')FX(g,[[1,0],[2,0],[0,1],[3,1],[3,2],[2,3],[2,5]].map(([x,y])=>[x+21,y+(t?0:1)]),'y');
  if(st==='streak')FX(g,[...spark(t?29:2,t?3:11),...spark(t?2:29,t?12:2)],'y');
  if(st==='nervous')FX(g,t?[[6,5],[6,6],[19,5],[19,6]]:[[6,3],[6,4],[19,3],[20,4]],'b');
@@ -57,13 +58,13 @@ function gator(st,f){
 function car(f){const g=grid(30,15);
  R(g,2,8,26,3,'p');R(g,2,11,26,1,'q');R(g,2,6,7,2,'p');R(g,20,7,8,1,'p');R(g,3,9,24,1,'c');P(g,[[27,8]],'y');P(g,[[2,8]],'r');
  R(g,19,4,1,3,'t');P(g,[[18,3]],'t');R(g,9,5,2,3,'c');
- R(g,12,2,4,5,'g');R(g,16,4,3,2,'g');R(g,13,3,3,1,'k');P(g,[[15,3]],'p');
+ R(g,12,2,4,5,'g');R(g,16,4,4,1,'g');R(g,16,5,3,1,'l');P(g,[[19,3]],'g');P(g,[[18,5]],'w');R(g,13,3,3,1,'k');P(g,[[15,3]],'p');
  for(const x of [4,20]){R(g,x,11,5,4,'k');P(g,[[x,11],[x+4,11],[x,14],[x+4,14]],'');R(g,x+1,12,3,2,'e');P(g,[[x+1+(f?2:0),12+(f?1:0)]],'w');}
  return outline(g);}
 
 const STATES=['idle','correct','wrong','streak','nervous','perfect','low'];
 const GC={},SPR={};
-for(const s of STATES){GC[s]=[0,1].map(f=>toCanvas(gator(s,f)));SPR[s]=GC[s].map(c=>c.toDataURL());}
+for(const s of STATES){GC[s]=[0,1].map(f=>toCanvas(croc(s,f)));SPR[s]=GC[s].map(c=>c.toDataURL());}
 const CARC=[0,1].map(f=>toCanvas(car(f)));const CARU=CARC.map(c=>c.toDataURL());
 
 /* ================= SCENERY ================= */
@@ -76,7 +77,7 @@ function palm(c,x,by,h,trunk,fr){let tx=x;for(let i=0;i<h;i++){tx=x+Math.round(M
 function drawFar(c){seed=7;skyBands(c,FARW,40,false);sun(c,250,40,22);F(c,'#24163F',0,38,FARW,26);for(let x=0;x<FARW;x+=6)F(c,'#24163F',x,34+Math.floor(rnd()*4),6,4);for(const x of [60,90,330,470,520,640])palm(c,x,38,10,'#1A0F33','#1A0F33');}
 function building(c,x,w,h,col,trim){const top=40-h;F(c,col,x,top,w,h);F(c,col,x+3,top-3,w-6,3);F(c,col,x+(w>>1)-2,top-6,4,3);F(c,'rgba(0,0,0,.16)',x+w-3,top,3,h);F(c,trim,x,top+3,w,1);for(let y=top+6;y<36;y+=5)for(let i=x+3;i<x+w-4;i+=5)F(c,rnd()<.25?'#FFF1D6':'#3E2A6E',i,y,2,2);F(c,'#3E2A6E',x+(w>>1)-2,36,4,4);}
 function mangrove(c,x,y,w,h){F(c,'#2C5B3A',x,y,w,h);F(c,'#2C5B3A',x+2,y-3,w-4,3);F(c,'#3E7A4C',x+3,y-2,5,2);F(c,'#3E7A4C',x+w-8,y+1,4,2);for(let i=0;i<w-2;i+=3)F(c,'#5A4030',x+1+i,y+h,1,3);}
-function gatorEyes(c,x,y){F(c,'#41B465',x,y,6,2);F(c,'#41B465',x+6,y+1,5,1);F(c,'#FFD25A',x+1,y,1,1);F(c,'#FFD25A',x+4,y,1,1);}
+function crocEyes(c,x,y){F(c,'#6FA03F',x,y,5,2);F(c,'#6FA03F',x+5,y+1,8,1);F(c,'#6FA03F',x+12,y,1,1);F(c,'#FFD25A',x+1,y,1,1);F(c,'#FFD25A',x+3,y,1,1);}
 const DOFF=['#5A3E2A','#C9A06A','#5E5678','#6B4A2A','#3A2560'];
 function detour(c,z,used){const x0=z*160,col=used?'#FF8A3D':DOFF[z];const dash=used?1:2;
  for(let k=0;k<6;k++){F(c,col,x0+14+k*2,52+k,3,1);F(c,col,x0+134+k*2,57-k,3,1);}
@@ -99,7 +100,7 @@ function drawNear(c,used){
  /* zone 4: everglades */
  F(c,'#5E7F35',480,40,160,4);for(let i=0;i<70;i++)F(c,'#7FA346',480+Math.floor(rnd()*160),37+Math.floor(rnd()*3),1,3);
  mangrove(c,488,28,20,10);mangrove(c,546,25,26,12);mangrove(c,606,29,20,9);
- F(c,'#2F5D50',480,52,160,12);for(let i=0;i<10;i++)F(c,'#6FAF5A',480+Math.floor(rnd()*150),54+Math.floor(rnd()*9),3,1);gatorEyes(c,505,61);gatorEyes(c,590,60);
+ F(c,'#2F5D50',480,52,160,12);for(let i=0;i<10;i++)F(c,'#6FAF5A',480+Math.floor(rnd()*150),54+Math.floor(rnd()*9),3,1);crocEyes(c,505,61);crocEyes(c,590,60);
  /* zone 5: miami skyline */
  F(c,'#1B0F33',640,40,200,4);F(c,'#120A26',640,52,200,12);for(const y of [55,59,63])F(c,'#5A1F5C',640,y,200,1);for(let x=640;x<840;x+=12)F(c,'#5A1F5C',x,52,1,12);
  for(let x=640;x<838;){const w=8+Math.floor(rnd()*11),h=12+Math.floor(rnd()*22),top=40-h,col=rnd()<.5?'#2A1650':'#33195E';F(c,col,x,top,w,h);if(rnd()<.45)F(c,rnd()<.5?'#FF5FA2':'#2DE2C8',x,top,w,1);for(let y=top+3;y<38;y+=3)for(let i=x+1;i<x+w-1;i+=3)if(rnd()<.35)F(c,['#FF5FA2','#2DE2C8','#FFD25A'][Math.floor(rnd()*3)],i,y,1,1);x+=w+1;}
@@ -165,7 +166,7 @@ const TINY={M:['101','111','101','101','101'],O:['111','101','101','101','111'],
 function tiny(c,str,x,y,sc,col){[...str].forEach((ch,i)=>TINY[ch].forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')F(c,col,x+(i*4+k)*sc,y+j*sc,sc,sc);})));}
 function fireworks(c,cx,cy,col){for(let a=0;a<8;a++){const dx=Math.round(Math.cos(a*Math.PI/4)*6),dy=Math.round(Math.sin(a*Math.PI/4)*6);F(c,col,cx+dx,cy+dy,1,1);F(c,col,cx+Math.round(dx/2),cy+Math.round(dy/2),1,1);}F(c,'#FFF1D6',cx,cy,1,1);}
 function roadStrip(c,y,h){F(c,'#2B2240',0,y,192,h);F(c,'#3D3160',0,y,192,1);for(let x=4;x<192;x+=12)F(c,'#FFF1D6',x,y+(h>>1),6,1);}
-function drawArt(cv,key,opts){const CAR=(opts&&opts.car)||CARC[0],LOW=(opts&&opts.gusLow)||GC.low[0];const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,192,108);seed=11;
+function drawArt(cv,key,opts){const CAR=(opts&&opts.car)||CARC[0],LOW=(opts&&opts.skeeterLow)||GC.low[0];const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,192,108);seed=11;
  if(key==='skyline'){skyBands(c,192,70,true);fireworks(c,34,18,'#FF5FA2');fireworks(c,162,14,'#2DE2C8');fireworks(c,138,32,'#FFD25A');
   for(let x=0;x<192;){const w=10+Math.floor(rnd()*14),h=20+Math.floor(rnd()*30);F(c,'#2A1650',x,72-h,w,h);for(let y=74-h;y<70;y+=3)for(let i=x+1;i<x+w-1;i+=3)if(rnd()<.35)F(c,['#FF5FA2','#2DE2C8','#FFD25A'][Math.floor(rnd()*3)],i,y,1,1);x+=w+1;}
   F(c,'#3A1F70',78,14,36,58);F(c,'#FF5FA2',78,14,1,58);F(c,'#2DE2C8',113,14,1,58);F(c,'#2DE2C8',82,11,28,3);F(c,'#FFF1D6',82,10,28,1);palm(c,86,10,6,'#8A5A33','#3FBF6A');for(let y=18;y<70;y+=4)for(let x=82;x<110;x+=4)F(c,rnd()<.6?'#FFD25A':'#24124A',x,y,2,2);
@@ -180,7 +181,7 @@ function drawArt(cv,key,opts){const CAR=(opts&&opts.car)||CARC[0],LOW=(opts&&opt
   for(let i=0;i<5;i++)F(c,'#FFD25A',150+i*4,30,2,2);F(c,'#2B2240',0,70,192,38);for(let x=10;x<192;x+=26)F(c,'#FFF1D6',x,76,1,14);c.drawImage(CAR,62,78);}
  else if(key==='glades'){skyBands(c,192,58,false);F(c,'#3E5B3E',0,50,192,8);mangrove(c,6,38,30,14);mangrove(c,120,36,36,16);mangrove(c,168,42,24,10);
   F(c,'#244A3F',0,58,192,50);for(let i=0;i<26;i++)F(c,'#3F6E5C',Math.floor(rnd()*188),60+Math.floor(rnd()*46),4,1);for(let i=0;i<8;i++)F(c,'#6FAF5A',Math.floor(rnd()*180),64+Math.floor(rnd()*40),3,1);
-  c.drawImage(CAR,70,56);F(c,'#244A3F',66,66,40,10);F(c,'#3F6E5C',64,66,44,1);F(c,'#8EE6FF',80,62,1,1);F(c,'#8EE6FF',84,60,1,1);gatorEyes(c,26,82);gatorEyes(c,134,74);gatorEyes(c,160,94);F(c,'rgba(200,230,255,.12)',0,52,192,3);F(c,'rgba(200,230,255,.10)',0,72,192,2);}
+  c.drawImage(CAR,70,56);F(c,'#244A3F',66,66,40,10);F(c,'#3F6E5C',64,66,44,1);F(c,'#8EE6FF',80,62,1,1);F(c,'#8EE6FF',84,60,1,1);crocEyes(c,26,82);crocEyes(c,134,74);crocEyes(c,160,94);F(c,'rgba(200,230,255,.12)',0,52,192,3);F(c,'rgba(200,230,255,.10)',0,72,192,2);}
  else{skyBands(c,192,60,false);sun(c,150,60,28);F(c,'#24163F',0,56,192,4);roadStrip(c,60,14);F(c,'#6B4A2A',0,74,192,34);for(let i=0;i<30;i++)F(c,'#8A5A33',Math.floor(rnd()*190),76+Math.floor(rnd()*30),2,1);
   c.drawImage(CAR,50,64);F(c,'#FF5FA2',70,62,9,2);F(c,'#B8236B',70,64,1,6);F(c,'#140F2B',70,75,6,3);
   for(const [x,y,s] of [[74,52,6],[78,42,8],[86,30,10]]){F(c,'#9A8FB5',x,y,s,s);F(c,'#C9BBE8',x+1,y+1,s-3,s-3);}
@@ -196,4 +197,4 @@ export function detourOverlay(z){const c=document.createElement('canvas');c.widt
 /** Postcard scene keys in score order: 5,4,3,2,0-1. */
 export const ENDING_KEYS=['skyline','veteran','tourist','glades','fman'];
 export const endingFor=sc=>sc>=5?'skyline':sc===4?'veteran':sc===3?'tourist':sc===2?'glades':'fman';
-export {PAL,grid,R,P,FX,outline,toCanvas,gator,car,STATES,GC,SPR,CARC,CARU,WW,FARW,sun,skyBands,palm,drawFar,drawNear,detour,drawArt,DriveMap,stopX};
+export {PAL,grid,R,P,FX,outline,toCanvas,croc,car,STATES,GC,SPR,CARC,CARU,WW,FARW,sun,skyBands,palm,drawFar,drawNear,detour,drawArt,DriveMap,stopX};

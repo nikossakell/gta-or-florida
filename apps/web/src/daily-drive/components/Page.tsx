@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError } from '../../api/client.ts';
 import { ArcadeButton } from './ArcadeButton.tsx';
-import { Gus } from './Gus.tsx';
+import { Skeeter } from './Skeeter.tsx';
 import { LegalFooter } from './LegalFooter.tsx';
 import { MusicToggle } from './MusicToggle.tsx';
 import { CalendarIcon } from './Shape.tsx';
@@ -77,7 +77,7 @@ export function ErrorState({
       : 'You appear to be offline. Reconnect, then try again.');
   return (
     <section className="panel state err" role="alert" aria-labelledby="error-title">
-      <Gus state="wrong" size="lg" decorative />
+      <Skeeter state="wrong" size="lg" decorative />
       <h1 id="error-title">{title}</h1>
       <p>{text}</p>
       <p className="code">Error {errorCode(error)}</p>
@@ -93,7 +93,7 @@ export function ErrorState({
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <section className="panel state" aria-labelledby="empty-title">
-      <Gus state="low" size="lg" decorative />
+      <Skeeter state="low" size="lg" decorative />
       <h2 id="empty-title">{title}</h2>
       <p>{children}</p>
       {action && <div className="acts">{action}</div>}

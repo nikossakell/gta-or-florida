@@ -59,7 +59,7 @@ export function Wallet() {
   }, [target, rm]);
 
   return (
-    <Link to="/garage" id={WALLET_ID} className={`wallet${bump ? ' bump' : ''}`} aria-label={`W Credits: ${fmtW(credits)}. Open Gus’ Garage`}>
+    <Link to="/garage" id={WALLET_ID} className={`wallet${bump ? ' bump' : ''}`} aria-label={`W Credits: ${fmtW(credits)}. Open Skeeter’s Garage`}>
       <Coin spin />
       <span className="w-num" aria-hidden="true">
         {fmtW(shown)}

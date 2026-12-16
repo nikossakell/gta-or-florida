@@ -1,5 +1,5 @@
 /**
- * Gator Jump simulation: pure data and a fixed-timestep update. No DOM, no React, no clock:
+ * Croc Hop simulation: pure data and a fixed-timestep update. No DOM, no React, no clock:
  * the controller feeds it real elapsed time and draws the result.
  *
  * World units are logical pixels of a 160 px tall scene (10 px = 1 m). Obstacles always spawn at the
@@ -22,10 +22,10 @@ export const STEP = 1 / 120;
 export const MAX_FRAME = 0.1;
 export const SPAWN_X = 500;
 export const FIRST_SPAWN = 240;
-/** Gus' hitbox, relative to GX. */
-export const GUS_HIT = { x0: GX + 10, x1: GX + 25 } as const;
-/** Gus' sprite is 32×32; his feet sit 29 px below its top. */
-export const GUS_FEET = 29;
+/** Skeeter's hitbox, relative to GX. */
+export const SKEETER_HIT = { x0: GX + 10, x1: GX + 25 } as const;
+/** Skeeter's sprite is 32×32; his feet sit 29 px below its top. */
+export const SKEETER_FEET = 29;
 
 export type ObType = 'cone' | 'trash' | 'sign' | 'branch' | 'flamingo';
 /** Sizes match the supplied obstacle PNGs at 1× (they ship at 4×). */
@@ -77,12 +77,12 @@ const MAX_OB_W = Math.max(...Object.values(OB_SIZE).map((s) => s.w));
 
 /**
  * Smallest spacing (left edge to left edge) at which two obstacles can always both be cleared:
- * a full jump, a reaction window after landing, plus the widest obstacle and Gus' own hitbox.
+ * a full jump, a reaction window after landing, plus the widest obstacle and Skeeter's own hitbox.
  * Computed with a little extra speed because the run keeps accelerating between spawns.
  */
 export function minGap(speed: number): number {
   const v = Math.min(MAX_SPEED, speed + 20);
-  return Math.ceil(v * (AIR_TIME + REACTION) + MAX_OB_W + (GUS_HIT.x1 - GUS_HIT.x0));
+  return Math.ceil(v * (AIR_TIME + REACTION) + MAX_OB_W + (SKEETER_HIT.x1 - SKEETER_HIT.x0));
 }
 
 export function nextGap(speed: number, rnd: () => number): number {
@@ -95,7 +95,7 @@ export function createSim(seed: number): Sim {
 
 export const onGround = (s: Sim) => s.gy === 0 && s.vy === 0;
 
-/** Jump if Gus is on the ground. Returns whether he jumped. */
+/** Jump if Skeeter is on the ground. Returns whether he jumped. */
 export function jump(s: Sim): boolean {
   if (s.crashed || !onGround(s)) return false;
   s.vy = JUMP_V;
@@ -139,7 +139,7 @@ export function collides(s: Sim): boolean {
   const feet = GROUND - 1 + s.gy;
   for (const o of s.obs) {
     const b = obstacleBox(o);
-    if (GUS_HIT.x1 > b.x0 && GUS_HIT.x0 < b.x1 && feet > b.top) return true;
+    if (SKEETER_HIT.x1 > b.x0 && SKEETER_HIT.x0 < b.x1 && feet > b.top) return true;
   }
   return false;
 }

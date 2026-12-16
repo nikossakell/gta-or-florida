@@ -2,7 +2,7 @@
 .casefile{display:grid;gap:18px;padding:18px;background:var(--file,#E9D6AE);color:var(--night);clip-path:var(--notch);box-shadow:inset 0 0 0 3px #7A4A2A;position:relative}
 @media(min-width:720px){.casefile{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:24px}}
 .cf-art{display:grid;place-items:center;background:#5A3E2A;padding:12px;box-shadow:inset 0 0 0 3px #3A2A1A}
-.detgus{display:block;width:160px;height:160px;image-rendering:pixelated}
+.detskeeter{display:block;width:160px;height:160px;image-rendering:pixelated}
 .cf-no{font-family:var(--lab);font-size:12px;color:#8A2A3A;margin:0}
 .casefile h2{font-family:var(--px);font-weight:400;font-size:clamp(14px,3.8vw,19px);line-height:1.4;margin:6px 0 10px}
 .casefile p{margin:0 0 12px}

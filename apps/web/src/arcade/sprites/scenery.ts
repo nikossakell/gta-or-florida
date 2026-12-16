@@ -1,5 +1,5 @@
 /**
- * Pixel scenery painters (sky bands, sun, palms) for the menu thumbnails and the Gator Jump backdrop.
+ * Pixel scenery painters (sky bands, sun, palms) for the menu thumbnails and the Croc Hop backdrop.
  * Same drawing rules as the Daily Drive engine; the random detail is seeded so a scene never flickers.
  */
 export type Ctx = CanvasRenderingContext2D;

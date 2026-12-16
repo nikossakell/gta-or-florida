@@ -55,7 +55,7 @@ export function DriveMap({ marks = [], turbo = false, attract = false, big = fal
     map.current?.setTurbo(turbo);
   }, [engine, turbo]);
 
-  // The player's equipped paint (and Gus's skin behind the wheel).
+  // The player's equipped paint (and Skeeter's skin behind the wheel).
   const sprites = useSprites();
   const { paint, skin } = useProfile().equipped;
   useEffect(() => {

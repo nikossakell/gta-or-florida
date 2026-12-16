@@ -11,7 +11,7 @@
  */
 import { isRemovableSlot, itemOf, type CosmeticId, type CosmeticItem, type RemovableSlot } from './catalog.ts';
 import { RECENT_RUNS_LIMIT, type DailyClaim, type PlayerProfile } from './profile.ts';
-import { dailyDriveReward, gatorJumpReward, memoryReward, wholeMeters, type DailyBreakdown } from './rewards.ts';
+import { dailyDriveReward, crocHopReward, memoryReward, wholeMeters, type DailyBreakdown } from './rewards.ts';
 
 export type Tx<T> = { profile: PlayerProfile; outcome: T };
 
@@ -72,12 +72,12 @@ function rememberRun(p: PlayerProfile, runId: string): string[] {
   return [...p.recentRuns, runId].slice(-RECENT_RUNS_LIMIT);
 }
 
-/** A finished Gator Jump run (the player crashed). Unfinished runs are never submitted. */
+/** A finished Croc Hop run (the player crashed). Unfinished runs are never submitted. */
 export function claimJumpRun(p: PlayerProfile, run: { runId: string; meters: number }): Tx<RunOutcome> {
   if (!validRunId(run.runId)) return unchanged(p, { status: 'invalid' });
   if (p.recentRuns.includes(run.runId)) return unchanged(p, { status: 'duplicate' });
   const meters = wholeMeters(run.meters);
-  const amount = gatorJumpReward(meters);
+  const amount = crocHopReward(meters);
   const personalBest = meters > p.jump.best;
   const best = Math.max(p.jump.best, meters);
   return {

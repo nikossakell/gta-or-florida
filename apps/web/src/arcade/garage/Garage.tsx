@@ -2,7 +2,7 @@ import { utcDate } from '@gof/core';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { getResult } from '../../lib/storage.ts';
-import { Gus } from '../../daily-drive/components/Gus.tsx';
+import { Skeeter } from '../../daily-drive/components/Skeeter.tsx';
 import { useReducedMotion } from '../../daily-drive/lib/motion.ts';
 import sceneUrl from '../assets/garage/garage-scene@4x.png';
 import { Coin } from '../components/Coin.tsx';
@@ -39,7 +39,7 @@ const CATS: { id: Cat; label: string }[] = [
 ];
 const TABS: { id: GarageTab; label: string }[] = [
   { id: 'ride', label: 'YOUR RIDE' },
-  { id: 'gus', label: 'YOUR GUS' },
+  { id: 'skeeter', label: 'YOUR SKEETER' },
 ];
 
 type Modal = { kind: 'confirm' | 'poor' | 'unlocked'; item: CosmeticItem } | null;
@@ -60,18 +60,18 @@ function OkIcon() {
   );
 }
 
-/** Item thumbnail: the car in that paint, or classic Gus wearing just that item. Decorative. */
+/** Item thumbnail: the car in that paint, or classic Skeeter wearing just that item. Decorative. */
 function Thumb({ item, skin, big = false }: { item: CosmeticItem; skin: Look['skin']; big?: boolean }) {
   const sprites = useSprites();
   const car = item.slot === 'paint';
   const src = car
     ? sprites?.carUrl(0, item.id as Look['paint'], skin)
-    : sprites?.gusUrl('idle', 0, layersOf(lookWith(DEFAULT_LOOK, item)));
-  const cls = `sprite ${car ? 'tcar' : 'tgus'}${big ? ' big' : ''}`;
+    : sprites?.skeeterUrl('idle', 0, layersOf(lookWith(DEFAULT_LOOK, item)));
+  const cls = `sprite ${car ? 'tcar' : 'tskeeter'}${big ? ' big' : ''}`;
   return src ? <img className={cls} src={src} alt="" /> : <span className={`${cls} thumb-slot`} aria-hidden="true" />;
 }
 
-/** Gus’ Garage: preview, buy and equip cosmetics for the car and for Gus. */
+/** Skeeter’s Garage: preview, buy and equip cosmetics for the car and for Skeeter. */
 export function Garage() {
   const profile = useProfile();
   const search = useSearch({ from: '/garage' });
@@ -82,7 +82,7 @@ export function Garage() {
   const [modal, setModal] = useState<Modal>(null);
   const [pop, setPop] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Record<GarageTab, HTMLButtonElement | null>>({ ride: null, gus: null });
+  const tabRefs = useRef<Record<GarageTab, HTMLButtonElement | null>>({ ride: null, skeeter: null });
 
   const eq = profile.equipped;
   // Previews are local UI state only: they never touch the saved profile.
@@ -97,7 +97,7 @@ export function Garage() {
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
       e.preventDefault();
-      setTab(tab === 'ride' ? 'gus' : 'ride', true);
+      setTab(tab === 'ride' ? 'skeeter' : 'ride', true);
     }
   };
 
@@ -145,7 +145,7 @@ export function Garage() {
 
   return (
     <div className="wrap wide">
-      <h1 className="sr">Gus’ Garage</h1>
+      <h1 className="sr">Skeeter’s Garage</h1>
       <div className="garage-grid">
         <Stage ref={stage} tab={tab} look={preview} previewing={previewing} pop={pop} />
         <div className="gpanel">
@@ -171,8 +171,8 @@ export function Garage() {
             ))}
           </div>
           <div role="tabpanel" id="gitems" aria-labelledby={`gtab-${tab}`}>
-            {tab === 'gus' && (
-              <div className="cats" role="group" aria-label="Gus categories">
+            {tab === 'skeeter' && (
+              <div className="cats" role="group" aria-label="Skeeter categories">
                 {CATS.map((c) => (
                   <button key={c.id} type="button" className="cat" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
                     {c.label}
@@ -349,10 +349,10 @@ const Stage = ({
     <div ref={ref} className="gstage" data-tab={tab} role="img" aria-label={`Preview: ${describeLook(look)}`}>
       <img className="gscene sprite" src={sceneUrl} alt="" />
       <div className="neon" aria-hidden="true">
-        GUS’ GARAGE
+        SKEETER’S GARAGE
       </div>
       {car && <img className={`gcar sprite${popping ? ' pop' : ''}`} src={car} alt="" />}
-      <Gus state="idle" size="none" look={look} decorative className={`ggus${popping ? ' pop' : ''}`} />
+      <Skeeter state="idle" size="none" look={look} decorative className={`gskeeter${popping ? ' pop' : ''}`} />
       {previewing && <span className="prevtag">PREVIEW · NOT EQUIPPED</span>}
     </div>
   );
@@ -484,8 +484,8 @@ function PoorDialog({ item, credits, onClose }: { item: CosmeticItem; credits: n
           <span>{ddDone ? 'Done today · new round at midnight UTC' : `Up to ${DAILY_MAX_W} W today`}</span>
         </li>
         <li>
-          <Link to="/gator-jump" className="btn2">
-            GATOR JUMP
+          <Link to="/croc-hop" className="btn2">
+            CROC HOP
           </Link>
           <span>Up to {JUMP_MAX_W} W per run</span>
         </li>

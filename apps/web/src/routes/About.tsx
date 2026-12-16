@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { arcadeClass } from '../daily-drive/components/ArcadeButton.tsx';
-import { Gus } from '../daily-drive/components/Gus.tsx';
+import { Skeeter } from '../daily-drive/components/Skeeter.tsx';
 import { Page } from '../daily-drive/components/Page.tsx';
 import { COPY } from '../daily-drive/lib/copy.ts';
 import { clearAllLocalData } from '../lib/storage.ts';
@@ -58,7 +58,7 @@ export function About() {
 
         <Section title="The arcade & W Credits">
           <p>
-            Besides the Daily Drive, the arcade has two mini-games, Gator Jump and Wasted Memory Files, plus Gus’ Garage. Everything you play earns W
+            Besides the Daily Drive, the arcade has two mini-games, Croc Hop and Wasted Memory Files, plus Skeeter’s Garage. Everything you play earns W
             Credits, a pretend in-game currency:
           </p>
           <ul className="rules">
@@ -66,11 +66,11 @@ export function About() {
               Daily Drive: 20 W for finishing, 10 W per correct answer and a 20 W bonus for 5/5 (up to 90 W). Paid once, for the first finish of
               today’s round, even if the clock runs out. Past rounds and replays pay nothing.
             </li>
-            <li>Gator Jump: 1 W per 100 m, up to 25 W a run. Play as many runs as you like.</li>
+            <li>Croc Hop: 1 W per 100 m, up to 25 W a run. Play as many runs as you like.</li>
             <li>Memory Files: 10 W for a case closed in 8 moves or fewer, 7 W in 9–12 moves, 5 W in 13 or more.</li>
           </ul>
           <p>
-            W Credits only buy cosmetics for your car and for Gus in Gus’ Garage: paint, skins, hats, shades and an outfit. They give no gameplay
+            W Credits only buy cosmetics for your car and for Skeeter in Skeeter’s Garage: paint, skins, hats, shades and an outfit. They give no gameplay
             advantage. There is no real money, no premium currency, no loot boxes and nothing to buy with cash; credits can’t be bought, sold or
             transferred.
           </p>
@@ -127,7 +127,7 @@ export function NotFound() {
     <Page label="WRONG EXIT">
       <main>
         <section className="panel state">
-          <Gus state="low" size="lg" decorative />
+          <Skeeter state="low" size="lg" decorative />
           <h1>Wrong exit</h1>
           <p>That page doesn’t exist.</p>
           <div className="acts">
