@@ -3,11 +3,11 @@
  * the screen owns the timers (keyed by caseId) and calls these transitions.
  */
 
-export const EVIDENCE_POOL = ['gus', 'car', 'shades', 'donut', 'palm', 'orange', 'cone', 'siren', 'flamingo', 'umbrella', 'duck', 'cowboy'] as const;
+export const EVIDENCE_POOL = ['skeeter', 'car', 'shades', 'donut', 'palm', 'orange', 'cone', 'siren', 'flamingo', 'umbrella', 'duck', 'cowboy'] as const;
 export type EvidenceId = (typeof EVIDENCE_POOL)[number];
 
 export const EVIDENCE_NAME: Record<EvidenceId, string> = {
-  gus: 'Gus',
+  skeeter: 'Skeeter',
   car: 'Convertible',
   shades: 'Sunglasses',
   donut: 'Donut',

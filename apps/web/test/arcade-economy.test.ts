@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOG, DEFAULT_LOOK, FREE_ITEM_IDS, PAID_ITEMS, PAID_TOTAL_PRICE } from '../src/arcade/progression/catalog.ts';
 import { claimDailyDrive, claimJumpRun, claimMemoryCase, equip, purchase, unequip, type DailyCompletion } from '../src/arcade/progression/ledger.ts';
 import { defaultProfile, parseProfile, PROFILE_VERSION, RECENT_RUNS_LIMIT, type PlayerProfile } from '../src/arcade/progression/profile.ts';
-import { DAILY_MAX_W, dailyDriveReward, gatorJumpReward, memoryReward } from '../src/arcade/progression/rewards.ts';
+import { DAILY_MAX_W, dailyDriveReward, crocHopReward, memoryReward } from '../src/arcade/progression/rewards.ts';
 import { commit, getProfile, isProfilePersistent, PROFILE_KEY, refreshProfile, resetProfileStoreForTests } from '../src/arcade/progression/store.ts';
 import { holdWallet, isDailyFresh, markDailyFresh, markDailyPresented, releaseWallet, resetPresentationForTests } from '../src/arcade/progression/presentation.ts';
 import { grantDailyDriveReward, finishJumpRun, finishMemoryCase, buyCosmetic } from '../src/arcade/progression/actions.ts';
@@ -60,13 +60,13 @@ describe('W Credits: reward rules', () => {
     [2500, 25],
     [2501, 25],
     [99_999, 25],
-  ])('Gator Jump %i m pays %i W', (m, w) => {
-    expect(gatorJumpReward(m)).toBe(w);
+  ])('Croc Hop %i m pays %i W', (m, w) => {
+    expect(crocHopReward(m)).toBe(w);
   });
 
   it('treats invalid or negative distances as 0 m', () => {
-    for (const m of [-50, Number.NaN, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY]) expect(gatorJumpReward(m)).toBe(0);
-    expect(gatorJumpReward(199.9)).toBe(1);
+    for (const m of [-50, Number.NaN, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY]) expect(crocHopReward(m)).toBe(0);
+    expect(crocHopReward(199.9)).toBe(1);
   });
 
   it.each([
@@ -163,7 +163,7 @@ describe('W Credits: mini-game runs', () => {
   });
 });
 
-describe('Gus’ Garage: catalog, purchases and equipment', () => {
+describe('Skeeter’s Garage: catalog, purchases and equipment', () => {
   it('matches the approved catalog: 11 paid items worth 13,350 W', () => {
     expect(CATALOG).toHaveLength(14);
     expect(PAID_ITEMS).toHaveLength(11);
@@ -236,7 +236,7 @@ describe('Gus’ Garage: catalog, purchases and equipment', () => {
     expect(unequip(p, 'skin').outcome.status).toBe('not-removable');
   });
 
-  it('allows compatible combinations: Purple Gus + Baseball Cap + Neon Sunglasses', () => {
+  it('allows compatible combinations: Purple Skeeter + Baseball Cap + Neon Sunglasses', () => {
     let p = withCredits(5000);
     for (const id of ['purple', 'cap', 'shades', 'midnight']) p = equip(purchase(p, id).profile, id).profile;
     expect(p.equipped).toEqual({ paint: 'midnight', skin: 'purple', head: 'cap', eyes: 'shades', outfit: 'none' });

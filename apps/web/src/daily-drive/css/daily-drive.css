@@ -152,7 +152,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .logo{font-family:var(--px);font-weight:400;font-size:clamp(34px,8.5vw,60px);line-height:1.12;color:var(--pink);margin:8px 0 14px;text-shadow:4px 4px 0 var(--tealD),8px 8px 0 #0A0718}
 .logo em{font-style:normal;color:var(--cream)}
 .logo span{display:block;color:var(--teal);text-shadow:4px 4px 0 var(--pinkD),8px 8px 0 #0A0718}
-/* Desktop: title (~25% of the row) + pitch above a full-width road map; start drive and Gus below it. */
+/* Desktop: title (~25% of the row) + pitch above a full-width road map; start drive and Skeeter below it. */
 @media(min-width:880px){
   .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"copy copy" "pic pic" "cta meet";align-items:start;gap:24px 40px}
   .hero-copy{display:flex;align-items:flex-end;gap:12px 48px}
@@ -206,10 +206,10 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 .qlabel{font-family:var(--lab);font-size:12px;color:var(--dim);padding-top:4px;white-space:nowrap}
 .qlabel b{color:var(--yellow);font-weight:700}
 .buddy{display:flex;align-items:flex-end;gap:6px;margin:-6px -6px 0 0}
-/* Gus's line changes with his mood (1–2 lines, 54–170px wide): a fixed-size bubble keeps the headline below from jumping. */
+/* Skeeter's line changes with his mood (1–2 lines, 54–170px wide): a fixed-size bubble keeps the headline below from jumping. */
 .buddy .bubble{margin-bottom:22px;width:170px;min-height:calc(2 * 1.35em + 14px)}
-/* Phones: too narrow for label + bubble + Gus in one row (the bubble would wrap to 3–4 lines). The bubble goes under the
-   label at full width (every line fits in 2 lines there) and Gus sits beside both. */
+/* Phones: too narrow for label + bubble + Skeeter in one row (the bubble would wrap to 3–4 lines). The bubble goes under the
+   label at full width (every line fits in 2 lines there) and Skeeter sits beside both. */
 @media(max-width:479px){
   .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
   .buddy{display:contents}
@@ -315,7 +315,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
   .swap > [data-shown=false]{visibility:hidden}
   /* Phones: the links take their own row, so the top bar doesn't change height when the date chip loads. */
   @media(max-width:519px){.topbar > .row2{flex-basis:100%;justify-content:flex-start;gap:16px}}
-  .gus-slot{display:inline-block}
+  .skeeter-slot{display:inline-block}
   .stats .note{color:var(--dim)}
   .foot a{color:var(--muted)}
   .meta-status{min-height:18px;margin:0;text-align:center;font-family:var(--lab);font-size:11px;color:var(--dim)}

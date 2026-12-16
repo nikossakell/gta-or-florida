@@ -4,12 +4,12 @@ import { useEngine } from '../engine.ts';
 import { useProfile } from '../../arcade/progression/store.ts';
 import { layersOf, useSprites } from '../../arcade/sprites/render.ts';
 import { endingOf } from '../lib/endings.ts';
-import { Gus } from './Gus.tsx';
+import { Skeeter } from './Skeeter.tsx';
 import { Shape } from './Shape.tsx';
 
 /**
  * Results postcard: ending art (drawn by the engine into a 192×108 canvas, no image request),
- * destination, the ending title for the level reached, score, time, answer history, Gus stamp, message.
+ * destination, the ending title for the level reached, score, time, answer history, Skeeter stamp, message.
  */
 export function Postcard({
   score,
@@ -33,15 +33,15 @@ export function Postcard({
   const engine = useEngine();
   const canvas = useRef<HTMLCanvasElement>(null);
   const end = endingOf(score);
-  // The ending scene shows the player's own ride and Gus (equipped cosmetics).
+  // The ending scene shows the player's own ride and Skeeter (equipped cosmetics).
   const sprites = useSprites();
   const { paint, skin, head, eyes, outfit } = useProfile().equipped;
 
   useEffect(() => {
     if (!engine || !canvas.current) return;
     const car = sprites?.carCanvas(0, paint, skin) ?? null;
-    const gusLow = sprites?.gusCanvas('low', 0, layersOf({ paint, skin, head, eyes, outfit })) ?? null;
-    engine.drawArt(canvas.current, end.key, { car, gusLow });
+    const skeeterLow = sprites?.skeeterCanvas('low', 0, layersOf({ paint, skin, head, eyes, outfit })) ?? null;
+    engine.drawArt(canvas.current, end.key, { car, skeeterLow });
   }, [engine, end.key, sprites, paint, skin, head, eyes, outfit]);
 
   return (
@@ -55,7 +55,7 @@ export function Postcard({
       <div className="pc-side">
         <div className="pc-top">
           <div className="stamp">
-            <Gus state={end.mood} size="stamp" decorative />
+            <Skeeter state={end.mood} size="stamp" decorative />
           </div>
           <div className="postmark lab" aria-hidden="true">
             DAILY

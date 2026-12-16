@@ -3,7 +3,7 @@
  *
  *  Daily Drive  : 20 W for completing + 10 W per correct answer + 20 W for a perfect score (max 90 W),
  *                 once per daily challenge, first eligible completion only.
- *  Gator Jump   : 1 W per completed 100 m, max 25 W per run.
+ *  Croc Hop   : 1 W per completed 100 m, max 25 W per run.
  *  Memory Files : 10 W in ≤ 8 moves, 7 W in 9–12, 5 W in 13+ (completed cases only).
  */
 
@@ -44,7 +44,7 @@ export function wholeMeters(distanceMeters: number): number {
   return Number.isFinite(distanceMeters) && distanceMeters > 0 ? Math.floor(distanceMeters) : 0;
 }
 
-export function gatorJumpReward(distanceMeters: number): number {
+export function crocHopReward(distanceMeters: number): number {
   return Math.min(JUMP_MAX_W, Math.floor(wholeMeters(distanceMeters) / JUMP_METERS_PER_W));
 }
 

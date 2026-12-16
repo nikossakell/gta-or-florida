@@ -1,5 +1,5 @@
 {
-  "_note": "All UI copy for the redesign. Mascot name: Gus. Endings keyed by score band.",
+  "_note": "All UI copy for the redesign. Mascot name: Skeeter. Endings keyed by score band.",
   "zones": [
     {
       "n": "Welcome to Florida",
@@ -26,7 +26,7 @@
     "DETOUR: wrong exit, classic",
     "DETOUR: rollerblade parade",
     "DETOUR: the old bridge. Bold.",
-    "DETOUR: gator has right of way",
+    "DETOUR: croc has right of way",
     "DETOUR: valet took the long way"
   ],
   "mascotLines": {
@@ -62,13 +62,13 @@
     ]
   },
   "mascotAlt": {
-    "idle": "Gus the gator, relaxed in sunglasses",
-    "correct": "Gus grinning with a thumbs up",
-    "wrong": "Gus scratching his head, sunglasses askew",
-    "streak": "Gus cheering, sunglasses shining",
-    "nervous": "Gus sweating nervously",
-    "perfect": "Gus celebrating with confetti",
-    "low": "Gus slumped with a little rain cloud"
+    "idle": "Skeeter the croc, relaxed in sunglasses",
+    "correct": "Skeeter grinning with a thumbs up",
+    "wrong": "Skeeter scratching his head, sunglasses askew",
+    "streak": "Skeeter cheering, sunglasses shining",
+    "nervous": "Skeeter sweating nervously",
+    "perfect": "Skeeter celebrating with confetti",
+    "low": "Skeeter slumped with a little rain cloud"
   },
   "endings": {
     "skyline": {
@@ -99,16 +99,16 @@
       "title": "LOST IN THE EVERGLADES",
       "dest": "THE EVERGLADES",
       "mood": "wrong",
-      "art": "The convertible sunk to its doors in a mangrove swamp while alligator eyes watch from the water.",
-      "msg": "The GPS gave up. The gators did not. Same road tomorrow?",
+      "art": "The convertible sunk to its doors in a mangrove swamp while croc eyes watch from the water.",
+      "msg": "The GPS gave up. The crocs did not. Same road tomorrow?",
       "scoreBand": "2"
     },
     "fman": {
       "title": "CERTIFIED FLORIDA MAN",
       "dest": "THE HIGHWAY SHOULDER",
       "mood": "low",
-      "art": "A broken-down smoking convertible with its hood up on the highway shoulder, with the gator mascot sitting beside it.",
-      "msg": "Car smoking, gator judging, and honestly? Iconic. Fresh road tomorrow.",
+      "art": "A broken-down smoking convertible with its hood up on the highway shoulder, with the croc mascot sitting beside it.",
+      "msg": "Car smoking, croc judging, and honestly? Iconic. Fresh road tomorrow.",
       "scoreBand": "0-1"
     }
   },

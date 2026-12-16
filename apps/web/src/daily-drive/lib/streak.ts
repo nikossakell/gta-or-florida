@@ -1,5 +1,5 @@
 /**
- * In-round streak for display only (banner, turbo flames, Gus): the number of correct answers in a
+ * In-round streak for display only (banner, turbo flames, Skeeter): the number of correct answers in a
  * row at the end of the answers so far. Not stored, not scored. The day streak is computeStats().
  */
 export function trailingStreak(answers: readonly { correct: boolean }[]): number {

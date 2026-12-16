@@ -41,8 +41,8 @@ function Drawer({ id, onClose, onStats }: { id: string; onClose: () => void; onS
             </Link>
           </li>
           <li>
-            <Link to="/gator-jump" className="side-link jump" onClick={onClose}>
-              Gator Jump
+            <Link to="/croc-hop" className="side-link jump" onClick={onClose}>
+              Croc Hop
             </Link>
           </li>
           <li>
@@ -52,7 +52,7 @@ function Drawer({ id, onClose, onStats }: { id: string; onClose: () => void; onS
           </li>
           <li>
             <Link to="/garage" className="side-link gar" onClick={onClose}>
-              Gus’ Garage
+              Skeeter’s Garage
             </Link>
           </li>
         </ul>

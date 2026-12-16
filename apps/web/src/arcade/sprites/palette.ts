@@ -6,9 +6,9 @@ import type { PaintId, SkinId } from '../progression/catalog.ts';
 
 export const PAL: Readonly<Record<string, string>> = {
   o: '#140F2B', // outline / night
-  g: '#41B465', // Gus green
-  d: '#22693F', // Gus dark
-  l: '#9BE28E', // Gus light
+  g: '#6FA03F', // croc olive
+  d: '#3F6526', // croc dark
+  l: '#B9D27E', // croc light (jaw)
   c: '#FFF1D6', // cream
   s: '#E6C796', // belly shade
   k: '#0B0816', // black
@@ -32,9 +32,9 @@ export const PAL: Readonly<Record<string, string>> = {
   D: '#FFF4B8',
 };
 
-/** Skin swaps the three Gus greens (also the driver in the car). */
+/** Skin swaps the three Skeeter greens (also the driver in the car). */
 export const SKINS: Readonly<Record<SkinId, Record<'g' | 'd' | 'l', string>>> = {
-  classic: { g: '#41B465', d: '#22693F', l: '#9BE28E' },
+  classic: { g: '#6FA03F', d: '#3F6526', l: '#B9D27E' },
   purple: { g: '#9B5DE5', d: '#5B2A9E', l: '#CFAAF8' },
   golden: { g: '#F2B630', d: '#A8700F', l: '#FFE48A' },
 };

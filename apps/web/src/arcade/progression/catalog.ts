@@ -1,5 +1,5 @@
 /**
- * Gus' Garage cosmetic catalog (approved in the arcade design package).
+ * Skeeter's Garage cosmetic catalog (approved in the arcade design package).
  * Cosmetics are visual only: they never change rewards, physics or collision boxes.
  */
 
@@ -30,7 +30,7 @@ export type Look = {
   outfit: OutfitId | 'none';
 };
 
-export type GarageTab = 'ride' | 'gus';
+export type GarageTab = 'ride' | 'skeeter';
 
 export type CosmeticItem = {
   id: CosmeticId;
@@ -44,19 +44,19 @@ export type CosmeticItem = {
 
 export const CATALOG: readonly CosmeticItem[] = [
   { id: 'pink', tab: 'ride', slot: 'paint', name: 'Vice Pink', price: 0, desc: 'The original. Smells like sunscreen and bad decisions.' },
-  { id: 'swamp', tab: 'ride', slot: 'paint', name: 'Swamp Green', price: 250, desc: 'Blends in with the mangroves. The gators approve.' },
+  { id: 'swamp', tab: 'ride', slot: 'paint', name: 'Swamp Green', price: 250, desc: 'Blends in with the mangroves. The crocs approve.' },
   { id: 'ocean', tab: 'ride', slot: 'paint', name: 'Ocean Blue', price: 450, desc: 'Seven Mile Bridge blue, top down, salt in the air.' },
   { id: 'sunset', tab: 'ride', slot: 'paint', name: 'Sunset Orange', price: 650, desc: 'Matches every sky after 7 pm.' },
   { id: 'midnight', tab: 'ride', slot: 'paint', name: 'Midnight Purple', price: 1000, desc: 'For drives that start after the neon turns on.' },
   { id: 'gold', tab: 'ride', slot: 'paint', name: 'Golden Cruiser', price: 3000, desc: 'Pure flex. Every valet in Miami will remember you.' },
-  { id: 'classic', tab: 'gus', slot: 'skin', name: 'Classic Gus', price: 0, desc: 'The Gus everyone knows. Green, cool, mildly judgmental.' },
-  { id: 'purple', tab: 'gus', slot: 'skin', name: 'Purple Gus', price: 1200, desc: 'Rare swamp variant. Scientists are baffled.' },
-  { id: 'golden', tab: 'gus', slot: 'skin', name: 'Golden Gus', price: 3500, desc: 'Solid gold scales. Do not leave him in the sun.' },
-  { id: 'cap', tab: 'gus', slot: 'head', name: 'Baseball Cap', price: 450, desc: 'Teal cap, forward brim, zero regrets.' },
-  { id: 'cowboy', tab: 'gus', slot: 'head', name: 'Cowboy Hat', price: 750, desc: 'Yeehaw, but make it Key West.' },
-  { id: 'sig', tab: 'gus', slot: 'eyes', name: 'Signature Shades', price: 0, desc: 'Gus’s own black shades. Never off. Well, rarely.' },
-  { id: 'shades', tab: 'gus', slot: 'eyes', name: 'Neon Sunglasses', price: 300, desc: 'Pink and teal lenses. Sees the vibe before you do.' },
-  { id: 'detective', tab: 'gus', slot: 'outfit', name: 'Detective Set', price: 1800, desc: 'Trench coat and magnifier. The case of the missing flamingo.' },
+  { id: 'classic', tab: 'skeeter', slot: 'skin', name: 'Classic Skeeter', price: 0, desc: 'The Skeeter everyone knows. Olive, cool, mildly judgmental.' },
+  { id: 'purple', tab: 'skeeter', slot: 'skin', name: 'Purple Skeeter', price: 1200, desc: 'Rare swamp variant. Scientists are baffled.' },
+  { id: 'golden', tab: 'skeeter', slot: 'skin', name: 'Golden Skeeter', price: 3500, desc: 'Solid gold scales. Do not leave him in the sun.' },
+  { id: 'cap', tab: 'skeeter', slot: 'head', name: 'Baseball Cap', price: 450, desc: 'Teal cap, forward brim, zero regrets.' },
+  { id: 'cowboy', tab: 'skeeter', slot: 'head', name: 'Cowboy Hat', price: 750, desc: 'Yeehaw, but make it Key West.' },
+  { id: 'sig', tab: 'skeeter', slot: 'eyes', name: 'Signature Shades', price: 0, desc: 'Skeeter’s own black shades. Never off. Well, rarely.' },
+  { id: 'shades', tab: 'skeeter', slot: 'eyes', name: 'Neon Sunglasses', price: 300, desc: 'Pink and teal lenses. Sees the vibe before you do.' },
+  { id: 'detective', tab: 'skeeter', slot: 'outfit', name: 'Detective Set', price: 1800, desc: 'Trench coat and magnifier. The case of the missing flamingo.' },
 ];
 
 const BY_ID = new Map<string, CosmeticItem>(CATALOG.map((i) => [i.id, i]));
@@ -92,7 +92,7 @@ export function sameLook(a: Look, b: Look): boolean {
   return a.paint === b.paint && a.skin === b.skin && a.head === b.head && a.eyes === b.eyes && a.outfit === b.outfit;
 }
 
-/** "Vice Pink · Classic Gus · Signature Shades" */
+/** "Vice Pink · Classic Skeeter · Signature Shades" */
 export function describeLook(look: Look): string {
   const parts = [itemOf(look.paint)?.name, itemOf(look.skin)?.name];
   if (look.head !== 'none') parts.push(itemOf(look.head)?.name);

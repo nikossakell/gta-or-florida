@@ -9,23 +9,23 @@
 import { useSyncExternalStore } from 'react';
 import type { Look, PaintId, SkinId } from '../progression/catalog.ts';
 import type { Grid } from './grid.ts';
-import { carGrid, gusGrid, type GusLayers, type GusState } from './gus.ts';
+import { carGrid, skeeterGrid, type SkeeterLayers, type SkeeterState } from './skeeter.ts';
 import { colorOf, PAINTS, SKINS } from './palette.ts';
 
 export type Frame = 0 | 1;
 
 export interface SpriteRenderer {
-  gusCanvas(state: GusState, frame: Frame, layers: GusLayers): CanvasImageSource | null;
-  gusUrl(state: GusState, frame: Frame, layers: GusLayers): string | null;
+  skeeterCanvas(state: SkeeterState, frame: Frame, layers: SkeeterLayers): CanvasImageSource | null;
+  skeeterUrl(state: SkeeterState, frame: Frame, layers: SkeeterLayers): string | null;
   carCanvas(frame: Frame, paint: PaintId, skin: SkinId): CanvasImageSource | null;
   carUrl(frame: Frame, paint: PaintId, skin: SkinId): string | null;
 }
 
-export const gusKey = (state: GusState, frame: Frame, l: GusLayers) => `${state}|${frame}|${l.skin}.${l.head}.${l.eyes}.${l.outfit}`;
+export const skeeterKey = (state: SkeeterState, frame: Frame, l: SkeeterLayers) => `${state}|${frame}|${l.skin}.${l.head}.${l.eyes}.${l.outfit}`;
 export const carKey = (frame: Frame, paint: PaintId, skin: SkinId) => `${frame}|${paint}.${skin}`;
 
-/** Gus layers from a full look (the car paint doesn't affect Gus). */
-export const layersOf = (look: Look): GusLayers => ({ skin: look.skin, head: look.head, eyes: look.eyes, outfit: look.outfit });
+/** Skeeter layers from a full look (the car paint doesn't affect Skeeter). */
+export const layersOf = (look: Look): SkeeterLayers => ({ skin: look.skin, head: look.head, eyes: look.eyes, outfit: look.outfit });
 
 export function drawGrid(ctx: CanvasRenderingContext2D, g: Grid, over?: Readonly<Record<string, string>>, scale = 1, ox = 0, oy = 0): void {
   for (let j = 0; j < g.length; j++) {
@@ -41,8 +41,8 @@ export function drawGrid(ctx: CanvasRenderingContext2D, g: Grid, over?: Readonly
 
 /** Canvas-backed renderer (browser only). Returns null everywhere if 2D canvas isn't available. */
 export function createCanvasRenderer(doc: Document = document): SpriteRenderer {
-  const gusC = new Map<string, HTMLCanvasElement | null>();
-  const gusU = new Map<string, string | null>();
+  const skeeterC = new Map<string, HTMLCanvasElement | null>();
+  const skeeterU = new Map<string, string | null>();
   const carC = new Map<string, HTMLCanvasElement | null>();
   const carU = new Map<string, string | null>();
 
@@ -64,15 +64,15 @@ export function createCanvasRenderer(doc: Document = document): SpriteRenderer {
   };
 
   const renderer: SpriteRenderer = {
-    gusCanvas(state, frame, layers) {
-      const k = gusKey(state, frame, layers);
-      if (!gusC.has(k)) gusC.set(k, toCanvas(gusGrid(state, frame, layers), SKINS[layers.skin]));
-      return gusC.get(k)!;
+    skeeterCanvas(state, frame, layers) {
+      const k = skeeterKey(state, frame, layers);
+      if (!skeeterC.has(k)) skeeterC.set(k, toCanvas(skeeterGrid(state, frame, layers), SKINS[layers.skin]));
+      return skeeterC.get(k)!;
     },
-    gusUrl(state, frame, layers) {
-      const k = gusKey(state, frame, layers);
-      if (!gusU.has(k)) gusU.set(k, url(renderer.gusCanvas(state, frame, layers) as HTMLCanvasElement | null));
-      return gusU.get(k)!;
+    skeeterUrl(state, frame, layers) {
+      const k = skeeterKey(state, frame, layers);
+      if (!skeeterU.has(k)) skeeterU.set(k, url(renderer.skeeterCanvas(state, frame, layers) as HTMLCanvasElement | null));
+      return skeeterU.get(k)!;
     },
     carCanvas(frame, paint, skin) {
       const k = carKey(frame, paint, skin);

@@ -38,8 +38,8 @@ function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: 
     F(c, '#E9C9A6', 0, 36, 72, 3);
     F(c, '#9A8FB5', 0, 39, 72, 1);
     F(c, '#2B2240', 0, 40, 72, 8);
-    const gus = s?.gusCanvas('run', f, layersOf(look));
-    if (gus) c.drawImage(gus, 2, 8);
+    const skeeter = s?.skeeterCanvas('run', f, layersOf(look));
+    if (skeeter) c.drawImage(skeeter, 2, 8);
     drawAt1x(c, loadImage(coneUrl), 52, 24);
   } else if (kind === 'mem') {
     F(c, '#5A3E2A', 0, 0, 72, 48);
@@ -72,7 +72,7 @@ function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: 
   }
 }
 
-/** A menu entry's pixel thumbnail: two frames (wheels / Gus running), still under reduced motion. */
+/** A menu entry's pixel thumbnail: two frames (wheels / Skeeter running), still under reduced motion. */
 export function MenuArt({ kind }: { kind: ArtKind }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const sprites = useSprites();

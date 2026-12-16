@@ -106,7 +106,7 @@ function GoLinks() {
         Back to arcade
       </Link>
       <Link to="/garage" className="btn2 goldb">
-        Spend in Gus’ Garage
+        Spend in Skeeter’s Garage
       </Link>
     </div>
   );

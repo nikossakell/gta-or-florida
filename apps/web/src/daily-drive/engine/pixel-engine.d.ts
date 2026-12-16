@@ -23,7 +23,7 @@ export declare const SPR: Record<MascotState, [string, string]>;
 /** Convertible data-URL PNGs, 30×15: two wheel frames. */
 export declare const CARU: [string, string];
 export declare const ZONES: readonly { n: string; s: string }[];
-/** Draw a postcard scene; opts.car / opts.gusLow replace the default convertible and Gus (equipped cosmetics). */
-export declare function drawArt(canvas: HTMLCanvasElement, key: EndingKey, opts?: { car?: CanvasImageSource | null; gusLow?: CanvasImageSource | null }): void;
+/** Draw a postcard scene; opts.car / opts.skeeterLow replace the default convertible and Skeeter (equipped cosmetics). */
+export declare function drawArt(canvas: HTMLCanvasElement, key: EndingKey, opts?: { car?: CanvasImageSource | null; skeeterLow?: CanvasImageSource | null }): void;
 export declare function endingFor(score: number): EndingKey;
 export declare function setReducedMotion(fn: () => boolean): void;

@@ -6,7 +6,7 @@ import {
   createSim,
   GRAVITY,
   GROUND,
-  GUS_HIT,
+  SKEETER_HIT,
   JUMP_V,
   jump,
   MAX_FRAME,
@@ -23,18 +23,18 @@ import {
   STEP,
   type Sim,
 } from '../src/arcade/jump/sim.ts';
-import { gatorJumpReward } from '../src/arcade/progression/rewards.ts';
+import { crocHopReward } from '../src/arcade/progression/rewards.ts';
 
 /** Jumps at the latest moment that still clears the next obstacle: a strict test of fairness. */
 function botWantsJump(s: Sim): boolean {
   if (!onGround(s)) return false;
   const speed = speedAt(s.t);
-  const next = s.obs.map(obstacleBox).find((b) => b.x1 > GUS_HIT.x0);
+  const next = s.obs.map(obstacleBox).find((b) => b.x1 > SKEETER_HIT.x0);
   if (!next) return false;
   const need = GROUND - 1 - next.top; // feet must rise at least this high
   const disc = JUMP_V * JUMP_V - 2 * GRAVITY * need;
   const tUp = (-JUMP_V - Math.sqrt(disc)) / GRAVITY; // time to reach that height
-  const distance = next.x0 - GUS_HIT.x1;
+  const distance = next.x0 - SKEETER_HIT.x1;
   return distance <= speed * (tUp + 2 * STEP);
 }
 
@@ -47,7 +47,7 @@ function runBot(seed: number, meters: number): Sim {
   return s;
 }
 
-describe('Gator Jump simulation', () => {
+describe('Croc Hop simulation', () => {
   it('speeds up from 150 to a 390 px/s cap', () => {
     expect(speedAt(0)).toBe(150);
     expect(speedAt(10)).toBeCloseTo(184);
@@ -107,7 +107,7 @@ describe('Gator Jump simulation', () => {
     }
   });
 
-  it('crashes into the first obstacle if Gus never jumps', () => {
+  it('crashes into the first obstacle if Skeeter never jumps', () => {
     const s = createSim(7);
     while (!s.crashed && s.t < 30) step(s);
     expect(s.crashed).toBe(true);
@@ -146,8 +146,8 @@ describe('Gator Jump simulation', () => {
 
   it('pays 1 W per 100 m from the whole metres run, capped at 25', () => {
     expect(metersOf(1999)).toBe(199);
-    expect(gatorJumpReward(metersOf(1999))).toBe(1);
-    expect(gatorJumpReward(metersOf(25_000))).toBe(25);
-    expect(gatorJumpReward(metersOf(26_000_0))).toBe(25);
+    expect(crocHopReward(metersOf(1999))).toBe(1);
+    expect(crocHopReward(metersOf(25_000))).toBe(25);
+    expect(crocHopReward(metersOf(26_000_0))).toBe(25);
   });
 });

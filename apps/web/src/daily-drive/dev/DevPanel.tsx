@@ -11,8 +11,9 @@ import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } fr
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { sessionReducer, type SessionState } from '../../features/game/session.ts';
 import type { AnswerRecord, StoredResult } from '../../lib/storage.ts';
+import { ArcadeDevTools } from './ArcadeDevTools.tsx';
 import { HudTimer } from '../components/HudTimer.tsx';
-import { Gus } from '../components/Gus.tsx';
+import { Skeeter } from '../components/Skeeter.tsx';
 import { Shape } from '../components/Shape.tsx';
 import type { MascotState } from '../engine/pixel-engine.js';
 import { COPY } from '../lib/copy.ts';
@@ -151,7 +152,7 @@ export function DevPanel() {
             Close
           </button>
         </header>
-        <p>Development only. Fake props and sample data; the real round, storage and API are untouched.</p>
+        <p>Development only. The previews use fake props and sample data; the real round and API are untouched. The W Credits section at the bottom edits your saved arcade profile.</p>
         <h3>SCREENS</h3>
         <div className="row">
           {btn('Back to app', () => setView({ kind: 'off' }))}
@@ -187,6 +188,7 @@ export function DevPanel() {
           {btn('Simulate reduced motion', () => setRm(!rm), rm)}
           {btn('Freeze timer', () => setFrozen(!frozen), frozen)}
         </div>
+        <ArcadeDevTools />
       </aside>
     </DevCtx.Provider>
   );
@@ -249,7 +251,7 @@ function Gallery(): ReactNode {
       <div className="gallery">
         {STATES.map((s) => (
           <figure key={s}>
-            <Gus state={s} size="lg" />
+            <Skeeter state={s} size="lg" />
             <div className="bubble sm">{COPY.mascotLines[s][0]}</div>
             <figcaption>{s}</figcaption>
           </figure>
