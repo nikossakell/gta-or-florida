@@ -15,6 +15,7 @@ const ALT_EXTRA: Record<Exclude<SkeeterState, MascotState>, string> = {
   jump: 'Skeeter jumping',
   fall: 'Skeeter falling',
   dead: 'Skeeter knocked out',
+  duck: 'Skeeter ducking',
 };
 
 export function skeeterAlt(state: SkeeterState): string {

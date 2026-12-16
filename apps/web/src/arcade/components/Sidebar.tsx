@@ -51,7 +51,15 @@ function Drawer({ id, onClose, onStats }: { id: string; onClose: () => void; onS
             </Link>
           </li>
           <li>
-            <Link to="/garage" className="side-link gar" onClick={onClose}>
+            <Link to="/croc-teeth" className="side-link teeth" onClick={onClose}>
+              Croc Teeth
+            </Link>
+          </li>
+        </ul>
+        <p className="side-label">STORE</p>
+        <ul className="side-store">
+          <li>
+            <Link to="/garage" className="side-link store" onClick={onClose}>
               Skeeter’s Garage
             </Link>
           </li>
@@ -86,7 +94,7 @@ function Drawer({ id, onClose, onStats }: { id: string; onClose: () => void; onS
   );
 }
 
-/** The navigation bar's menu button and its slide-out sidebar: the games, then past rounds, stats, about and privacy. */
+/** The navigation bar's menu button and its slide-out sidebar: the games, the store, then past rounds, stats, about and privacy. */
 export function SidebarMenu() {
   const [open, setOpen] = useState(false);
   const [stats, setStats] = useState(false);

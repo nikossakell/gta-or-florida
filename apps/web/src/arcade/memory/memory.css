@@ -43,3 +43,26 @@
 .stampwrap{padding:10px}
 .case-stamp{display:inline-block;font-family:var(--px);font-size:clamp(20px,6vw,36px);color:var(--wasted);border:5px solid var(--wasted);padding:10px 16px;transform:rotate(-8deg);background:rgba(20,15,43,.6)}
 .case-stamp.go{animation:ar-stamp .5s steps(5) both}
+/* Levels: Easy 4×3, Medium 5×5 (a fixed case-file tile in the centre), Hard 6×6. */
+.mlevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.mlevel{display:grid;gap:3px;justify-items:center;min-height:52px;padding:8px 4px;border:3px solid #7A4A2A;background:#F5E7C8;color:var(--night);font:inherit;cursor:pointer}
+.mlevel b{font-family:var(--px);font-weight:400;font-size:12px}
+.mlevel span{font-family:var(--lab);font-size:11px;color:#7A4A2A}
+.mlevel:hover{background:#FFF1D6}
+.mlevel.on{background:var(--yellow);border-color:var(--night);box-shadow:inset 0 -4px 0 #C98A12}
+.mlevel:focus-visible{outline:3px dashed var(--night);outline-offset:2px}
+.board.lv-medium{grid-template-columns:repeat(5,minmax(0,1fr));max-width:540px}
+.board.lv-hard{grid-template-columns:repeat(6,minmax(0,1fr));max-width:580px;gap:8px}
+@media(max-width:600px){.board.lv-medium{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.board.lv-hard{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}}
+/* Smaller cards: the icon carries the exhibit; the long labels would not fit. */
+.board.lv-medium .mcard .front small,.board.lv-hard .mcard .front small,.board.lv-hard .mcard .front b{display:none}
+.board.lv-medium .mcard .front img,.board.lv-hard .mcard .front img{margin-top:0;width:62%}
+.board.lv-medium .mcard .front img.ev-car,.board.lv-hard .mcard .front img.ev-car{width:84%}
+.board.lv-medium .mcard .front b{font-size:clamp(6px,1.4vw,9px)}
+.board.lv-hard .cno{display:none}
+.board.lv-hard .cls{font-size:clamp(5px,1.2vw,7px);padding:2px 3px;border-width:1px}
+.board.lv-hard .mstamp,.board.lv-medium .mstamp{font-size:clamp(6px,1.3vw,8px);top:auto;bottom:6%;right:4%}
+@media(max-width:600px){.board.lv-medium .cno,.board.lv-medium .mcard .front b{display:none}.board.lv-medium .cls,.board.lv-hard .cls{display:none}}
+.mcentre{display:grid;place-items:center;align-content:center;gap:2px;aspect-ratio:4/5;background:#5A3E2A;box-shadow:inset 0 0 0 3px #3A2A1A;clip-path:var(--notch)}
+.mc-stamp{font-family:var(--px);font-size:clamp(9px,2.4vw,14px);color:#E9D6AE;border:2px solid #E9D6AE;padding:3px 5px;transform:rotate(-10deg)}
+.mc-no{font-family:var(--lab);font-size:clamp(7px,1.6vw,10px);color:#C9A46A}

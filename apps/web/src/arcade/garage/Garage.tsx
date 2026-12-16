@@ -23,7 +23,7 @@ import {
 } from '../progression/catalog.ts';
 import { buyCosmetic, equipCosmetic, fmtW, removeCosmetic } from '../progression/actions.ts';
 import { notify } from '../progression/presentation.ts';
-import { DAILY_MAX_W, JUMP_MAX_W, MEMORY_MAX_W } from '../progression/rewards.ts';
+import { DAILY_MAX_W, JUMP_MAX_W, MEMORY_MAX_W, TEETH_MAX_W } from '../progression/rewards.ts';
 import { useProfile } from '../progression/store.ts';
 import { layersOf, useSprites } from '../sprites/render.ts';
 import { useSpriteFrame } from '../sprites/useFrame.ts';
@@ -494,6 +494,12 @@ function PoorDialog({ item, credits, onClose }: { item: CosmeticItem; credits: n
             MEMORY FILES
           </Link>
           <span>Up to {MEMORY_MAX_W} W per case</span>
+        </li>
+        <li>
+          <Link to="/croc-teeth" className="btn2">
+            CROC TEETH
+          </Link>
+          <span>Up to {TEETH_MAX_W} W per run</span>
         </li>
       </ul>
       <p className="mnote">You can keep previewing it for free.</p>

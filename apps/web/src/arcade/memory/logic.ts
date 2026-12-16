@@ -1,9 +1,16 @@
 /**
  * Wasted Memory Files: pure, deterministic-given-a-RNG game state. No timers and no React here:
  * the screen owns the timers (keyed by caseId) and calls these transitions.
+ *
+ * Three levels: Easy is a 4×3 board (6 pairs), Medium 5×5 (12 pairs around a fixed case-file tile in
+ * the centre, since 25 is odd) and Hard 6×6 (18 pairs, every exhibit in the pool).
  */
+import { MEMORY_PAIRS, type MemoryLevel } from '../progression/rewards.ts';
 
-export const EVIDENCE_POOL = ['skeeter', 'car', 'shades', 'donut', 'palm', 'orange', 'cone', 'siren', 'flamingo', 'umbrella', 'duck', 'cowboy'] as const;
+export const EVIDENCE_POOL = [
+  'skeeter', 'car', 'shades', 'donut', 'palm', 'orange', 'cone', 'siren', 'flamingo', 'umbrella', 'duck', 'cowboy',
+  'shell', 'surfboard', 'sunscreen', 'cash', 'icecream', 'crab',
+] as const;
 export type EvidenceId = (typeof EVIDENCE_POOL)[number];
 
 export const EVIDENCE_NAME: Record<EvidenceId, string> = {
@@ -19,15 +26,27 @@ export const EVIDENCE_NAME: Record<EvidenceId, string> = {
   umbrella: 'Beach umbrella',
   duck: 'Rubber duck',
   cowboy: 'Cowboy hat',
+  shell: 'Seashell',
+  surfboard: 'Surfboard',
+  sunscreen: 'Sunscreen',
+  cash: 'Bag of cash',
+  icecream: 'Ice cream',
+  crab: 'Crab',
 };
 
-export const PAIRS = 6;
+/** Easy: the original board. */
+export const PAIRS = MEMORY_PAIRS.easy;
 export const CARDS = PAIRS * 2;
+
+export const LEVEL_COLS: Record<MemoryLevel, number> = { easy: 4, medium: 5, hard: 6 };
+/** Medium's 5×5 board has one fixed, unflippable tile in the centre. */
+export const CENTER_TILE: Record<MemoryLevel, number | null> = { easy: null, medium: 12, hard: null };
 
 export type MemoryCase = {
   /** Stable id for this case: the reward transaction id. */
   caseId: string;
   caseNo: number;
+  level: MemoryLevel;
   deck: EvidenceId[];
   up: boolean[];
   matched: boolean[];
@@ -50,15 +69,17 @@ export function shuffle<T>(items: readonly T[], rnd: () => number): T[] {
   return a;
 }
 
-/** Six random exhibits from the pool of twelve, each twice, shuffled. */
-export function newCase(caseId: string, rnd: () => number = Math.random): MemoryCase {
-  const six = shuffle(EVIDENCE_POOL, rnd).slice(0, PAIRS);
+/** A level's worth of random exhibits from the pool, each twice, shuffled. The deck holds cards only (no centre tile). */
+export function newCase(caseId: string, rnd: () => number = Math.random, level: MemoryLevel = 'easy'): MemoryCase {
+  const pairs = MEMORY_PAIRS[level];
+  const picked = shuffle(EVIDENCE_POOL, rnd).slice(0, pairs);
   return {
     caseId,
     caseNo: 1000 + Math.floor(rnd() * 9000),
-    deck: shuffle([...six, ...six], rnd),
-    up: Array<boolean>(CARDS).fill(false),
-    matched: Array<boolean>(CARDS).fill(false),
+    level,
+    deck: shuffle([...picked, ...picked], rnd),
+    up: Array<boolean>(pairs * 2).fill(false),
+    matched: Array<boolean>(pairs * 2).fill(false),
     first: -1,
     pending: null,
     moves: 0,

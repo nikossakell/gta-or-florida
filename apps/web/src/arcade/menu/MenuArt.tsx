@@ -4,12 +4,16 @@ import coneUrl from '../assets/jump/cone@4x.png';
 import donutUrl from '../assets/memory/donut@4x.png';
 import type { Look } from '../progression/catalog.ts';
 import { useProfile } from '../progression/store.ts';
-import { layersOf, useSprites, type Frame, type SpriteRenderer } from '../sprites/render.ts';
+import { CROC_FACE_PAL, crocFaceGrid } from '../sprites/crocFace.ts';
+import type { Grid } from '../sprites/grid.ts';
+import { drawGrid, layersOf, useSprites, type Frame, type SpriteRenderer } from '../sprites/render.ts';
 import { drawAt1x, F, loadImage, palm, seeded, skyBands, sun, type Ctx } from '../sprites/scenery.ts';
 
-export type ArtKind = 'dd' | 'jump' | 'mem' | 'gar';
+export type ArtKind = 'dd' | 'jump' | 'mem' | 'teeth';
 
-const SIZE: Record<ArtKind, [number, number]> = { dd: [96, 48], jump: [72, 48], mem: [72, 48], gar: [72, 48] };
+const SIZE: Record<ArtKind, [number, number]> = { dd: [96, 48], jump: [72, 48], mem: [72, 48], teeth: [72, 48] };
+
+let crocFace: Grid | null = null;
 
 function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: Look): void {
   c.imageSmoothingEnabled = false;
@@ -57,18 +61,14 @@ function paint(kind: ArtKind, c: Ctx, f: Frame, s: SpriteRenderer | null, look: 
     F(c, '#D93A55', 57, 2, 2, 2);
     for (let i = 0; i < 14; i++) F(c, '#D93A55', (57 - i * 1.6) | 0, 4 + i, 1, 1);
   } else {
-    F(c, '#2A1650', 0, 0, 72, 48);
-    for (let y = 0; y < 40; y += 4) F(c, '#33195E', 0, y, 72, 1);
-    F(c, '#4B4366', 4, 4, 42, 30);
-    for (let y = 6; y < 34; y += 3) F(c, '#6E6488', 4, y, 42, 1);
-    F(c, '#140F2B', 4, 30, 42, 4);
-    F(c, '#D93A55', 54, 20, 14, 14);
-    F(c, '#B8236B', 54, 26, 14, 1);
-    F(c, '#FFD25A', 60, 23, 2, 1);
-    F(c, '#221640', 0, 40, 72, 8);
-    if (car) c.drawImage(car, 18, 26);
-    F(c, '#FFD25A', 50, 6, 2, 10);
-    F(c, '#FFD25A', 48, 6, 6, 2);
+    F(c, '#2A1650', 0, 0, 72, 14);
+    F(c, '#3A1C63', 0, 14, 72, 12);
+    F(c, '#4B2471', 0, 26, 72, 14);
+    F(c, '#3E8F8A', 0, 40, 72, 1);
+    F(c, '#1F4E5A', 0, 41, 72, 7);
+    for (let x = f ? 3 : 0; x < 72; x += 9) F(c, '#3E8F8A', x, 44, 4, 1);
+    crocFace ??= crocFaceGrid();
+    drawGrid(c, crocFace, CROC_FACE_PAL, 1, 14, f ? 11 : 12);
   }
 }
 

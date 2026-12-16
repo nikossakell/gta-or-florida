@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { JumpController } from '../src/arcade/jump/controller.ts';
 import {
   advance,
   AIR_TIME,
   collides,
   createSim,
+  ducking,
   GRAVITY,
+  gullBoxes,
+  GULLS_FROM,
+  GULLS_W,
   GROUND,
   SKEETER_HIT,
   JUMP_V,
@@ -17,19 +22,29 @@ import {
   OB_SIZE,
   obstacleBox,
   onGround,
+  setDuck,
   SPAWN_X,
   speedAt,
   step,
   STEP,
+  type GroundType,
+  type Obstacle,
   type Sim,
 } from '../src/arcade/jump/sim.ts';
 import { crocHopReward } from '../src/arcade/progression/rewards.ts';
+
+const isGround = (o: Obstacle): o is Obstacle & { type: GroundType } => o.type !== 'gulls';
+
+/** Ducks only while a flock is actually overhead (a strict test that ducking alone is enough). */
+function botWantsDuck(s: Sim): boolean {
+  return s.obs.some((o) => o.type === 'gulls' && o.x + 2 < SKEETER_HIT.x1 + 4 && o.x + GULLS_W - 2 > SKEETER_HIT.x0);
+}
 
 /** Jumps at the latest moment that still clears the next obstacle: a strict test of fairness. */
 function botWantsJump(s: Sim): boolean {
   if (!onGround(s)) return false;
   const speed = speedAt(s.t);
-  const next = s.obs.map(obstacleBox).find((b) => b.x1 > SKEETER_HIT.x0);
+  const next = s.obs.filter(isGround).map(obstacleBox).find((b) => b.x1 > SKEETER_HIT.x0);
   if (!next) return false;
   const need = GROUND - 1 - next.top; // feet must rise at least this high
   const disc = JUMP_V * JUMP_V - 2 * GRAVITY * need;
@@ -41,7 +56,9 @@ function botWantsJump(s: Sim): boolean {
 function runBot(seed: number, meters: number): Sim {
   const s = createSim(seed);
   while (!s.crashed && metersOf(s.dist) < meters) {
-    if (botWantsJump(s)) jump(s);
+    const duck = botWantsDuck(s);
+    setDuck(s, duck);
+    if (!duck && botWantsJump(s)) jump(s);
     step(s);
   }
   return s;
@@ -66,7 +83,7 @@ describe('Croc Hop simulation', () => {
 
   it('every obstacle is low enough to jump over', () => {
     const apex = (JUMP_V * JUMP_V) / (2 * GRAVITY);
-    for (const type of Object.keys(OB_SIZE) as (keyof typeof OB_SIZE)[]) {
+    for (const type of Object.keys(OB_SIZE) as GroundType[]) {
       const b = obstacleBox({ x: 0, type });
       expect(GROUND - 1 - b.top).toBeLessThan(apex - 20);
     }
@@ -142,6 +159,102 @@ describe('Croc Hop simulation', () => {
     for (let i = 0; i < 60; i++) advance(a, 1 / 30);
     for (let i = 0; i < 288; i++) advance(b, 1 / 144);
     expect(Math.abs(a.dist - b.dist)).toBeLessThan(5);
+  });
+
+  it('sends no seagulls before 100 m, then mixes flocks in with the junk', () => {
+    let early = 0;
+    let late = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = createSim(seed);
+      const seen = new Set<Obstacle>();
+      while (s.dist < 8000) {
+        setDuck(s, botWantsDuck(s));
+        if (!botWantsDuck(s) && botWantsJump(s)) jump(s);
+        step(s);
+        if (s.crashed) break;
+        for (const o of s.obs) {
+          if (seen.has(o) || o.type !== 'gulls') continue;
+          seen.add(o);
+          if (s.dist < GULLS_FROM) early++;
+          else late++;
+        }
+      }
+      expect(s.crashed).toBe(false);
+    }
+    expect(early).toBe(0);
+    expect(late).toBeGreaterThan(20);
+  });
+
+  function underFlock(act: (s: Sim, i: number) => void, t = 0): Sim {
+    const s = createSim(1);
+    s.t = t;
+    s.next = Infinity;
+    s.obs = [{ x: SKEETER_HIT.x1 + 60, type: 'gulls' }];
+    for (let i = 0; i < 400 && !s.crashed && s.obs.length; i++) {
+      act(s, i);
+      step(s);
+    }
+    return s;
+  }
+
+  it('seagulls hit a standing Skeeter, and ducking is the way under them', () => {
+    expect(underFlock(() => {}).crashed).toBe(true);
+    const ducked = underFlock((s) => setDuck(s, true));
+    expect(ducked.crashed).toBe(false);
+    expect(ducked.obs).toHaveLength(0);
+    // The lowest gull flies above a ducking Skeeter's head and below a standing one's.
+    const low = gullBoxes({ x: 0, type: 'gulls' })[0]!;
+    expect(GROUND - 1 - 24).toBeLessThan(low.bottom);
+    expect(GROUND - 1 - 13).toBeGreaterThan(low.bottom);
+  });
+
+  it('a flock is too tall to jump over, whenever the jump starts', () => {
+    for (const t of [0, 30, 80]) {
+      for (let at = 0; at < 160; at++) {
+        const s = underFlock((sim, i) => {
+          if (i === at) jump(sim);
+        }, t);
+        expect({ t, at, crashed: s.crashed }).toEqual({ t, at, crashed: true });
+      }
+    }
+  });
+
+  it('ducks only on the ground; holding ↓ in the air pulls Skeeter down faster', () => {
+    const a = createSim(2);
+    const b = createSim(2);
+    jump(a);
+    jump(b);
+    setDuck(b, true);
+    expect(ducking(b)).toBe(false); // in the air
+    let ta = 0;
+    let tb = 0;
+    for (let i = 0; i < 200; i++) {
+      step(a);
+      step(b);
+      if (!ta && onGround(a)) ta = i;
+      if (!tb && onGround(b)) tb = i;
+    }
+    expect(tb).toBeLessThan(ta * 0.8);
+    expect(ducking(b)).toBe(true);
+    setDuck(b, false);
+    expect(ducking(b)).toBe(false);
+  });
+
+  it('repaints the whole canvas every frame, so moving obstacles leave no trails', () => {
+    const calls: string[] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (t, k) => (k in t ? t[k as string] : (...args: unknown[]) => calls.push(`${String(k)}(${args.join(',')})`)),
+      set: (t, k, v) => ((t[k as string] = v), true),
+    });
+    const parent = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    parent.append(canvas);
+    canvas.getContext = (() => ctx) as never;
+    const c = new JumpController(canvas, { sprites: () => null, layers: () => ({ skin: 'classic', eyes: 'sig', outfit: 'none', head: 'none' }), reducedMotion: () => false, onMeters: () => {}, onCrash: () => {}, onAutoPause: () => {} });
+    calls.length = 0;
+    c.show('idle');
+    expect(calls[0]).toBe(`clearRect(0,0,${canvas.width},${canvas.height})`);
+    c.destroy();
   });
 
   it('pays 1 W per 100 m from the whole metres run, capped at 25', () => {

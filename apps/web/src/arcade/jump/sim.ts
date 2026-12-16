@@ -5,6 +5,10 @@
  * World units are logical pixels of a 160 px tall scene (10 px = 1 m). Obstacles always spawn at the
  * same logical x, so every viewport plays the same course at the same speed; a narrower screen just
  * shows less of the road ahead.
+ *
+ * From 100 m on, flocks of seagulls swoop in at head height. They fly in a diagonal stack too tall to
+ * jump over, so the only way past is to duck (hold ↓): Skeeter flattens onto the road and they pass
+ * overhead. Holding ↓ in the air pulls him down faster.
  */
 import { seeded } from '../sprites/scenery.ts';
 
@@ -26,10 +30,16 @@ export const FIRST_SPAWN = 240;
 export const SKEETER_HIT = { x0: GX + 10, x1: GX + 25 } as const;
 /** Skeeter's sprite is 32×32; his feet sit 29 px below its top. */
 export const SKEETER_FEET = 29;
+/** How far Skeeter's hittable head reaches above his feet, standing and ducking (sprite top, less a 2 px inset). */
+export const SKEETER_TALL = 24;
+export const SKEETER_DUCK_TALL = 13;
+/** Extra gravity while ↓ is held in the air. */
+export const FAST_FALL = 2.5;
 
-export type ObType = 'cone' | 'trash' | 'sign' | 'branch' | 'flamingo';
+export type GroundType = 'cone' | 'trash' | 'sign' | 'branch' | 'flamingo';
+export type ObType = GroundType | 'gulls';
 /** Sizes match the supplied obstacle PNGs at 1× (they ship at 4×). */
-export const OB_SIZE: Record<ObType, { w: number; h: number }> = {
+export const OB_SIZE: Record<GroundType, { w: number; h: number }> = {
   cone: { w: 12, h: 14 },
   trash: { w: 14, h: 17 },
   sign: { w: 14, h: 27 },
@@ -41,7 +51,24 @@ export const OB_TABLE: readonly ObType[] = ['cone', 'cone', 'trash', 'trash', 's
 const INSET_X = 3;
 const INSET_TOP = 4;
 
+/** One seagull sprite is 15×9; a flock is three, stacked up and back in a diagonal. */
+export const GULL = { w: 15, h: 9 } as const;
+/** Each gull's offset from the flock's x, and its sprite top. The lowest gull's belly is 21 px above the road. */
+export const GULL_FLOCK: readonly { dx: number; y: number }[] = [
+  { dx: 0, y: GROUND - 29 },
+  { dx: 10, y: GROUND - 52 },
+  // Above the top of a jump's arc, so no timing gets over the flock.
+  { dx: 20, y: GROUND - 76 },
+];
+export const GULLS_W = 35;
+/** Seagulls start showing up once the run passes this distance (px; 100 m). */
+export const GULLS_FROM = 1000;
+/** After 100 m, one spawn in this many is a flock. */
+export const GULLS_ODDS = 5;
+
 export type Obstacle = { x: number; type: ObType };
+/** A hit box in world px: [x0, x1) across, (top, bottom) down. */
+export type Box = { x0: number; x1: number; top: number; bottom: number };
 
 export type Sim = {
   t: number;
@@ -56,6 +83,8 @@ export type Sim = {
   next: number;
   frame: 0 | 1;
   ft: number;
+  /** ↓ is held: Skeeter ducks on the ground and falls faster in the air. */
+  duck: boolean;
   crashed: boolean;
   acc: number;
   rnd: () => number;
@@ -64,9 +93,15 @@ export type Sim = {
 export const speedAt = (t: number) => Math.min(MAX_SPEED, START_SPEED + t * ACCEL);
 export const metersOf = (dist: number) => Math.floor(dist / PX_PER_M);
 
-export function obstacleBox(o: Obstacle): { x0: number; x1: number; top: number } {
+/** The hit box of a ground obstacle (anything Skeeter's feet must clear). */
+export function obstacleBox(o: Obstacle & { type: GroundType }): { x0: number; x1: number; top: number } {
   const s = OB_SIZE[o.type];
   return { x0: o.x + INSET_X, x1: o.x + s.w - INSET_X, top: GROUND - s.h + INSET_TOP };
+}
+
+/** One box per gull in a flock, 1 px inside each sprite. */
+export function gullBoxes(o: Obstacle): Box[] {
+  return GULL_FLOCK.map((g) => ({ x0: o.x + g.dx + 2, x1: o.x + g.dx + GULL.w - 2, top: g.y + 1, bottom: g.y + GULL.h - 1 }));
 }
 
 /** Time in the air for a full jump. */
@@ -74,6 +109,8 @@ export const AIR_TIME = (2 * -JUMP_V) / GRAVITY;
 /** Reaction allowance after landing before the next jump can reasonably start. */
 export const REACTION = 0.14;
 const MAX_OB_W = Math.max(...Object.values(OB_SIZE).map((s) => s.w));
+/** A flock is wider than any ground obstacle, so the gap after one grows by the difference. */
+const GULLS_EXTRA = GULLS_W - MAX_OB_W;
 
 /**
  * Smallest spacing (left edge to left edge) at which two obstacles can always both be cleared:
@@ -90,10 +127,17 @@ export function nextGap(speed: number, rnd: () => number): number {
 }
 
 export function createSim(seed: number): Sim {
-  return { t: 0, x: 0, dist: 0, gy: 0, vy: 0, obs: [], next: FIRST_SPAWN, frame: 0, ft: 0, crashed: false, acc: 0, rnd: seeded(seed) };
+  return { t: 0, x: 0, dist: 0, gy: 0, vy: 0, obs: [], next: FIRST_SPAWN, frame: 0, ft: 0, duck: false, crashed: false, acc: 0, rnd: seeded(seed) };
 }
 
 export const onGround = (s: Sim) => s.gy === 0 && s.vy === 0;
+/** Flat on the road: ↓ held while on the ground. */
+export const ducking = (s: Sim) => s.duck && onGround(s);
+
+/** Hold or release ↓. */
+export function setDuck(s: Sim, on: boolean): void {
+  s.duck = on && !s.crashed;
+}
 
 /** Jump if Skeeter is on the ground. Returns whether he jumped. */
 export function jump(s: Sim): boolean {
@@ -112,7 +156,7 @@ export function step(s: Sim, dt: number = STEP): void {
   s.x += dx;
   s.dist += dx;
   if (s.gy < 0 || s.vy < 0) {
-    s.vy += GRAVITY * dt;
+    s.vy += GRAVITY * (s.duck ? FAST_FALL : 1) * dt;
     s.gy += s.vy * dt;
     if (s.gy >= 0) {
       s.gy = 0;
@@ -128,17 +172,23 @@ export function step(s: Sim, dt: number = STEP): void {
   if (s.obs.length && s.obs[0]!.x < -40) s.obs = s.obs.filter((o) => o.x > -40);
   s.next -= dx;
   if (s.next <= 0) {
-    const type = OB_TABLE[Math.floor(s.rnd() * OB_TABLE.length)]!;
+    const gulls = s.dist >= GULLS_FROM && s.rnd() < 1 / GULLS_ODDS;
+    const type: ObType = gulls ? 'gulls' : OB_TABLE[Math.floor(s.rnd() * OB_TABLE.length)]!;
     s.obs.push({ x: SPAWN_X, type });
-    s.next = nextGap(speed, s.rnd);
+    s.next = nextGap(speed, s.rnd) + (gulls ? GULLS_EXTRA : 0);
   }
   if (collides(s)) s.crashed = true;
 }
 
 export function collides(s: Sim): boolean {
   const feet = GROUND - 1 + s.gy;
+  const head = feet - (ducking(s) ? SKEETER_DUCK_TALL : SKEETER_TALL);
   for (const o of s.obs) {
-    const b = obstacleBox(o);
+    if (o.type === 'gulls') {
+      for (const b of gullBoxes(o)) if (SKEETER_HIT.x1 > b.x0 && SKEETER_HIT.x0 < b.x1 && feet > b.top && head < b.bottom) return true;
+      continue;
+    }
+    const b = obstacleBox(o as Obstacle & { type: GroundType });
     if (SKEETER_HIT.x1 > b.x0 && SKEETER_HIT.x0 < b.x1 && feet > b.top) return true;
   }
   return false;

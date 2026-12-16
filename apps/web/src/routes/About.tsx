@@ -58,7 +58,7 @@ export function About() {
 
         <Section title="The arcade & W Credits">
           <p>
-            Besides the Daily Drive, the arcade has two mini-games, Croc Hop and Wasted Memory Files, plus Skeeter’s Garage. Everything you play earns W
+            Besides the Daily Drive, the arcade has three mini-games, Croc Hop, Wasted Memory Files and Croc Teeth, plus Skeeter’s Garage. Everything you play earns W
             Credits, a pretend in-game currency:
           </p>
           <ul className="rules">
@@ -67,7 +67,11 @@ export function About() {
               today’s round, even if the clock runs out. Past rounds and replays pay nothing.
             </li>
             <li>Croc Hop: 1 W per 100 m, up to 25 W a run. Play as many runs as you like.</li>
-            <li>Memory Files: 10 W for a case closed in 8 moves or fewer, 7 W in 9–12 moves, 5 W in 13 or more.</li>
+            <li>Memory Files: on Easy (4×3), 10 W for a case closed in 8 moves or fewer, 7 W in 9–12 moves, 5 W in 13 or more. Medium (5×5) pays 25 / 18 / 12 W (≤ 18, 19–26, 27+ moves) and Hard (6×6) 40 / 30 / 20 W (≤ 27, 28–38, 39+ moves).</li>
+            <li>
+              Croc Teeth: Avoid the Bite pays 1 W per safe tooth, up to 15 W a run; beating the CPU in a best-of-three match pays 10 W. Player v
+              Player pays nothing.
+            </li>
           </ul>
           <p>
             W Credits only buy cosmetics for your car and for Skeeter in Skeeter’s Garage: paint, skins, hats, shades and an outfit. They give no gameplay

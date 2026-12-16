@@ -19,6 +19,10 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
     ['TODAY', todayResult ? `${todayResult.score}/${todayResult.total}` : '—'],
     ['JUMP BEST', profile.jump.best ? `${fmtW(profile.jump.best)} M` : '—'],
     ['FILES BEST', profile.memory.best ? `${profile.memory.best} MOVES` : '—'],
+    ['FILES MEDIUM', profile.memory.bestMedium ? `${profile.memory.bestMedium} MOVES` : '—'],
+    ['FILES HARD', profile.memory.bestHard ? `${profile.memory.bestHard} MOVES` : '—'],
+    ['TEETH BEST', profile.teeth.best ? `${profile.teeth.best} SAFE` : '—'],
+    ['CPU MATCHES WON', `${profile.teeth.cpuWins}/${profile.teeth.cpuMatches}`],
     ['W CREDITS', fmtW(profile.credits)],
     ['COSMETICS', `${paidOwnedCount(profile)}/${PAID_ITEMS.length}`],
   ];

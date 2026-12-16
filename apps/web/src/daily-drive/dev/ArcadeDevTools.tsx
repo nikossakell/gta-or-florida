@@ -5,7 +5,7 @@
  */
 import { utcDate } from '@gof/core';
 import { useId, useState, type FormEvent } from 'react';
-import { buyCosmetic, finishJumpRun, finishMemoryCase, fmtW } from '../../arcade/progression/actions.ts';
+import { buyCosmetic, finishJumpRun, finishMemoryCase, finishTeethMatch, finishTeethRun, fmtW } from '../../arcade/progression/actions.ts';
 import { PAID_ITEMS } from '../../arcade/progression/catalog.ts';
 import { paidOwnedCount } from '../../arcade/progression/profile.ts';
 import { newRunId } from '../../arcade/progression/runId.ts';
@@ -138,6 +138,28 @@ export function ArcadeDevTools() {
           btn(`Files in ${moves} moves`, () => {
             const o = finishMemoryCase(newRunId('mem'), moves);
             return o.status === 'granted' ? `Case in ${moves} moves paid ${o.amount} W. ${balance()}` : `Case not paid (${o.status}).`;
+          }),
+        )}
+      </div>
+      <div className="row">
+        {([['medium', 16], ['medium', 30], ['hard', 24], ['hard', 45]] as const).map(([level, moves]) =>
+          btn(`Files ${level} in ${moves}`, () => {
+            const o = finishMemoryCase(newRunId('mem'), moves, level);
+            return o.status === 'granted' ? `${level} case in ${moves} moves paid ${o.amount} W. ${balance()}` : `Case not paid (${o.status}).`;
+          }),
+        )}
+      </div>
+      <div className="row">
+        {[3, 9, 20].map((safe) =>
+          btn(`Teeth: ${safe} safe`, () => {
+            const o = finishTeethRun(newRunId('teeth'), safe);
+            return o.status === 'granted' ? `Avoid the Bite run of ${safe} safe teeth paid ${o.amount} W. ${balance()}` : `Run not paid (${o.status}).`;
+          }),
+        )}
+        {[true, false].map((won) =>
+          btn(`Teeth: CPU match ${won ? 'won' : 'lost'}`, () => {
+            const o = finishTeethMatch(newRunId('cpu'), won);
+            return o.status === 'granted' ? `CPU match ${won ? 'won' : 'lost'}: paid ${o.amount} W. ${balance()}` : `Match not paid (${o.status}).`;
           }),
         )}
       </div>
